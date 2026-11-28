@@ -131,18 +131,20 @@ async function main() {
   // ...and the queue goes on after a failure.
   await assert.rejects(resizePage.shrink(broken, 'bad again', 1024, 0.85), /cannot be decoded/);
 
-  // A page that cannot be opened: null.
-  assert.strictEqual(
-    await resizePage.shrink(
-      {
-        newPage: () => new Promise(() => {})
-      },
-      'x',
-      1,
-      1
-    ),
-    null
-  );
+  // A page that cannot be opened in time: null, and the page that opens late is closed.
+  let late = null;
+  const slowOpen = {
+    newPage: () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          late = { closed: false, close: async () => (late.closed = true) };
+          resolve(late);
+        }, 300)
+      )
+  };
+  assert.strictEqual(await resizePage.shrink(slowOpen, 'x', 1, 1), null);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.ok(late && late.closed, 'the late page is closed');
 
   // Another browser (Chromium restarted): the old page is left, a page of the new one is used.
   const first = fakeBrowser((page, src) => small(src));

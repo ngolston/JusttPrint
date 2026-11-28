@@ -80,10 +80,17 @@ async function pageFor(browser) {
   if (current) return current;
   /** @type {NodeJS.Timeout | undefined} */
   let timer;
+  const opening = browser.newPage();
   const page = await Promise.race([
-    browser.newPage(),
+    opening,
     new Promise((_, reject) => {
-      timer = later(() => reject(new Error('no new page in time')), options.timeoutMs);
+      timer = later(() => {
+        // A page that opens after all is closed, not left behind.
+        Promise.resolve(opening)
+          .then((late) => late.close())
+          .catch(() => {});
+        reject(new Error('no new page in time'));
+      }, options.timeoutMs);
     })
   ]).finally(() => clearTimeout(timer));
   /** @type {Entry} */
