@@ -26,7 +26,8 @@ const IDLE_MS = 60 * 1000;
 /** Puppeteer's errors for a page that went away (not a picture that cannot be decoded). */
 const GONE = /TargetCloseError|Target closed|Session closed|Execution context was destroyed|Protocol error/i;
 
-/** @type {{ browser: any, page: any, uses: number, lost: ((reason: string) => void) | null } | null} */
+/** @typedef {{ browser: any, page: any, uses: number, lost: ((reason: string) => void) | null }} Entry */
+/** @type {Entry | null} */
 let current = null;
 /** @type {NodeJS.Timeout | null} */
 let idleTimer = null;
@@ -85,6 +86,7 @@ async function pageFor(browser) {
       timer = later(() => reject(new Error('no new page in time')), options.timeoutMs);
     })
   ]).finally(() => clearTimeout(timer));
+  /** @type {Entry} */
   const entry = { browser, page, uses: 0, lost: null };
   // A renderer that crashed (out of memory) never answers: what waits on it is told now.
   page.on('error', () => {
