@@ -49,6 +49,8 @@ interface CheckResult {
   lists?: ListLink[];
   unsupported: string[];
   skipped: number;
+  /** Most links one paste may hold (MAX_LINKS in src/core/link-import.js). */
+  maxLinks: number;
 }
 
 /** import-model-link. */
@@ -173,6 +175,7 @@ export function LinkImportDialog() {
   /** Per list link: listing its models, or why that failed. */
   const [listState, setListState] = useState<Record<string, { busy?: boolean; error?: string }>>({});
   const [skipped, setSkipped] = useState(0);
+  const [maxLinks, setMaxLinks] = useState(0);
   const [busy, setBusy] = useState(false);
   const [summary, setSummary] = useState('');
   const [download, setDownload] = useState(() => stored(DOWNLOAD_KEY) !== '0');
@@ -247,6 +250,7 @@ export function LinkImportDialog() {
         setUnsupported(result.unsupported);
         setLists(result.lists || []);
         setSkipped(result.skipped);
+        setMaxLinks(result.maxLinks);
       } catch (error) {
         if (id === checkId.current) setSummary(`The links could not be checked: ${errorText(error)}`);
       }
@@ -576,7 +580,7 @@ export function LinkImportDialog() {
         <p className="jp-meta jp-links__unsupported" id="jp-links-unsupported">
           {unsupported.length > 0 &&
             `Not a model link, left out: ${unsupported.slice(0, 3).join(', ')}${unsupported.length > 3 ? ` and ${unsupported.length - 3} more` : ''}.`}
-          {skipped > 0 && ` Up to 200 links at a time: ${skipped} left out.`}
+          {skipped > 0 && ` Up to ${maxLinks} links at a time: ${skipped} left out.`}
         </p>
       )}
       <p className="jp-upload__summary" role="status" id="jp-links-summary">
