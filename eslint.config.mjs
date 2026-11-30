@@ -37,6 +37,9 @@ export default [
       'assets/**',
       'tests/e2e/.work/**',
       'tests/perf/.work/**',
+      // The documentation site's Python environment and build output (mkdocs).
+      '.venv/**',
+      'site/**',
       'tests/fixtures/**',
       'test-results/**',
       'playwright-report/**',

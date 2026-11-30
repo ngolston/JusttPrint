@@ -51,6 +51,7 @@ web-build/
 __pycache__/
 *.pyc
 
-# MkDocs build output
+# MkDocs build output and its Python environment
 /site/
+/.venv/
 __pycache__/

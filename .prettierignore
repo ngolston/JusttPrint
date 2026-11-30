@@ -6,6 +6,8 @@ docs/
 assets/
 tests/e2e/.work/
 tests/perf/.work/
+.venv/
+site/
 tests/fixtures/
 package-lock.json
 *.md

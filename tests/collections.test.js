@@ -22,7 +22,7 @@ function test(name, fn) {
 function createDb() {
   const db = new Database(':memory:');
   db.exec(`
-    CREATE TABLE models (id INTEGER PRIMARY KEY AUTOINCREMENT, filePath TEXT UNIQUE, fileName TEXT, designer TEXT, license TEXT, source TEXT, size INTEGER,
+    CREATE TABLE models (id INTEGER PRIMARY KEY AUTOINCREMENT, filePath TEXT UNIQUE, fileName TEXT, title TEXT, designer TEXT, license TEXT, source TEXT, size INTEGER,
       notes TEXT, print_status TEXT, print_count INTEGER, last_printed_at TEXT, printed INTEGER, rating INTEGER, favorite INTEGER, bundleKey TEXT, bundleLabel TEXT, bundleKind TEXT);
     CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT);
     CREATE TABLE model_tags (model_id INTEGER, tag_id INTEGER);
@@ -31,6 +31,7 @@ function createDb() {
       ('/lib/b/gear.stl', 'gear.stl', '<script>alert(1)</script>', NULL, 'javascript:alert(1)', 2000, NULL),
       ('/lib/pack.zip::inner/part.stl', 'pack.zip::inner/part.stl', NULL, NULL, NULL, 10, NULL);
     INSERT INTO tags VALUES (1, 'boat'); INSERT INTO model_tags VALUES (1, 1);
+    UPDATE models SET title = '3DBenchy' WHERE fileName = 'benchy.stl';
   `);
   return db;
 }
@@ -50,6 +51,11 @@ test('collections hold models from any folders, newest added first', () => {
     detail.models.map((m) => m.fileName),
     ['pack.zip::inner/part.stl', 'gear.stl', 'benchy.stl'],
     'same time: newer id first'
+  );
+  assert.deepStrictEqual(
+    detail.models.map((m) => m.title),
+    [null, null, '3DBenchy'],
+    "the cards show a model's title, as in the library"
   );
   const [summary] = c.listCollections(db);
   assert.strictEqual(summary.modelCount, 3);
@@ -171,7 +177,7 @@ test('the public page escapes library text, keeps unsafe links out and shows no 
 test('a smart collection shows what its saved search finds now, and is shared that way', () => {
   const db = createDb();
   db.exec(
-    'ALTER TABLE models ADD COLUMN dateAdded TEXT; ALTER TABLE models ADD COLUMN isNew INTEGER; ALTER TABLE models ADD COLUMN parentModel TEXT; ALTER TABLE models ADD COLUMN title TEXT; ALTER TABLE models ADD COLUMN modifiedDate TEXT'
+    'ALTER TABLE models ADD COLUMN dateAdded TEXT; ALTER TABLE models ADD COLUMN isNew INTEGER; ALTER TABLE models ADD COLUMN parentModel TEXT; ALTER TABLE models ADD COLUMN modifiedDate TEXT'
   );
   const query = { designer: ['CreativeTools'] };
   const smart = c.createCollection(
@@ -184,8 +190,8 @@ test('a smart collection shows what its saved search finds now, and is shared th
   const saved = JSON.parse(db.prepare('SELECT smart_filters FROM collections WHERE id = ?').get(smart.id).smart_filters);
   assert.ok(!('limit' in saved) && !('sortOption' in saved), 'paging and order are not saved');
   assert.deepStrictEqual(
-    c.getCollection(db, smart.id).models.map((m) => m.fileName),
-    ['benchy.stl']
+    c.getCollection(db, smart.id).models.map((m) => [m.fileName, m.title]),
+    [['benchy.stl', '3DBenchy']]
   );
   db.prepare("INSERT INTO models (filePath, fileName, designer) VALUES ('/lib/c/hull.stl', 'hull.stl', 'CreativeTools')").run();
   assert.strictEqual(c.listCollections(db).find((x) => x.id === smart.id).modelCount, 2, 'a new model that matches shows up by itself');

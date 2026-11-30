@@ -6,7 +6,7 @@ site_description: A self-hosted web app for your 3D printing model collection.
 site_url: https://ngolston.github.io/JusttPrint/
 repo_url: https://github.com/ngolston/JusttPrint
 repo_name: ngolston/JusttPrint
-edit_uri: ""
+edit_uri: ''
 copyright: JusttPrint · MIT License · Forked from Printventory
 
 docs_dir: docs
@@ -28,14 +28,14 @@ theme:
     text: Inter
     code: JetBrains Mono
   palette:
-    - media: "(prefers-color-scheme: light)"
+    - media: '(prefers-color-scheme: light)'
       scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-night
         name: Dark mode
-    - media: "(prefers-color-scheme: dark)"
+    - media: '(prefers-color-scheme: dark)'
       scheme: slate
       primary: custom
       accent: custom

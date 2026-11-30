@@ -44,7 +44,16 @@ On a touch screen, buttons that appear on hover with a mouse (a card's heart and
 
 ## Home
 
-![Home](images/home.png)
+**What it's for:** a one-page overview of your printing: what is waiting, what needs you, how much filament you have and what you added lately. Open it when you sit down to print.
+
+**How to use it:**
+
+1. Click **Home** in the sidebar (it is also the first page after you log in).
+2. Read the tiles from left to right: **Your models** (click a number to open that list), **Needs you** (things to deal with, such as a spool that is nearly empty), **Up next** (the next print in the queue) and **Spools** (the fullest spools; **All** opens the Filament page).
+3. Click any tile or line to go where it is handled.
+4. **Edit Home** rearranges the tiles for you alone: drag one by its handle, change its size, **Remove** it, or **Add Widget** for one that is not shown.
+
+![Home: your models, what needs you, the next print, your spools, new models, this month and your printers](images/home.png)
 
 Home greets you with tiles, each shown when it has something to say: **Your library** (models, printed, in queue, printers; click one to open it, with a render of the model you printed last), **Needs you** (queued prints short of filament, maintenance due, nearly empty spools; click one to go there), **Spools** (grams on hand and the fullest spools), **Up next** (the next queued print and whether your spools cover it), **Printing now** (with Log Print), **New in your library**, **This month** (prints, how many worked, filament used, prints per week) and **Printers** (what each has loaded, or maintenance due). Then **Recent Activity** (logged prints and newly added models) and the models added most recently.
 
@@ -55,6 +64,17 @@ Below them, when there is something to show:
 - **Favorites**, your **Collections** (the most recently changed) and **Browse by category** (a click shows that category's models).
 
 ## Models
+
+**What it's for:** browsing and finding the models in your library, and opening one to print or change it.
+
+**How to use it:**
+
+1. Click **Models** in the sidebar, then **All Models**.
+2. Narrow the list: a category at the top (**All**, **Household**…), a tab (**Printed**, **Unprinted**, **Queue**, **Favorites**) or the filter chips (**Designer**, **Category**, **Tags**, **Rating**, **File type**).
+3. Click a card: its details open on the right, with **Open in Slicer**, **Edit**, **Log Print** and **Open Page**.
+4. Switch the view with the buttons above the cards: **Grid**, **Wall** (big pictures) or **List** (a table you can sort).
+
+![The list view: one row per model, with size, date added, folder, designer, title, print status and tags](images/list-view.png)
 
 The library shows your models as cards: preview, name, designer (or folder), file type, print status and, once you have spools, **Ready to print** or what it needs, with the colors it needs as dots (a ringed one is short). Hover a card for **Favorite**, **More** (the model menu) and the star rating.
 
@@ -67,15 +87,21 @@ The page scrolls as one: the title, categories and banners go up with the cards,
 - **Tabs**: **All Models**, **Printed**, **Unprinted**, **Queue** (queued or printing) and **Favorites**. The count next to them is the number of models shown.
 - **Views**: **Grid** (cards), **Wall** (large previews only; the tile size is next to the view buttons) and **List** (one row per model with columns you can show, hide and resize).
 - **Folders**: the folder button opens a folder panel beside the grid; click a folder to show only its models.
-- **Selecting**: click a card to show it in the details panel. To change several models, click **Edit** next to **Filter**, Ctrl/⌘-click a card, or Shift-click: a Shift-click chooses every card from the one you clicked last to this one. See [Edit mode](#edit-mode). The arrow keys move the selection, Ctrl/⌘ A selects everything shown.
+- **Selecting**: click a card to show it in the details panel. To change several models, click **Select** at the top of the Models page, Ctrl/⌘-click a card, or Shift-click: a Shift-click chooses every card from the one you clicked last to this one. See [Edit mode](#edit-mode). The arrow keys move the selection, Ctrl/⌘ A selects everything shown.
 - **The model menu**: the **⋯** button on a card (or the Menu key, Shift+F10, or a long press on a touch screen) for Open in Slicer, 3D preview, move, rename, remove, Generate Tags and more. **Delete from Disk** is for admins and the editors an admin allows.
 - **Print status**: **Log Print** in the details panel logs a print; its **Print status** picker changes the status without logging.
 
 ### Search and filters
 
+**How to use them:**
+
+1. Type in the search box at the top (or press **Ctrl/⌘ K** first) to find models by name, designer, tag or notes.
+2. Click a chip under the tabs (**Designer**, **Tags**…) to pick one or more values, or **All filters** for every filter in one panel.
+3. Each active filter shows as a chip; click its **×** to remove it, or **Clear all**.
+
 ![The Filter popover](images/filters.png)
 
-Type in the top bar to search names, designers, tags and (optionally) notes. **Filter** opens every filter: folder, designer, title, license, tags, print status, new models, favorites, rating, file type and sort order. Active filters show as chips under the tabs; click a chip's × to remove one, or **Clear all**.
+Type in the top bar to search names, designers, tags and (optionally) notes. **All filters** opens every filter: folder, designer, title, license, tags, print status, new models, favorites, rating, file type and sort order. Active filters show as chips under the tabs; click a chip's × to remove one, or **Clear all**.
 
 ### Folder bundles
 
@@ -95,7 +121,22 @@ Models that belong together (a set, a kit, a multi-part print) can be **merged**
 
 ## Model details
 
-![The details panel](images/details.png)
+**What it's for:** everything about one model in one place: its pictures, details, notes and print history, and the buttons to print it or change it.
+
+**How to use it:**
+
+1. Click a model's card. The details panel opens on the right.
+2. **Open in Slicer** sends it to your slicer (the arrow lists your other slicers).
+3. **Edit** changes its title, designer, source, license, rating, category and tags (see below); **Log Print** records a print.
+4. **Open Page** shows the model's own page, with bigger pictures, the 3D view, the description and the whole print history.
+
+![A model's own page: Open in Slicer, Log Print and Edit at the top, its details and print history on the right](images/model-page.png)
+
+**Changing a model's details:** click **Edit** in the details (or on its page). Change what you need: the **Name** renames the file, the **Title** is what cards show; set the category, add tags (Enter after each), click the stars. **Save** (or **Ctrl/⌘ Enter**) keeps it, and **Undo** in the notice that follows takes it back.
+
+![The Edit dialog: name, title, designer, source, license, rating, category and tags](images/edit-model.png)
+
+![The details panel: the model's picture, Open in Slicer, Edit, Log Print, Upload and Open Page, then its details](images/details.png)
 
 A model's **Title** is the name cards and its page show instead of its file name (hover over a card's name for the file's). A 3MF's own title fills it when the model is added (**Settings → Scanning → File Types → 3MF Metadata**), and you change it in the details, **Edit** or Multi-edit. Search, the **Title** filter and sort, Organize Library's folder levels and the Metadata Manager use it too.
 
@@ -112,7 +153,18 @@ On a model's own page (**Open Page**) editors and admins change things in place 
 
 ### Edit mode
 
-Click **Edit** next to **Filter** above the grid (or press Ctrl/⌘ E). A click on a card now chooses it instead of opening it:
+**What it's for:** changing many models at once: tagging a whole set, giving them the same designer or category, logging one print for all of them, merging them into one, or deleting them.
+
+**How to use it:**
+
+1. On the Models page click **Select** (or press **Ctrl/⌘ E**).
+2. Click the cards you want; each gets a tick. **Select all** takes every model shown.
+3. Make the change in the panel on the right. It applies to every chosen model straight away.
+4. Click **Done** (or press Escape) when you are finished.
+
+![Edit mode: three models chosen, the Multi-edit panel on the right with Merge, print status, Log a Print on Selected, details and tags](images/edit-mode.png)
+
+Click **Select** at the top of the Models page (or press Ctrl/⌘ E). A click on a card now chooses it instead of opening it:
 
 - **One model**: its details in the sidebar, with **Edit** for the Edit dialog.
 - **Two or more**: the **Multi-edit** panel. **Merge…** at the top merges them into one of them (pick the main model). Changes there apply to every chosen model as soon as you make them: print status, source, designer, title, license, Category, and adding or removing a tag. **Log a Print on Selected** records one print for all of them. **Delete** at the bottom deletes every chosen model, after asking: **Delete from Library** takes them out of the library and keeps their files, moved to a `.JusttPrint Trash` folder at the top of their library folder (for example `/mnt/user/.JusttPrint Trash/…`, the same path inside it), which no scan looks in, so they do not come back (move them out of it by hand to bring one back, then scan); **Delete from Disk** deletes the files for good (admins, and the editors an admin allows). A model folder whose models are all chosen goes as a whole, with its pictures and documents, and a model inside a ZIP takes its whole ZIP.
@@ -122,11 +174,28 @@ Click **Edit** next to **Filter** above the grid (or press Ctrl/⌘ E). A click 
 
 ### Print status and history
 
+**How to log a print:**
+
+1. Select the model and click **Log Print** (in the details panel, or on its page).
+2. Set when it was printed, whether it worked (**Printed**, **Failed** or **Cancelled**), how many, and on which printer.
+3. Under **Filament used**, pick the spool and the grams per copy (filled in when the file says what it needs). Saving takes the grams off the spool.
+4. Add the print time, notes and photos if you like, then **Save**. The print shows in the model's **Print History**, and its status becomes **Printed**.
+
+![Log a print: when, outcome, quantity, printer, print time, filament used, notes and photos](images/log-print.png)
+
 Each model has a status (Unprinted, Want, Queued, Printing, Printed, Failed) and a print log. Logging a print (date, outcome, quantity, printer, parts used, notes) sets the status and adds a dated entry to the history; a successful print counts as a reprint after the first. The **Printed** and **Unprinted** tabs go by the logged prints, not the status alone. For a 3MF with several plates, **Log Print** lists them: a Printed print ticks only the plates you leave ticked in the model's kit, and its notes say which.
 
 ## Printing
 
-![Print Queue](images/queue.png)
+**What it's for:** planning what to print next (the **Queue**), keeping track of your printers and what is loaded in them (**Printers**), and seeing how your printing went (**Statistics**).
+
+**How to use the queue:**
+
+1. Add a model: set its print status to **Queued** in its details, or use **Add to queue** under **Print this model** on its page.
+2. Open **Printing → Queue**. **Up next** lists the queue in the order you print; drag the handle (⋮⋮) or use the arrows to reorder, and choose a printer for each.
+3. **Start** opens the model in your slicer and moves it to **Printing now**. Logging the print finishes it.
+
+![The Print Queue: Printing now, Up next with a printer for each, and the Sliced files inbox](images/queue.png)
 
 - **Queue** lists **Printing now**, **Up next** and **Completed** (recent successful prints; ↻ queues one again). Up next is in the order you print: drag an item by its handle (⋮⋮), or use the arrows, and each item can be one plate of a 3MF and one printer. Each row shows the plate, the printer, the print time and the filament (a dot per color and the grams) when the 3MF says, and Up next shows the time and grams of the whole queue. Each says **Ready to print** or what it needs (**Filament** shows which spool gives each color and what is left), counting what the prints before it will use. **Start** opens the model in your slicer (OrcaSlicer when it is set up) and moves it to Printing now; the copy button queues another, × takes it out. Printing now says when each print started and when it should be done. Setting a model's status to Queued anywhere adds it at the end; logging a print finishes one of its items. **Home** shows what is up next.
 - **Printed files.** Every print sent from the queue keeps the exact sliced file it used (the newest 10 per model, in the data folder). The model's page lists them under **Printed files**: when, on which printer and plate, how it went, and its settings (process, filament and printer profiles, layer height, walls, infill, supports, temperatures). **Reprint** queues the model and opens Send with that same file first; **Download** saves it.
@@ -152,15 +221,34 @@ Each model has a status (Unprinted, Want, Queued, Printing, Printed, Failed) and
   Then the **Detector address** is `http://obico-ml:3333`, and **JusttPrint's address, as the detector reaches it** is `http://justtprint-server:5000` (the JusttPrint container's name and port). The detector downloads each picture from that address, by a link that works for a minute; it has to be plain `http://` unless JusttPrint's certificate is a real one. Without Compose, use each computer's address on your network. **Test** checks both addresses with a picture from the printer's camera. If you set `ML_API_TOKEN` on the detector, enter it as the **Token**.
 - **Maintenance by print hours.** In **Maintenance**, set **Due by** to **Print hours** for a reminder every so many hours of printing (such as lubricating the rods every 200 hours). The hours are the print times of the printer's logged prints; **Done** starts the count again. The printer's details show its print hours.
 
-![Printers](images/printers.png)
+**How to set up a printer:**
+
+1. Open **Printing → Printers** and click **Add Printer**. Give it a name, the make and model, and (for live status) its connection.
+2. Select it. Under **Filament loaded**, click **Add AMS** if it has one, then click a slot (or **Holder**) to load a spool.
+3. **Maintenance** adds reminders (by date or print hours); they show on Home when they are due.
+
+![Printers: each printer with the spools loaded in it; the selected one shows its holder and AMS, details, maintenance and recent prints](images/printers.png)
 
 ### Filament
+
+**What it's for:** knowing what filament you own, how much is left on each spool, where it is, and when to buy more. JusttPrint uses it to say whether a model is **Ready to print** and to take the grams off when you log a print.
+
+**How to use it:**
+
+1. Click **Filament** in the sidebar.
+2. Add your spools: **Add from catalogue** (search *bambu pla basic black* and pick one), **Add by hand**, or **Import from Spoolman** / **Import a CSV** to bring a list over.
+3. Click a spool to open it: **Weigh** it after a few prints to correct what is left, **Dry** it, **Load into Printer**, or **Move** it to a shelf.
+4. Spools running low show under **Reorder**; **Open shopping list** shows where you bought each one.
+
+![Add a spool: filament, brand, material, kind, color, place, grams, empty spool weight, how many, price and shop](images/add-spool.png)
+
+![A spool's window: grams left, place, brand, material, color, price and shop, its weighings, and Weigh, Dry, Load into Printer, Move, Edit, Archive and Delete](images/spool.png)
 
 **Filament** in the sidebar keeps the spools you own and how much is left on each, shared by everyone on the library. **On hand** adds up the grams of every spool that is not archived, with your colors and materials; **Dryer** shows what is drying and how long it has left.
 
 **Widgets** chooses the tiles at the top of the Filament page and their order, for you alone: On hand, Add a spool, Reorder, Loaded in printers and Dryer, and also **Color wall** (your colors by hue; pick a color to find your closest spools), **Material guide** (typical settings and how each material prints; your filament's own settings come first), **Brand shelf** (click a brand for its spools) and **Spool of the day** (one you have not used for a month; **Another** for the next).
 
-![Filament: what is on hand, ways to add a spool, and the spools](images/filament.png)
+![Filament: what is on hand by material and color, ways to add a spool, spools to reorder, what is loaded in each printer and what is drying](images/filament.png)
 
 - **Add from catalogue** searches the filament catalogue: over 27,000 filaments from [3dfilamentprofiles.com](https://3dfilamentprofiles.com), and SpoolmanDB's when an admin downloaded it (over 31,000 together, duplicates merged), by brand, material and color (*bambu pla basic black*). Each says which list it comes from (**Both lists**, or **Yours** for one added here). Choosing one fills in the spool form, with the spool's empty weight when the catalogue knows it. Editors can **Add to the catalogue** a filament it lacks, and change one that is wrong with its pencil (or delete it); updates of the lists never undo that, and a deleted one does not come back. **Add by hand** starts from an empty spool form.
 - **Import from Spoolman** reads a Spoolman export (JSON, or what Spoolman's `/api/v1/spool` returns): vendors become brands, filaments become filaments, locations become places. Importing the same file again skips the spools already here.
@@ -193,7 +281,11 @@ Viewers see the spools; editors and admins change them.
 
 ### Statistics
 
-![Statistics: the year's figures and prints per month](images/statistics.png)
+**What it's for:** seeing how much you print, how often prints fail and why, and how much filament (and money) your prints use.
+
+**How to use it:** open **Printing → Statistics** and choose the period at the top (**6 months**, **12 months**, **2 years**, **All time**). Point at a bar for its numbers, or **Show table**. Scroll down for the failure analysis, filament used and what prints cost. **Export** downloads it as CSV or Excel.
+
+![Statistics: prints, success rate, failed, cancelled, models added and print time, then prints per month and the failure analysis](images/statistics.png)
 
 **Statistics** (sidebar → Printing) shows what your print log says over the last 6 or 12 months, 2 years or all time: how many prints, the success rate (printed out of printed and failed; cancelled prints are counted on their own), failed and cancelled prints, and the models added. **Prints per month** stacks printed, failed and cancelled prints per month; point at a month for its numbers, or **Show table** for all of them. Below: the designers, models and printers printed most. When prints are logged with how long they took, a **Print time** figure, **Print hours per month** and the hours on each printer show too (failed prints count: the printer was busy). Everyone can open Statistics.
 
@@ -206,6 +298,18 @@ Viewers see the spools; editors and admins change them.
 **What a print costs.** On a model's page, **Print this model** shows **Cost** for the plates and printer you choose: the filament at your spools' prices (a spool without a price counts at what its material costs on average) plus electricity for the slicer's print time. For electricity, give each printer its **Power while printing (W)** (Printers → edit) and set **Electricity price per kWh** in Settings → Printers → Filament settings. **What would a print cost?** at the end of Statistics works it out by hand for anything else.
 
 ## Uploading models
+
+**What it's for:** adding models from your computer or phone without copying files onto the server yourself.
+
+**How to use it:**
+
+1. Click **Add New Model** in the top bar, then **Upload** (or drop files anywhere on the page).
+2. Choose **One model** (all the files, pictures and documents in one folder, named as you type) or **Each file its own model**.
+3. Click **Add Files**, pick them, then **Upload**. They go into the Upload folder, show in the library with their thumbnails, and wait as **Not organized** until you run **Organize** (below).
+
+![Add New Model: Upload or Add Links](images/add-menu.png)
+
+![Upload Models: the Upload folder, one model or each file its own model, and the files to add](images/upload.png)
 
 Editors and admins can add models from the browser:
 
@@ -239,9 +343,11 @@ A notice shows how far Organize is (**Stop** ends it after the model it is on), 
 
 ## Adding models from links
 
+![Add Links: paste Printables, Thingiverse or MakerWorld links, one per line](images/add-links.png)
+
 Keep track of models you have not downloaded yet: editors and admins can add Printables, Thingiverse and MakerWorld models from their links.
 
-1. Click **Add Links** on the Models page.
+1. Click **Add New Model** in the top bar, then **Add Links**.
 2. Paste the links, one per line (text around them is fine, up to 200 at a time). The list below shows each model; links already in your library, as an online model or as a file whose source is that link, are marked and skipped.
 3. Click **Add**. Each model is added as an online model with its name, designer, license and picture from the site, and the link as its source (the ↗ button beside **Source** in the details opens the page).
 
@@ -270,6 +376,12 @@ Many models have several print profiles: the parts of a kit (Foot, Body, Wings�
 
 ## Notifications
 
+**What it's for:** hearing about what happened while you were away, such as a scan that found new models, a spool running low or a failed print, without checking every page.
+
+**How to use it:** a number on the bell at the top right says how many you have not seen. Click the bell to read them; click one to go to its page. **Clear** empties the list.
+
+![The bell open: spools running low and failed prints](images/notifications.png)
+
 The bell at the top right collects what happened in the background while you were not looking, with a number for the ones you have not seen:
 
 - new models found by a scan or by folder watching (once things are quiet for two minutes, so a big copy is one notification)
@@ -287,6 +399,10 @@ After you change a model's designer, title, license, source, notes or tags, a no
 
 Renaming, merging and deleting a tag (in the Tag Manager or on the Tags page) can be undone the same way; the Tag Manager shows its own **Undo** line, since the notice is behind it. Undoing a delete or a merge puts the tag back on the models that had it. The same goes for the **Metadata Editor** (renaming, merging and clearing designers, titles and licenses): it has its own **Undo** line too, and undoing a merge or a clear puts the old name back on just the models that had it.
 
+**Settings → History** (sidebar → Settings) lists every change to your models' details, newest first, with who made it; search it by model, detail or value, and use the round arrow beside a change to put the old value back.
+
+![History: each model's changes, with the old and new value, when and by whom](images/history.png)
+
 Undo respects other people's work: undoing a tag edit takes back only the tags you added or removed, and if someone changed a field after you, you are asked whose value stays. Undoing a Metadata Editor change leaves models whose value was edited since.
 
 ## Several people at once
@@ -296,6 +412,14 @@ Everyone who has JusttPrint open sees changes as they happen: when someone edits
 If two people edit the same field of the same model, nobody's work is lost silently. When you save a designer, title, license, source or notes that someone else changed after you started, JusttPrint shows both versions: **Keep Mine** or **Keep Theirs** (for notes also **Keep Both**, theirs then yours). Tags never clash: what each person added or removed is kept.
 
 ## Collections
+
+**How to use it:**
+
+1. Click **…** on a model's card and choose **Add to Collection…**, tick a collection (or type a name and **Create and Add**). In Edit mode, **Collections** adds every chosen model at once.
+2. Open **Models → Collections** and click a collection to see its models.
+3. **Share** makes a link to it (below); **Rename**, **Description** and the bin change or delete it.
+
+![A collection: its models, with Share, Rename, Description and delete at the top](images/collections.png)
 
 A collection groups models from any folders: a project, a gift list, the spare parts for one printer. A model can be in several collections, and stays where it is on disk.
 
@@ -307,6 +431,16 @@ Everyone can look at collections; editors and admins make and change them.
 
 ## Sharing
 
+**What it's for:** showing a model or a collection to someone who has no account, such as a friend you print for, with or without letting them download the files.
+
+**How to use it:**
+
+1. Open the collection and click **Share**, or choose **Share…** in a model's **…** menu.
+2. Choose whether the files may be downloaded and when the link expires, then **Create Link**.
+3. **Copy Link**, or **Save QR Code** to print it. The link works until it expires or you turn it off.
+
+![Share: allow downloading, when the link expires, Create Link, and the links already made](images/share.png)
+
 **Share…** in a model's menu, or **Share** on a collection, makes a read-only link to send to someone without an account:
 
 - Choose whether the files may be downloaded, and when the link expires (never, or after 1 to 90 days). STL and 3MF models get a **3D view** button on the page to turn and zoom them; on a view-only link only if you tick **Show STL and 3MF models in 3D** (the model's shape then reaches the visitor's browser, so a determined visitor could save it). **Create Link** shows the link and its QR code: **Copy Link**, or **Save QR Code** to print it.
@@ -315,6 +449,16 @@ Everyone can look at collections; editors and admins make and change them.
 - The Share dialog lists the links to that item; **Settings → Sharing** lists every link with how often it was opened. The bin or **Turn Off** ends a link at once.
 
 ## Users and roles
+
+**What it's for:** letting family, friends or a makerspace use the same library, each with their own login and only the rights they need.
+
+**How to add someone (admins):**
+
+1. Open **Settings → Authentication → Users**.
+2. Under **Add a user**, type a user name and password, choose a role (**Viewer**, **Editor** or **Admin**) and click **Add User**.
+3. Give them the address and their login. They can change their password from the account menu.
+
+![Settings → Authentication → Users: the roles, the accounts, guest access, two-factor sign-in and Add a user](images/users.png)
 
 After every update, everyone logs in again with their user name and password, and then sees **What's New**: what changed in each version since the one they used last. **Settings → Help → What's New** shows it again. API keys and MCP connections keep working across updates.
 
@@ -334,11 +478,19 @@ Change a role with its menu; **Set Password** gives someone a new password and l
 
 - **Two-factor sign-in**: **Set Up**, scan the QR code with an authenticator app (Google Authenticator, 1Password, Aegis…), enter the code it shows and **Turn On**. Keep the ten recovery codes it gives you: each signs you in once without your phone. From then on, signing in asks for the app's code after your password. Your password turns it off or makes new recovery codes.
 - **Where you are signed in**: every browser and device, with its address and when it was last used; **End** signs one out, **End All Others** signs out everything but this browser. Signing out, or a new password, ends sessions too.
-- **API keys**: for scripts and apps that use JusttPrint as you (`Authorization: Bearer jpk_…`), each with a name and a role no higher than yours. A key is shown once; **Delete** stops it. A key cannot change how you sign in.
+- **API keys**: for scripts and apps that use JusttPrint as you (`Authorization: Bearer jpk_…`), each with a name and a role no higher than yours. A key is shown once; **Delete** stops it. A key cannot change how you sign in. To make one, type what uses it (such as *OrcaSlicer on the desk PC*), choose its role and click **New Key**, then copy the key it shows.
+
+![Sign-in & security: two-factor sign-in, where you are signed in, and API keys](images/api-keys.png)
 
 Admins see who has two-factor sign-in under **Users**, and **Turn Off Two-factor** for someone who lost their phone and recovery codes (they are signed out). **Require two-factor sign-in** (under the list of users) makes everyone use it: turn it on for your own account first; accounts without it are signed out and set it up at their next sign-in, before they get in. If the only admin loses both their phone and their recovery codes, restart JusttPrint with `JUSTTPRINT_RESET_TWO_FACTOR=<their user name>` to turn it off for that account, then remove the variable.
 
 ## Managing the library
+
+**What it's for:** keeping a growing library tidy: consistent tags, every model in a category, no duplicate files, and new uploads filed into folders.
+
+![Categories: each category with how many models it has; click one to open it, or its tag button to see its tags](images/categories.png)
+
+![Tags: every tag with how many models use it; show its models, rename (onto another tag to merge) or delete](images/tags.png)
 
 - **Tags** lists every tag with how many models use it. Create, rename (renaming onto an existing tag merges the two), delete, or show a tag's models.
 - **Duplicates** finds identical files by their contents and shows each group side by side. **Look for: Same geometry** finds the same model saved as different files instead (an STL and its 3MF, a re-export, a copy turned on the plate); JusttPrint reads each STL and 3MF once for it, and mirrored left and right parts are not matched. **Look for: Same shape, any resolution** also finds the same design exported with more or fewer triangles (a smooth and a coarse STL of one part); since a part a few percent bigger, or one that differs only in small details, looks the same to it, check those groups before deleting. **Keep this** marks the other copies for deletion; **Select the extra copies** keeps one copy of each group for you (preferring the folder you choose under **Keep the copies in this folder**). Nothing is deleted until you confirm **Delete Selected**. You can limit the search to the models currently shown.
@@ -385,6 +537,14 @@ Most forms are shown right on the page: change the values and click **Save**.
 
 ### Send to Slicer
 
+**How to set it up for OrcaSlicer:**
+
+1. Open **Settings → Slicer**.
+2. Click **Add OrcaSlicer (no helper)**, then **Save**.
+3. On any model, **Open in Slicer** now opens it in OrcaSlicer on the computer you are using (allow the browser to open OrcaSlicer the first time).
+
+![Settings → Slicer: Add OrcaSlicer, Add Other Slicer, the helper, and the OrcaSlicer plugin](images/slicer-settings.png)
+
 Slicers run on your computer, not in the JusttPrint backend. **Open in Slicer** (details panel, model menu) and **Send to Slicer** (3D preview) open the model there.
 
 - **OrcaSlicer, no helper:** under **Settings → Slicer**, click **Add OrcaSlicer (no helper)** and **Save**. Open in Slicer then hands OrcaSlicer a link: it downloads the model from JusttPrint (into its download folder, OrcaSlicer → Preferences) and puts it on the plate, in the window that is already open. Works with OrcaSlicer 2.x on Windows and macOS out of the box; on Linux, turn on OrcaSlicer's desktop integration (AppImage) so the link opens it. Up to 1 GB per file and 10 files at a time (they arrive one after another). The browser may ask once whether to open OrcaSlicer: allow it. The computer must reach the JusttPrint backend at the address in the browser, and with HTTPS the certificate must be trusted (OrcaSlicer refuses self-signed ones; use plain HTTP on the home network, or a real certificate). Each download address works for 30 minutes and only for that file.
@@ -399,11 +559,23 @@ A plugin that adds a **JusttPrint** tab to OrcaSlicer, so you can work with your
 3. In OrcaSlicer: **Plugins → Browse plugins → Install local plugin**, choose `justtprint.py`, then tick **Activate**.
 4. Open the **JusttPrint** tab, enter JusttPrint's address (such as `http://nas.local:5000`), the key and the folder you export sliced files to under **Settings**, and **Save and connect**.
 
-OrcaSlicer asks before the plugin first connects to your server, reads a project file, or opens a link: allow these. The tab has four views; the dot at the top right shows whether it is connected (click it for Settings):
+![The JusttPrint tab in OrcaSlicer: your library with its filters; click a model for its details, double-click to put it on the plate](images/plugin-library.png)
+
+OrcaSlicer asks before the plugin first connects to your server, reads a project file, or opens a link: allow these. The tab has five views (**Library**, **Filament**, **Printers**, **This print** and **Settings**); the dot at the top right shows whether it is connected (click it for Settings):
 
 - **Library**: all your models OrcaSlicer can open, with their pictures, newest first; more load as you scroll. Search by name, title or designer, show only **Not printed**, **Queued** or **Printed** models, your **Favorites**, one tag or one category (with its subcategories), or sort by name or oldest. Click a model to see its details, as on the website: its pictures, file, size, print status, rating, designer, source, license, tags, category, folder, description, notes and print history, with **Open in JusttPrint** for its page in your browser. With an Editor key you can also change its print status, rating, favorite and notes there, and log a print (printed, failed or cancelled, how many, on which printer). Photos of a print show in its print history; click one to see it large. **Open on plate** (on a card or in the details, or double-click the card) puts the model in OrcaSlicer, the same way **Open in Slicer** does from the browser; the model you opened stays outlined.
 - **Filament**: all your spools (not archived), each with its color, brand and material, grams left and where it is (loaded in a printer, or its storage place). Spools with less than 150 g or 15% left are marked **Low**. At the top: how many spools, how much filament you have, how many are loaded and how many are low. Search, show one material, or sort by color or grams left; **Refresh** loads them again. **This project** shows only the spools of the materials the open project uses, closest color first; a spool close to a filament's color is marked with its number (**Filament 1**). Click a spool to see its details, as on the website: grams left and when it runs out, where it is, brand, material, colors, the filament's temperatures, empty spool weight, price, shop, lot, notes, photo, weighings and drying. With an Editor key you can weigh it there (with or without the spool), start or finish drying (the filament's own temperature and time are filled in), and load it into a printer's holder or AMS slot.
 - **Printers**: each printer with its holder and AMS slots, and the spool in each (with grams left). Click a slot to load a spool into it, or **Empty this slot**; a spool loaded elsewhere moves. Where JusttPrint follows a Bambu Lab printer live, a slot whose spool differs from what the printer sees says so. **When OrcaSlicer does not say, this OrcaSlicer prints on** picks the printer used for the filament check and for taking filament off; a Bambu Lab printer selected in OrcaSlicer's Device tab is used instead when its serial number is in JusttPrint.
+![A model's details in the plugin: its picture, details, notes, Log a print and print history, with Open on plate](images/plugin-model.png)
+
+![The plugin's Filament view: your spools with their colors, grams left and where they are](images/plugin-filament.png)
+
+![This project in the plugin: the open project's filaments at the top, and only the spools of those materials, the closest colors marked with their filament's number](images/plugin-project.png)
+
+![A spool's details in the plugin: grams left, where it is, its details, and Weigh, Drying and Load into a printer](images/plugin-spool.png)
+
+![The plugin's Printers view: each printer's holder and AMS slots, with the spool loaded in each](images/plugin-printers.png)
+
 - **This print**, **Filament used**: when OrcaSlicer sends a print to a printer (**Print** on a Bambu Lab printer), the grams of the last slice come off your spools, from the spools the filament check picks (those loaded in that printer first). With a model you opened from the tab, the print is also logged in its print history. **Undo** gives the filament back (and removes the logged print). After **Upload** to OctoPrint or Moonraker, or for a print you start yourself (USB, SD card), use **Take this slice off my spools**. A Bambu Lab printer JusttPrint follows live already logs its prints, with their filament, when they end, so for those prints nothing is taken off at the start. Turn it off in Settings: **Take the filament off my spools when OrcaSlicer sends a print**.
 - **This print**, **Filament check**: **Check my spools** compares the project's filaments with your spools; after each slice it checks again by itself, with the grams each filament needs, and says what is short. The spools it picked are outlined in the **Filament** view.
 - **This print**, **Sliced file**: after **Export plate sliced file** (a `.gcode.3mf`) into the export folder from Settings, the tab shows it within a few seconds (OrcaSlicer does not tell plugins about exports, so the tab looks in that folder), and **Send to JusttPrint** puts it in the Sliced files inbox, which files it beside its model and queues it. If its name matches no model, the model you last opened from the tab is used; otherwise it waits in the inbox for you to choose. Tick **Send every exported sliced file** to have it sent by itself. This needs the Sliced files inbox folder (Queue page).

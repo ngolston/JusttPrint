@@ -2,6 +2,16 @@
 
 All notable changes contributed via pull request are documented in this file.
 
+## [10.21.1] - 2026-11-30
+
+Collections show your models' titles, and the guide explains each feature step by step, with new screenshots.
+
+**Fixes:**
+- **Collections show titles.** A collection's page showed each model's file name (*spiral-vase*) instead of its title (*Spiral vase*), unlike the rest of the library. It shows the title now.
+
+**Changes:**
+- **A fuller guide.** The guide and the documentation website explain what each feature is for and how to use it, step by step, with new screenshots of every main screen and of the OrcaSlicer plugin.
+
 ## [10.21.0] - 2026-11-22
 
 The OrcaSlicer plugin can now change things, filter your library, and tells you when a newer version of it is out.

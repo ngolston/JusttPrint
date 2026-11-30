@@ -2,7 +2,7 @@
 
 <img src="docs/images/logo-wordmark.png" alt="JusttPrint: your 3D printing library" width="560">
 
-**Version 10.21.0**
+**Version 10.21.1**
 
 JusttPrint is a self-hosted web app for your 3D printing model collection. It runs in Docker on a NAS, home server or PC, and you use it from any browser on your network, including phones and tablets.
 
@@ -313,6 +313,8 @@ docker build -f docker/Dockerfile -t justtprint:latest .
 ```
 
 or build and start it with `docker compose -f docker/docker-compose.yml up -d --build` (it keeps `data` and `models` in the project folder). `npm start` runs the server without Docker (Node 22). The server is in `src/server` and `src/core`, the web UI in `src/web` (its static page in `src/web/public`), the scripts both use in `src/shared`, the OrcaSlicer plugin in `orca-plugin/` (`justtprint.py`, with its tests; the server's routes for it are `src/server/orca-plugin.js`), and the Docker files in `docker/`.
+
+The documentation website is built from this README, [docs/GUIDE.md](docs/GUIDE.md) and the changelog (`mkdocs.yml`, `website/`; preview it with `pip install -r website/requirements.txt && mkdocs serve`). Its screenshots in `docs/images` come from a demo library: `npm run docs:screenshots` starts JusttPrint in Docker with generated models, printers, spools and a year of prints, and takes them all again (`scripts/docs-screenshots/`; needs Docker and Chrome).
 
 ## Upgrading to 10.0
 
