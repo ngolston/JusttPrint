@@ -1,0 +1,125 @@
+/* JusttPrint docs theme: slate header, coral accent (the app's Bento colors). */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1E2533;
+  --md-primary-fg-color--light: #2C3546;
+  --md-primary-fg-color--dark: #141A24;
+  --md-primary-bg-color: #FFFFFF;
+  --md-accent-fg-color: #E8614A;
+  --md-accent-fg-color--transparent: rgba(232, 97, 74, 0.1);
+  --md-typeset-a-color: #1F6FD1;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #141B28;
+  --md-primary-fg-color--light: #1C2535;
+  --md-primary-fg-color--dark: #0E1420;
+  --md-accent-fg-color: #F2836D;
+  --md-default-bg-color: #0E1420;
+  --md-typeset-a-color: #7CB8FF;
+}
+
+/* Tabs: coral underline on the open section */
+.md-tabs__link--active,
+.md-tabs__item--active .md-tabs__link {
+  color: #FFFFFF;
+  opacity: 1;
+  box-shadow: inset 0 -2px 0 #E8614A;
+}
+
+/* Current page in the sidebar */
+.md-nav__link--active {
+  color: #C2412C;
+  font-weight: 600;
+}
+[data-md-color-scheme="slate"] .md-nav__link--active { color: #F2836D; }
+
+/* Screenshots in the docs */
+.md-typeset img {
+  border-radius: 8px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  box-shadow: 0 6px 24px rgba(20, 30, 50, 0.08);
+}
+.md-typeset .md-header img,
+.md-typeset .twemoji img { border: 0; box-shadow: none; }
+
+/* ---------- Landing page ---------- */
+.jp-home {
+  background: #0E1420;
+  color: #E6ECF5;
+  font-family: var(--md-text-font-family), system-ui, sans-serif;
+  padding-bottom: 72px;
+}
+.jp-home a { color: #7CB8FF; }
+.jp-home a:hover { color: #B5D6FF; }
+.jp-wrap { max-width: 1200px; margin: 0 auto; padding: 96px 32px 0; }
+.jp-eyebrow {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #F2836D;
+}
+.jp-blue { color: #4AA3FF; }
+.jp-home h1, .jp-home h2, .jp-home h3, .jp-home h4 { color: #FFFFFF; margin: 0; }
+.jp-home h2 { font-size: 40px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+
+.jp-hero { padding-top: 64px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+.jp-hero h1 { font-size: clamp(38px, 6vw, 66px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; max-width: 900px; }
+.jp-lead { margin: 0; font-size: 19px; line-height: 1.55; color: #A9B4C6; max-width: 680px; }
+.jp-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.jp-btn { font-weight: 700; font-size: 16px; padding: 14px 26px; border-radius: 12px; }
+.jp-home .jp-btn--primary { background: #E8614A; color: #FFFFFF; }
+.jp-home .jp-btn--primary:hover { background: #D4503A; color: #FFFFFF; }
+.jp-home .jp-btn--ghost { background: #1C2535; color: #E6ECF5; border: 1px solid #2E3A4F; }
+.jp-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 13px; color: #8D99AD; }
+.jp-chips span { padding: 6px 12px; border: 1px solid #2A3548; border-radius: 999px; }
+.jp-shot {
+  margin-top: 28px; width: 100%; border-radius: 18px; padding: 10px;
+  background: linear-gradient(180deg, #24324A, #141B28);
+  box-shadow: 0 40px 120px rgba(40, 120, 255, 0.18);
+}
+.jp-shot img { display: block; width: 100%; border-radius: 12px; }
+
+.jp-center { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.jp-steps { display: flex; flex-direction: column; gap: 72px; }
+.jp-step { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.jp-step--flip { flex-direction: row-reverse; }
+.jp-step__text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; }
+.jp-step__text h3 { font-size: 28px; font-weight: 700; }
+.jp-step__text p { margin: 0; font-size: 17px; line-height: 1.6; color: #A9B4C6; }
+.jp-step__text b { color: #E6ECF5; }
+.jp-step > img { flex: 2 1 520px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #263248; }
+.jp-num { font-family: var(--md-code-font-family), monospace; font-size: 14px; color: #4AA3FF; }
+
+.jp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.jp-home .jp-card {
+  background: #151D2B; border: 1px solid #243046; border-radius: 16px; padding: 24px;
+  display: flex; flex-direction: column; gap: 8px; color: #E6ECF5;
+  transition: border-color 0.15s;
+}
+.jp-home .jp-card:hover { border-color: #4AA3FF; color: #E6ECF5; }
+.jp-card h4 { font-size: 18px; }
+.jp-card p { margin: 0; font-size: 15px; line-height: 1.55; color: #9AA6B9; }
+
+.jp-install { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.jp-install__text { flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.jp-install__text p { margin: 0; font-size: 16px; color: #A9B4C6; }
+.jp-install__text code { color: #E6ECF5; font-family: var(--md-code-font-family), monospace; }
+.jp-code {
+  margin: 0; background: #0A0F18; border: 1px solid #243046; border-radius: 14px;
+  padding: 22px 24px; font-family: var(--md-code-font-family), monospace;
+  font-size: 14px; line-height: 1.7; color: #C9D6EA; overflow-x: auto;
+}
+.jp-phone { flex: 0 0 240px; width: 240px; margin: 0 auto; border-radius: 30px; border: 8px solid #1F2A3C; }
+.jp-version { padding-top: 64px; text-align: center; font-size: 14px; color: #7F8BA0; }
+
+@media (max-width: 600px) {
+  .jp-wrap { padding: 64px 20px 0; }
+  .jp-home h2 { font-size: 30px; }
+}
+
+/* Page titles: bold and full contrast instead of Material's light default */
+.md-typeset h1 {
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+  letter-spacing: -0.01em;
+}
+.md-typeset h2 { font-weight: 700; }

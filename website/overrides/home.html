@@ -1,0 +1,97 @@
+{#- Landing page. The docs pages use Material's normal layout. -#}
+{% extends "main.html" %}
+
+{% block tabs %}
+{{ super() }}
+<div class="jp-home">
+
+  <section class="jp-wrap jp-hero">
+    <span class="jp-eyebrow">Self-hosted · Docker · Free and open source</span>
+    <h1>Your 3D printing library, <span class="jp-blue">on your own server.</span></h1>
+    <p class="jp-lead">JusttPrint catalogs your STL, 3MF and archive files, renders thumbnails, tracks your spools and print queue, and tells you what you can print right now.</p>
+    <div class="jp-ctas">
+      <a class="jp-btn jp-btn--primary" href="{{ 'install/' | url }}">Install guide</a>
+      <a class="jp-btn jp-btn--ghost" href="{{ 'first-steps/' | url }}">Read the docs</a>
+    </div>
+    <div class="jp-chips">
+      <span>Unraid</span><span>Synology / NAS</span><span>Docker Compose</span><span>Intel / AMD / ARM</span>
+    </div>
+    <div class="jp-shot">
+      <img src="{{ 'images/home.png' | url }}" alt="JusttPrint Home dashboard" class="jp-no-zoom">
+    </div>
+  </section>
+
+  <section class="jp-wrap jp-steps" id="features">
+    <div class="jp-center">
+      <span class="jp-eyebrow">How it works</span>
+      <h2>Catalog. Match filament. Print.</h2>
+    </div>
+
+    <div class="jp-step">
+      <div class="jp-step__text">
+        <span class="jp-num">01</span>
+        <h3>Every model, found and organized</h3>
+        <p>Point it at your models folder. JusttPrint scans it, watches for changes, renders thumbnails and finds duplicates, even the same model saved as an STL and a 3MF.</p>
+        <a href="{{ 'models/' | url }}">Models guide →</a>
+      </div>
+      <img src="{{ 'images/library.png' | url }}" alt="The library with a model selected" class="jp-no-zoom">
+    </div>
+
+    <div class="jp-step jp-step--flip">
+      <div class="jp-step__text">
+        <span class="jp-num">02</span>
+        <h3>Knows what's on your shelf</h3>
+        <p>Add spools from a catalogue of 27,000+ filaments or import from Spoolman. Cards say <b>Ready to print</b> or <b>Need black</b> before you slice.</p>
+        <a href="{{ 'filament/' | url }}">Filament guide →</a>
+      </div>
+      <img src="{{ 'images/filament.png' | url }}" alt="The Filament page" class="jp-no-zoom">
+    </div>
+
+    <div class="jp-step">
+      <div class="jp-step__text">
+        <span class="jp-num">03</span>
+        <h3>A queue that checks your spools</h3>
+        <p>Line up prints by plate and printer. Bambu Lab printers report live status over LAN, and finished prints log themselves with the filament they used.</p>
+        <a href="{{ 'printing/' | url }}">Printing guide →</a>
+      </div>
+      <img src="{{ 'images/queue.png' | url }}" alt="The print queue" class="jp-no-zoom">
+    </div>
+  </section>
+
+  <section class="jp-wrap">
+    <div class="jp-grid">
+      <a class="jp-card" href="{{ 'uploading/' | url }}"><h4>Add from links</h4><p>Paste Printables, Thingiverse or MakerWorld links and get name, designer, license and files.</p></a>
+      <a class="jp-card" href="{{ 'ai-tagging/' | url }}"><h4>AI tagging</h4><p>Optional tag suggestions from OpenAI, Claude, Gemini or a local server like Ollama.</p></a>
+      <a class="jp-card" href="{{ 'users/' | url }}"><h4>Users and roles</h4><p>Admins, editors and viewers, two-factor sign-in, API keys and optional guest access.</p></a>
+      <a class="jp-card" href="{{ 'home-assistant/' | url }}"><h4>Home Assistant</h4><p>A sensor per spool, plus Discord, email and webhook alerts when stock runs low.</p></a>
+      <a class="jp-card" href="{{ 'slicers/' | url }}"><h4>OrcaSlicer plugin</h4><p>Send to Slicer from any model, plus a JusttPrint plugin for OrcaSlicer.</p></a>
+      <a class="jp-card" href="{{ 'mcp/' | url }}"><h4>MCP server</h4><p>Let AI apps search your library, edit tags and check models against your spools.</p></a>
+    </div>
+  </section>
+
+  <section class="jp-wrap jp-install" id="install">
+    <div class="jp-install__text">
+      <span class="jp-eyebrow">Install in a minute</span>
+      <h2>One container. Any browser.</h2>
+      <pre class="jp-code">docker run -d --name justtprint-server \
+  -p 5000:5000 \
+  -v ./data:/root/.config/justtprint \
+  -v /path/to/your/models:/mnt/models:ro \
+  -e STL_HOME=/mnt/models \
+  -e JUSTTPRINT_PASSWORD='choose-a-password' \
+  --memory 8g \
+  --restart unless-stopped \
+  ace2123/justtprint:latest</pre>
+      <p>Then open <code>http://&lt;docker-host-ip&gt;:5000</code>. Compose, Unraid and HTTPS setups are in the <a href="{{ 'install/' | url }}">install guide</a>.</p>
+    </div>
+    <img class="jp-phone jp-no-zoom" src="{{ 'images/phone-home.png' | url }}" alt="JusttPrint on a phone">
+  </section>
+
+  <section class="jp-wrap jp-version">
+    Documentation for JusttPrint {{ config.extra.version }} · <a href="{{ 'changelog/' | url }}">What's new</a>
+  </section>
+</div>
+{% endblock %}
+
+{% block site_nav %}{% endblock %}
+{% block container %}{% endblock %}

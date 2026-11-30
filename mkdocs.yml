@@ -1,0 +1,118 @@
+# JusttPrint documentation site (MkDocs + Material).
+# Pages are built from README.md and docs/GUIDE.md by website/hooks/guide_pages.py.
+# Preview locally:  pip install -r website/requirements.txt && mkdocs serve
+site_name: JusttPrint
+site_description: A self-hosted web app for your 3D printing model collection.
+site_url: https://ngolston.github.io/JusttPrint/
+repo_url: https://github.com/ngolston/JusttPrint
+repo_name: ngolston/JusttPrint
+edit_uri: ""
+copyright: JusttPrint · MIT License · Forked from Printventory
+
+docs_dir: docs
+# Only the landing page and images come from docs/; the guide pages are generated.
+exclude_docs: |
+  *.md
+  !/index.md
+  /design/
+
+hooks:
+  - website/hooks/guide_pages.py
+
+theme:
+  name: material
+  custom_dir: website/overrides
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - assets/site/extra.css
+
+plugins:
+  - search
+  - glightbox:
+      zoomable: true
+      skip_classes:
+        - jp-no-zoom
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/ngolston/JusttPrint
+    - icon: fontawesome/brands/docker
+      link: https://hub.docker.com/r/ace2123/justtprint
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - install.md
+      - first-steps.md
+      - configuration.md
+      - network-shares.md
+      - gpu.md
+      - updating.md
+  - Using JusttPrint:
+      - home.md
+      - models.md
+      - model-details.md
+      - uploading.md
+      - collections.md
+      - library.md
+      - keyboard.md
+  - Filament & printing:
+      - printing.md
+      - filament.md
+      - statistics.md
+  - Integrations:
+      - ai-tagging.md
+      - slicers.md
+      - home-assistant.md
+      - mcp.md
+  - Reference:
+      - settings.md
+      - users.md
+      - your-data.md
+      - troubleshooting.md
+      - building.md
+      - changelog.md
