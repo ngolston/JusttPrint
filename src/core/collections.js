@@ -163,7 +163,8 @@ function listCollections(db) {
 function getCollection(db, id) {
   ensureCollectionsSchema(db);
   const row = findOrThrow(db, id);
-  const columns = `id, filePath, fileName, designer, license, source, size, print_status, print_count,
+  // title: the cards show it instead of the file name, as in the library.
+  const columns = `id, filePath, fileName, title, designer, license, source, size, print_status, print_count,
       last_printed_at, printed, rating, favorite, bundleKey, bundleLabel, bundleKind`;
   if (row.smart_filters) {
     const found = smartModels(db, row, `${columns}, dateAdded AS added_at`);
@@ -172,7 +173,7 @@ function getCollection(db, id) {
   const models = db
     .prepare(
       `
-    SELECT m.id, m.filePath, m.fileName, m.designer, m.license, m.source, m.size, m.print_status, m.print_count,
+    SELECT m.id, m.filePath, m.fileName, m.title, m.designer, m.license, m.source, m.size, m.print_status, m.print_count,
       m.last_printed_at, m.printed, m.rating, m.favorite, m.bundleKey, m.bundleLabel, m.bundleKind, cm.added_at
     FROM collection_models cm JOIN models m ON m.id = cm.model_id
     WHERE cm.collection_id = ?

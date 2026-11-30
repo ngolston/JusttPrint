@@ -50,3 +50,8 @@ web-build/
 # Python caches (the OrcaSlicer plugin tests)
 __pycache__/
 *.pyc
+
+# MkDocs build output and its Python environment
+/site/
+/.venv/
+__pycache__/
