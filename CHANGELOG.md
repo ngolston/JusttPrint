@@ -2,6 +2,19 @@
 
 All notable changes contributed via pull request are documented in this file.
 
+## [10.22.0] - 2026-11-30
+
+Faster starts and backups on large libraries, bigger collections from Add Links, and quicker collection pages. Fixes and speed-ups sent in by a JusttPrint user, Lupolima (pull requests #12, #14, #15, #17 and #18). Thank you!
+
+**Changes:**
+- **Add Links takes up to 600 links at a time** (was 200). A MakerWorld collection or designer link now brings up to 600 models, so most large collections come in whole.
+- **Collection pages open faster.** A collection loads the pictures of the models you can see, and the rest as you scroll, instead of every picture at once.
+
+**Fixes:**
+- **No more long wait after a restart.** On a large library, JusttPrint did not answer for many minutes after every start (13 minutes on a 20 GB library on a Raspberry Pi) while it checked the whole database. That full check now runs only after the server stopped because the database was damaged, and the log says whether it found damage.
+- **The server keeps answering during backups.** Checking a new automatic backup, or a file you restore, no longer freezes JusttPrint for minutes on a large library.
+- **Add Downloaded Files after a stopped upload.** If an upload stopped partway and you tried again, the files went into a new "Name (2)" folder. They now go into the same folder.
+
 ## [10.21.1] - 2026-11-30
 
 Collections show your models' titles, and the guide explains each feature step by step, with new screenshots.

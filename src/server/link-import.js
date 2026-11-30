@@ -13,6 +13,7 @@ const https = require('https');
 const { Readable } = require('stream');
 
 const {
+  MAX_LINKS,
   SITES,
   fallbackName,
   findModelLinks,
@@ -229,7 +230,9 @@ function checkLinks(db, text) {
       label: list.kind === 'designer' ? `${list.handle ? `@${list.handle}` : list.user}` : `collection ${list.id}`
     })),
     unsupported,
-    skipped
+    skipped,
+    /** Most links one paste may hold (the dialog says so when some are left out). */
+    maxLinks: MAX_LINKS
   };
 }
 
