@@ -91,7 +91,7 @@ async function loadForm(): Promise<Form> {
 }
 
 /**
- * Settings → AI Configuration: the AI service and its endpoint, model and key, the tag
+ * Settings → AI Tagging: the AI service and its endpoint, model and key, the tag
  * generation options, and the tagging prompt (Edit Prompt opens a second dialog). Changes are
  * saved by Save only. Registers window.openAiConfig.
  */
@@ -209,8 +209,7 @@ export function AiConfigDialog() {
         dialogRef={dialogRef}
         description={
           <p className="setting-description">
-            AI Tagging uses an AI service you choose to suggest tags from each model's picture. Pick one, sign in or enter its key, then Test to check it works.
-            Puter.com and local servers (Ollama, LM Studio) need no key.
+            Pick a service, sign in or enter its key, then Test. Puter.com and local servers (Ollama, LM Studio) need no key.
           </p>
         }
         footer={
@@ -258,10 +257,7 @@ export function AiConfigDialog() {
                 </button>
               )}
             </div>
-            <small>
-              Puter.com needs no API key: sign in with your Puter account in a popup window. Usage counts against your Puter account, and the sign-in is kept
-              for your JusttPrint account, so your other devices are signed in too.
-            </small>
+            <small>Usage counts against your Puter account. You are signed in on your other devices too.</small>
           </div>
         )}
         {form.service !== 'puter' && (
@@ -275,9 +271,7 @@ export function AiConfigDialog() {
               value={form.apiKey}
               onChange={(event) => set('apiKey', event.target.value)}
             />
-            <small id="ai-api-key-hint">
-              {keyRequired ? 'Required for this cloud service.' : 'Optional for local OpenAI-compatible servers (Ollama, LM Studio, and similar).'}
-            </small>
+            <small id="ai-api-key-hint">{keyRequired ? 'From your account on the service’s website.' : 'Most local servers need none.'}</small>
           </div>
         )}
         {/* A local server needs its address; the cloud services fill theirs in. */}
@@ -292,7 +286,7 @@ export function AiConfigDialog() {
           <div className="form-group">
             <label htmlFor="ai-tag-max-tags">Maximum Tags</label>
             {textInput('maxTags', 'ai-tag-max-tags', 'number', { min: 1, max: 50 })}
-            <small>Maximum number of tags to generate per model (1-50)</small>
+            <small>Per model, 1 to 50.</small>
           </div>
           <div className="form-group">
             <label htmlFor="ai-tag-detail-level">Level of Detail</label>
@@ -301,34 +295,27 @@ export function AiConfigDialog() {
               <option value="medium">Medium</option>
               <option value="high">High</option>
             </select>
-            <small>Detail level for tag generation (Low: "Toy", Medium: "Dragon", High: "Articulated Dragon")</small>
+            <small>Low: Toy. Medium: Dragon. High: Articulated Dragon.</small>
           </div>
           <div className="form-group">
             <label htmlFor="ai-tag-folder-levels">Folder levels</label>
             {textInput('folderLevels', 'ai-tag-folder-levels', 'number', { min: 0, max: 6 })}
-            <small>
-              How many parent folders to send with the thumbnail, and to use for Tag from Folder and for tagging newly scanned files. 0 omits folders from the
-              AI prompt and adds no folder tags on scan. For Kitchen/Bagel Slicer/model.3mf, 2 levels include Kitchen and Bagel Slicer.
-            </small>
+            <small>How many folder names above a file to use: as hints for the AI, and for Tag from Folder. 0: none.</small>
           </div>
           <div className="form-group">
-            <label htmlFor="ai-tag-merge-strategy">Tag Merge Strategy</label>
+            <label htmlFor="ai-tag-merge-strategy">Existing tags</label>
             <select id="ai-tag-merge-strategy" value={form.mergeStrategy} onChange={(event) => set('mergeStrategy', event.target.value)}>
               <option value="merge">Merge (add to existing tags)</option>
               <option value="append">Append (add only new tags)</option>
               <option value="replace">Replace (remove existing, add new)</option>
             </select>
-            <small>How AI-generated tags should be combined with existing tags</small>
           </div>
           <div className="form-group">
             <div className="checkbox-container ai-config-checkbox">
               <input type="checkbox" id="ai-tag-use-categories" checked={form.useCategories} onChange={(event) => set('useCategories', event.target.checked)} />
               <label htmlFor="ai-tag-use-categories">Use Category-Based Tagging</label>
             </div>
-            <small>
-              Organize tags into categories (object type, style, complexity, material). Separately, every AI Tagging run also gives each model without one its
-              Category and Subcategory (the Categories page), in the same request.
-            </small>
+            <small>Covers the kind of object, style, complexity and material. Models without a Category get one either way.</small>
           </div>
           <div className="form-group">
             <div className="checkbox-container ai-config-checkbox">
@@ -340,12 +327,12 @@ export function AiConfigDialog() {
               />
               <label htmlFor="ai-tag-allow-retagging">Allow Re-tagging</label>
             </div>
-            <small>Allow re-tagging models that already have "AI Tagged" tag</small>
+            <small>Tag models again that the AI tagged before.</small>
           </div>
           <div className="form-group">
             <label htmlFor="ai-tag-concurrency">Concurrent Requests</label>
             {textInput('concurrency', 'ai-tag-concurrency', 'number', { min: 1, max: 10 })}
-            <small>Number of tag generation requests to process simultaneously (1-10)</small>
+            <small>How many models at once, 1 to 10. Lower it if the service refuses requests.</small>
           </div>
           <div className="form-group">
             <label>AI Prompt</label>
@@ -357,7 +344,7 @@ export function AiConfigDialog() {
                 Reset Prompt
               </button>
             </div>
-            <small>Customize the system prompt used for tag generation. Reset restores the built-in default.</small>
+            <small>What the AI is told to do.</small>
           </div>
         </Advanced>
         <div id="ai-config-result" className="result-message" role="status">

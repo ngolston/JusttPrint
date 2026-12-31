@@ -82,7 +82,7 @@ ipcMain.handle('set-server-password', async (event, currentPassword, newPassword
   return result;
 });
 
-// Settings → Users (admins only, api-actions.js).
+// Settings → Users & Access → Users (admins only, api-actions.js).
 ipcMain.handle('list-users', async () => ({
   users: getServerAuth().listUsers(),
   minPasswordLength: MIN_PASSWORD_LENGTH,

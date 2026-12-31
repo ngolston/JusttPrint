@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ClipboardPen, ListPlus } from 'lucide-react';
+import { ListPlus } from 'lucide-react';
 import { filament, printCost, printQueue, printers as printerApi, type FilamentCheckResult, type PrintCost, type Printer, type PrinterLoads } from '../api';
 import { Button, cx } from '../components/Button';
 import { EditOnly } from '../components/EditOnly';
@@ -188,10 +188,7 @@ export function PrintPanel({ filePath }: { filePath: string }) {
       <EditOnly>
         <div className="jp-print-panel__actions">
           <Button variant="primary" icon={ListPlus} onClick={() => void queue()} id="jp-print-panel-queue">
-            Add to queue
-          </Button>
-          <Button icon={ClipboardPen} onClick={() => void window.PrintHistory?.openLogDialog({ filePaths: [filePath] })}>
-            Log a print
+            Add to Queue
           </Button>
         </div>
       </EditOnly>

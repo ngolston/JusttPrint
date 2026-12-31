@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Advanced } from './settings/Advanced';
 import { mcp, type McpConnectionInfo } from './api';
 import { ModalDialog } from './components/ModalDialog';
 import { mcpClientSetups, tokenFromClientConfig, type McpClientId } from './mcp/clients';
@@ -41,7 +42,7 @@ function CopyButton({ id, text, label }: { id: string; text: string; label: stri
 }
 
 /**
- * Settings → MCP Server → Settings: the endpoint URL, and the setup for the AI app the user picks
+ * Settings → Integrations → MCP Server → Settings: the endpoint URL, and the setup for the AI app the user picks
  * (Claude Code, Claude Desktop, Cursor, VS Code, or any other client), with this page's address
  * and the API token filled in. The endpoint is always on in the container. Registers
  * window.openMcpServerSettings.
@@ -86,13 +87,8 @@ export function McpServerSettingsDialog() {
       dialogRef={dialogRef}
       description={
         <>
-          <p className="warning-text">
-            Experimental feature. MCP Server is unfinished and may change or break. Any client with the API token can read and change your library.
-          </p>
-          <p className="setting-description">
-            Connect an AI app (Claude Code, Claude Desktop, Cursor, VS Code, and similar) to search and update your library. Pick your app below and copy its
-            setup. The URL uses <code>https://</code> when TLS is enabled under Settings → Server → HTTPS / SSL.
-          </p>
+          <p className="warning-text">Experimental: it may change. An app with your API token can read and change your library.</p>
+          <p className="setting-description">Pick your AI app below, copy its setup, and paste it into the app.</p>
         </>
       }
       footer={
@@ -103,7 +99,7 @@ export function McpServerSettingsDialog() {
     >
       <div className="settings-group">
         <p id="mcp-server-status" className="setting-description" role="status">
-          {error || 'Status: the MCP endpoint is always available on the JusttPrint backend.'}
+          {error || 'Ready: nothing to turn on here.'}
         </p>
         <div className="form-group">
           <label htmlFor="mcp-server-url">MCP URL</label>
@@ -140,14 +136,13 @@ export function McpServerSettingsDialog() {
               {setup.note}
             </p>
           )}
-          <p className="setting-description">
-            This includes the API token (Settings → JusttPrint Backend Access), so keep it private. The agent can search the library, manage tags, find
-            duplicates, scan folders, update metadata, log prints, and set thumbnails.
-          </p>
+          <p className="setting-description">This has your API token in it, so keep it private.</p>
           {info && info.tools.length > 0 && (
-            <p id="mcp-server-tools" className="setting-description">
-              Tools: {info.tools.join(', ')}
-            </p>
+            <Advanced id="mcp-tools-list" title="What it can do" hint={`${info.tools.length} tools`}>
+              <p id="mcp-server-tools" className="setting-description">
+                {info.tools.join(', ')}
+              </p>
+            </Advanced>
           )}
         </div>
       </div>

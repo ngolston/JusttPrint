@@ -14,7 +14,7 @@ export interface CurrentUser {
   roleLabel: string;
   /** May delete files from disk (admins, and editors an admin allows); the rest remove from the library. */
   canDeleteFiles?: boolean;
-  /** Browsing without an account (guest access, Settings → Users): a Viewer that keeps no settings. */
+  /** Browsing without an account (guest access, Settings → Users & Access → Users): a Viewer that keeps no settings. */
   guest?: boolean;
 }
 

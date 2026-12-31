@@ -32,7 +32,7 @@ interface GoogleStatus {
 }
 
 /**
- * Settings → MakerWorld: the MakerWorld sign-ins (sign in, sign out, switch to another account
+ * Settings → Integrations → MakerWorld: the MakerWorld sign-ins (sign in, sign out, switch to another account
  * signed in before, nicknames, signing in again when one has expired), and where the English names
  * of MakerWorld files come from. Registers window.openMakerWorldSettings.
  */
@@ -211,7 +211,7 @@ export function MakerWorldSettingsDialog() {
             ))}
           </ul>
         )}
-        {accounts.length > 1 && <p className="setting-description">Use switches accounts without the password. Downloads use one account at a time.</p>}
+        {accounts.length > 1 && <p className="setting-description">Downloads use the account marked In use.</p>}
         <div className="translator-key-buttons">
           <button type="button" id={accounts.length ? 'makerworld-add-account' : 'makerworld-sign-in'} onClick={() => void signIn()}>
             {accounts.length ? 'Add Another Account…' : 'Sign In…'}
@@ -221,10 +221,8 @@ export function MakerWorldSettingsDialog() {
       <div className="settings-group">
         <h4>English file names and notes</h4>
         <p className="setting-description">
-          MakerWorld does not translate file names, and designers often write their descriptions in their own language. Names and notes already in English are
-          left alone. A model's page shows English under notes in another language, and a new model's notes are saved in English with the original under them.
-          The translators below are tried from the top: when one fails, is not set up or has used up its free characters, the next one is used. Untick them all
-          to keep the original names and notes. Only the names and notes are sent.
+          Translates names and notes that are not in English; the original is kept. The first ticked translator that works is used. Untick them all to turn this
+          off.
         </p>
         <ol className="translator-list" id="translator-list">
           {rows.map((row, index) => (
@@ -274,9 +272,8 @@ export function MakerWorldSettingsDialog() {
       <div className="settings-group" id="google-translate-settings">
         <h4>Google Cloud Translation</h4>
         <p className="setting-description">
-          An API key from a Google Cloud project with the Cloud Translation API turned on (and billing, which Google asks for even within the free characters).
-          Google gives {Number(google?.free || 500000).toLocaleString('en-US')} characters a month free and then charges about $20 per million; JusttPrint
-          counts what it sends and warns in the notifications at 80% and 95% and when they are used up.
+          Optional: better translations. {Number(google?.free || 500000).toLocaleString('en-US')} characters a month are free, then about $20 per million.
+          JusttPrint keeps count and warns you before they run out.
         </p>
         <details className="google-translate-help" open={!google?.hasKey}>
           <summary>How to get an API key</summary>

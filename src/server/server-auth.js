@@ -100,7 +100,7 @@ const SYSTEM_USER = Object.freeze({ id: 0, username: 'system', role: 'admin', sy
 const API_TOKEN_USER = Object.freeze({ id: 0, username: 'API token', role: 'admin', system: true });
 const DOWNLOAD_USER = Object.freeze({ id: 0, username: 'download link', role: 'viewer', system: true });
 /**
- * Guest access (Settings → Users, or JUSTTPRINT_GUEST_ACCESS=true): requests without a login
+ * Guest access (Settings → Users & Access → Users, or JUSTTPRINT_GUEST_ACCESS=true): requests without a login
  * browse as this user, like a Viewer. Guests keep no settings and change no password, and API
  * tokens and MCP never fall back to it.
  */
@@ -301,7 +301,7 @@ function recoveryPageHtml(next, codes) {
   return authPageHtml(
     'JusttPrint Login',
     `<h1>Your recovery codes</h1>
-  <p class="lead">Keep these somewhere safe: each lets you sign in once without your phone. They are not shown again (make new ones under Settings → Authentication → Sign-in &amp; security).</p>
+  <p class="lead">Keep these somewhere safe: each lets you sign in once without your phone. They are not shown again (make new ones under Settings → My Account → Sign-in &amp; security).</p>
   <ul class="codes">${codes.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
   <a class="button" href="${escapeHtml(next)}">Continue</a>`
   );
@@ -550,7 +550,7 @@ function createServerAuth({
             ' JusttPrint admin login (shown once):',
             `   user name: ${username}`,
             `   password:  ${generated}`,
-            ' Change it under Settings > Users, or set JUSTTPRINT_PASSWORD.',
+            ' Change it under Settings → Users & Access → Users, or set JUSTTPRINT_PASSWORD.',
             '================================================================',
             ''
           ].join('\n')
@@ -856,7 +856,7 @@ function createServerAuth({
     return { ok: true, user };
   }
 
-  // Accounts (Settings → Users). `actor` is who asks: { id, username, role }.
+  // Accounts (Settings → Users & Access → Users). `actor` is who asks: { id, username, role }.
 
   function listUsers() {
     return users.list().map((row) => ({ ...publicUser(row), fromEnv: isEnvUser(row) }));
@@ -939,7 +939,7 @@ function createServerAuth({
     return { success: true };
   }
 
-  // ---- Each account's sign-in security (Settings → Authentication → Sign-in & security; 10.2) ----
+  // ---- Each account's sign-in security (Settings → My Account → Sign-in & security; 10.2) ----
 
   function accountOf(actor) {
     if (!actor || !(Number(actor.id) > 0) || actor.guest) throw new Error('Only a signed-in account can do this');

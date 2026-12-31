@@ -171,7 +171,7 @@ export function SlicerSettingsDialog() {
               {isOrcaLink(entry.path) ? (
                 <div className="input-with-icon slicer-orca-row">
                   <p className="setting-description slicer-orca-note" id={`slicer-path-${entry.key}`}>
-                    Opens in OrcaSlicer through its own links: no helper, no path. OrcaSlicer downloads the model from the JusttPrint backend.
+                    Ready: Open in Slicer opens models in OrcaSlicer on the computer you click on.
                   </p>
                   <button
                     type="button"
@@ -229,13 +229,11 @@ export function SlicerSettingsDialog() {
       </div>
       <div id="slicer-helper-install">
         <p className="setting-description">
-          <strong>OrcaSlicer</strong> needs nothing else: Open in Slicer hands it a link, and it downloads the model from the JusttPrint backend (up to 1 GB per
-          file, 10 files at a time). OrcaSlicer must be installed on the computer you click on, and able to reach the JusttPrint backend&apos;s address; on
-          Linux, turn on its desktop integration.
+          <strong>OrcaSlicer</strong> only has to be installed on the computer you click on. On Linux, turn on its desktop integration.
         </p>
         <p className="setting-description">
-          Other slicers use a helper on each computer. Type the slicer&apos;s full path on that computer above. Download the helper package for this JusttPrint
-          backend, unzip it, and run the installer. If Node.js is missing, the installer downloads it.
+          <strong>Other slicers</strong> need a small helper on each computer: enter the slicer&apos;s path above, download the helper, unzip it and run its
+          installer.
         </p>
         {window.location.protocol === 'https:' && (
           <div className="form-group checkbox-container" id="slicer-helper-insecure-row">
@@ -244,15 +242,14 @@ export function SlicerSettingsDialog() {
           </div>
         )}
         <button type="button" id="download-slicer-helper" className="full-width-button" onClick={downloadHelper}>
-          Download helper for this JusttPrint backend
+          Download the helper
         </button>
       </div>
       <div id="orca-plugin-download">
         <p className="setting-description">
-          <strong>JusttPrint plugin for OrcaSlicer</strong> adds a JusttPrint tab to OrcaSlicer: search your library and open a model on the plate, check the
-          project&apos;s filament against your spools, and send sliced files and projects back. It needs an OrcaSlicer build with plugins (newer than 2.4.2, or
-          a nightly). In OrcaSlicer: <strong>Plugins → Browse plugins → Install local plugin</strong>, choose the file, then enter this address and an API key
-          (Settings → Authentication → API keys) in its tab.
+          <strong>JusttPrint plugin for OrcaSlicer</strong> puts your library, spools and printers in a tab inside OrcaSlicer (newer than 2.4.2). Download it,
+          then in OrcaSlicer choose <strong>Plugins → Browse plugins → Install local plugin</strong>. Its tab asks for this address and an API key (Settings →
+          My Account → Sign-in &amp; security).
         </p>
         <a id="download-orca-plugin" className="full-width-button" href="/api/orca/plugin.py" download="justtprint.py">
           Download the OrcaSlicer plugin

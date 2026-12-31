@@ -11,7 +11,7 @@ declare global {
 }
 
 /*
- * Settings → Filament → Alerts & webhooks (docs/merge-10.md, Phase 8): the low-stock rules, where
+ * Settings → Filament & Printers → Alerts & webhooks (docs/merge-10.md, Phase 8): the low-stock rules, where
  * alerts go besides JusttPrint (Discord, email) and the webhooks. Admins only. The Discord
  * address, the email password and webhook secrets stay on the server: fields for them are empty
  * and say whether one is set; typing replaces it.
@@ -278,9 +278,7 @@ export function AlertsSettingsDialog() {
       <section className="jp-alerts__section" aria-labelledby="jp-alerts-rules">
         <h4 id="jp-alerts-rules">Low-stock rules</h4>
         <p className="setting-description">
-          A spool is low, then critical, when its share left falls to these percentages. Each spool is told once per breach (and again when it turns critical),
-          as a notification for editors, and on Discord or by email when the rule says so.{' '}
-          {rules.length ? '' : 'With no rule, 20 % and 10 % apply to every material, in notifications only.'}
+          You are told once when a spool falls to Low, and again at Critical. {rules.length ? '' : 'No rules yet: 20 % and 10 % apply to every material.'}
         </p>
         {rules.map((rule) => (
           <RuleRow key={`${rule.id}-${version}`} rule={rule} onChange={() => void reload()} />
@@ -371,8 +369,8 @@ export function AlertsSettingsDialog() {
           </div>
         </div>
         <label className="jp-alerts__check">
-          <input type="checkbox" checked={email.secure} onChange={(e) => setEmail({ ...email, secure: e.target.checked })} /> TLS from the start (port 465);
-          otherwise STARTTLS
+          <input type="checkbox" checked={email.secure} onChange={(e) => setEmail({ ...email, secure: e.target.checked })} /> My email server uses port 465
+          (SSL)
         </label>
         <div className="jp-alerts__actions">
           <Button type="submit" variant="primary" id="alerts-delivery-save">
@@ -390,8 +388,8 @@ export function AlertsSettingsDialog() {
       <section className="jp-alerts__section" aria-labelledby="jp-alerts-webhooks">
         <h4 id="jp-alerts-webhooks">Webhooks</h4>
         <p className="setting-description">
-          A JSON POST to each address when something happens. With a secret, it is signed: <code>X-JusttPrint-Signature: sha256=…</code>, the HMAC-SHA256 of the
-          body.
+          For your own scripts and apps: JusttPrint sends JSON to an address when something happens. With a secret, it is signed (
+          <code>X-JusttPrint-Signature</code>, HMAC-SHA256).
         </p>
         {hooks.webhooks.map((hook) => (
           <WebhookRow key={`${hook.id}-${version}`} hook={hook} events={hooks.events} onChange={() => void reload()} />

@@ -5,6 +5,10 @@ import { cx } from './Button';
 export interface MenuItem {
   id: string;
   label: string;
+  /** The item's element id (tests find it by it). */
+  elementId?: string;
+  /** One line on what it does, under the label. */
+  description?: string;
   icon?: LucideIcon;
   onSelect: () => void;
   danger?: boolean;
@@ -115,19 +119,27 @@ export function Menu({ items, trigger, align = 'end', label }: MenuProps) {
                 key={item.id}
                 type="button"
                 role="menuitem"
+                id={item.elementId}
                 disabled={item.disabled}
                 tabIndex={index === active ? 0 : -1}
                 ref={(el) => {
                   itemRefs.current[index] = el;
                 }}
-                className={cx('jp-menu__item', item.danger && 'is-danger')}
+                className={cx('jp-menu__item', item.description && 'has-description', item.danger && 'is-danger')}
                 onClick={() => {
                   close();
                   item.onSelect();
                 }}
               >
                 {Icon && <Icon size={16} aria-hidden="true" />}
-                <span>{item.label}</span>
+                {item.description ? (
+                  <span className="jp-menu__text">
+                    <span className="jp-menu__label">{item.label}</span>
+                    <span className="jp-menu__description">{item.description}</span>
+                  </span>
+                ) : (
+                  <span className="jp-menu__label">{item.label}</span>
+                )}
               </button>
             );
           })}

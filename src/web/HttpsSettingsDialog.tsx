@@ -54,7 +54,7 @@ function statusLine(status: TlsStatus): string {
 }
 
 /**
- * Settings → MCP Server → HTTPS / SSL: the listen port, and TLS from certificate files, Let's
+ * Settings → JusttPrint Backend → HTTPS / SSL: the listen port, and TLS from certificate files, Let's
  * Encrypt or a self-signed certificate. Locked when JUSTTPRINT_TLS_CERT/KEY are set.
  * Registers window.openHttpsSettings.
  */
@@ -172,12 +172,7 @@ export function HttpsSettingsDialog() {
       id="https-settings-dialog"
       title="HTTPS / SSL"
       dialogRef={dialogRef}
-      description={
-        <p className="setting-description">
-          Use a custom certificate, Let's Encrypt, or a self-signed certificate for the web UI (<code>https://</code> and <code>wss://</code>) on the listen
-          port below. After enabling TLS, use the matching <code>https://</code> URL in the Chrome extension and MCP client.
-        </p>
-      }
+      description={<p className="setting-description">Behind a reverse proxy that has a certificate? Leave this off.</p>}
       footer={
         <>
           {!locked && (
@@ -197,8 +192,7 @@ export function HttpsSettingsDialog() {
         </p>
         {locked && (
           <p id="https-settings-env-note" className="warning-text">
-            TLS is controlled by <code>JUSTTPRINT_TLS_CERT</code> / <code>JUSTTPRINT_TLS_KEY</code> (or <code>SSL_*</code>) on this process. Unset those
-            environment variables to configure certificates here.
+            The container's settings (<code>JUSTTPRINT_TLS_CERT</code> and <code>JUSTTPRINT_TLS_KEY</code>) set the certificate. Remove them to change it here.
           </p>
         )}
         <div className="form-group" id="tls-listen-port-group">
@@ -213,13 +207,11 @@ export function HttpsSettingsDialog() {
             onChange={text('serverHttpPort')}
           />
           <p className="setting-description">
-            Port JusttPrint binds inside the container (default 5000). On Synology or Docker, also publish that port on the host (for example{' '}
-            <code>5001:5001</code> if you change this to 5001). DSM already uses host port 5000, so pick another host mapping. <code>JUSTTPRINT_PORT</code>{' '}
-            seeds this when the setting is empty.
+            The port inside the container. If you change it, publish the new one in Docker too (for example <code>5001:5001</code>).
           </p>
         </div>
         <div className="form-group">
-          <label htmlFor="tls-mode">Mode</label>
+          <label htmlFor="tls-mode">Certificate</label>
           <select id="tls-mode" value={form.mode} disabled={locked} onChange={(event) => set('mode', event.target.value as TlsMode)}>
             <option value="off">Off (HTTP only)</option>
             <option value="custom">Custom certificate files</option>
@@ -233,15 +225,14 @@ export function HttpsSettingsDialog() {
             {input('tlsKeyPath', 'tls-key-path', 'Private key (PEM)', '/certs/privkey.pem')}
             {input('tlsCaPath', 'tls-ca-path', 'Certificate chain (optional)', '/certs/chain.pem')}
             <p className="setting-description">
-              Use absolute paths the JusttPrint backend can read. In Docker, mount files (for example <code>./certs:/certs:ro</code>) and enter container paths.
+              Paths inside the container. Mount the files in Docker first (for example <code>./certs:/certs:ro</code>).
             </p>
           </div>
         )}
         {form.mode === 'letsencrypt' && (
           <div id="tls-panel-letsencrypt" className="tls-mode-panel">
             <p className="setting-description">
-              Let's Encrypt issues a trusted certificate for a <strong>public DNS name</strong>. Port <strong>80</strong> must reach this host (Docker: publish{' '}
-              <code>80:80</code>). This will not work for LAN-only IPs — use self-signed or a custom certificate instead.
+              Free, and trusted by every browser. Needs a public domain name, and port 80 open to this server (Docker: <code>80:80</code>).
             </p>
             {input('tlsDomain', 'tls-domain', 'Domain', 'justtprint.example.com')}
             {input('tlsEmail', 'tls-email', 'Contact email', 'admin@example.com', 'email')}
@@ -268,8 +259,7 @@ export function HttpsSettingsDialog() {
         {form.mode === 'selfsigned' && (
           <div id="tls-panel-selfsigned" className="tls-mode-panel">
             <p className="setting-description">
-              Generates a local certificate for LAN access. Browsers will show a warning until you trust it. Enter the hostname or IP you type in the address
-              bar.
+              For your own network. Browsers warn about it until you trust it. Enter the name or IP you type in the address bar.
             </p>
             {input('selfSignedHost', 'tls-selfsigned-host', 'Hostname or IP', 'localhost')}
             <div className="dialog-buttons mcp-inline-actions">
@@ -282,13 +272,9 @@ export function HttpsSettingsDialog() {
         <div className="form-group checkbox-container">
           <input type="checkbox" id="tls-redirect-http" checked={form.tlsRedirectHttp} onChange={flag('tlsRedirectHttp')} />
           <label htmlFor="tls-redirect-http" id="tls-redirect-http-label">
-            Redirect HTTP on port 80 to https://&lt;host&gt;:{listenPort}
+            Send http:// visitors on port 80 to https:// (port {listenPort})
           </label>
         </div>
-        <p className="setting-description">
-          Certificates issued by Let's Encrypt or generated here are stored under the app data directory (Docker volume <code>./data</code>), not in the
-          settings database.
-        </p>
       </div>
     </ModalDialog>
   );

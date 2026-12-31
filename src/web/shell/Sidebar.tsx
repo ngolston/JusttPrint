@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { ChevronRight, Menu as MenuIcon, X } from 'lucide-react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Menu as MenuIcon, X } from 'lucide-react';
 import { library, type LibraryCounts } from '../api';
 import { cx } from '../components/Button';
-import { nextMenuIndex } from '../components/Menu';
 import { useCurrentUser } from '../session';
 import { useAdopt } from './adopt';
 import { useLibraryData } from './libraryData';
-import { navFor, type NavItem } from './nav';
+import { navFor, type NavItem, type NavSection } from './nav';
 import { navigate, type PageId } from './routes';
 
 /** Whether a media query matches, following resizes. */
@@ -59,202 +58,38 @@ export function useNavCollapsed(): boolean {
   );
 }
 
-// ---- The rows ----------------------------------------------------------------------------------
+// ---- The sidebar -------------------------------------------------------------------------------
 
-/** The item's page or one in its fly-out menu is open. */
-const isCurrent = (item: NavItem, page: PageId) => item.page === page || !!item.children?.some((child) => child.page === page);
-
-function NavRow({
-  item,
-  page,
-  flyOpen,
-  badge,
-  onFly
-}: {
-  item: NavItem;
-  page: PageId;
-  flyOpen: boolean;
-  badge: number;
-  onFly: (id: string | null, anchor?: HTMLElement) => void;
-}) {
-  const row = useRef<HTMLLIElement>(null);
+function NavRow({ item, page, badge }: { item: NavItem; page: PageId; badge: number }) {
   const Icon = item.icon;
-  const children = item.children ?? [];
-  const menu = children.length > 0;
-  const current = isCurrent(item, page);
-  // On a page of its menu, the row says which one (Models / Tags).
-  const child = children.find((c) => c.page === page && c.page !== item.page);
+  const current = item.page === page;
   return (
-    <li ref={row} className={cx('jp-nav__item', current && 'is-active', flyOpen && 'is-flying')}>
+    <li className={cx('jp-nav__item', current && 'is-active')}>
       <button
         type="button"
         className={cx('jp-nav__row', current && 'is-active')}
-        aria-current={item.page === page ? 'page' : current ? 'true' : undefined}
-        aria-haspopup={menu ? 'menu' : undefined}
-        aria-expanded={menu ? flyOpen : undefined}
-        title={item.label}
-        onClick={() => {
-          // An entry with a menu only opens its menu (a second click closes it); the others open their page.
-          if (menu) onFly(item.id, row.current ?? undefined);
-          else {
-            onFly(null);
-            if (item.page) navigate(item.page);
-          }
-        }}
+        data-nav={item.label}
+        aria-current={current ? 'page' : undefined}
+        title={item.description ? `${item.label}: ${item.description}` : item.label}
+        onClick={() => item.page && navigate(item.page)}
       >
-        <Icon size={20} aria-hidden="true" />
-        <span className="jp-nav__label">
-          <span>{item.label}</span>
-          {child && <span className="jp-nav__hint">{child.label}</span>}
-        </span>
+        <Icon size={18} aria-hidden="true" />
+        <span className="jp-nav__label">{item.label}</span>
         {badge > 0 && (
           <span className="jp-nav__badge" aria-label={`${badge} in the queue`}>
             {badge}
           </span>
         )}
-        {menu && <ChevronRight size={18} aria-hidden="true" className="jp-nav__has-menu" />}
       </button>
     </li>
   );
 }
 
-// ---- The fly-out menu --------------------------------------------------------------------------
-
-function NavFlyout({
-  item,
-  anchor,
-  page,
-  queue,
-  onClose
-}: {
-  item: NavItem;
-  anchor: HTMLElement;
-  page: PageId;
-  queue: number;
-  onClose: (focus: boolean) => void;
-}) {
-  const menu = useRef<HTMLDivElement>(null);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
-  const children = item.children ?? [];
-  // "All Models": the parent's own page, when it is not one of the menu's.
-  const entries: NavItem[] = [
-    ...(item.page && !children.some((c) => c.page === item.page) ? [{ ...item, id: `${item.id}-all`, label: `All ${item.label}`, children: undefined }] : []),
-    ...children
-  ];
-  const [active, setActive] = useState(0);
-
-  // Beside the sidebar, level with the row (in the phone drawer: under the row), kept inside the window.
-  useLayoutEffect(() => {
-    const rect = anchor.getBoundingClientRect();
-    const side = anchor.closest('.jp-sidebar')?.getBoundingClientRect().right ?? rect.right;
-    const width = menu.current?.offsetWidth ?? 300;
-    const height = menu.current?.offsetHeight ?? 0;
-    const phone = window.matchMedia('(max-width: 700px)').matches;
-    const left = Math.max(8, Math.min(phone ? rect.left : side + 12, window.innerWidth - width - 8));
-    const top = Math.max(8, Math.min(phone ? rect.bottom + 4 : rect.top - 6, window.innerHeight - height - 8));
-    setPlace({ top, left });
-  }, [anchor]);
-
-  // The first entry takes the focus once the menu is placed (a hidden one cannot).
-  const focused = useRef(false);
-  useEffect(() => {
-    if (!place || focused.current) return;
-    focused.current = true;
-    refs.current[0]?.focus({ preventScroll: true });
-  }, [place]);
-
-  // A click outside, Escape (wherever the focus is) or a resize closes it.
-  useEffect(() => {
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!menu.current?.contains(target) && !anchor.contains(target)) onClose(false);
-    };
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose(true);
-    };
-    const onResize = () => onClose(false);
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey, true);
-    window.addEventListener('resize', onResize);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [anchor, onClose]);
-
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Tab') {
-      onClose(false);
-      return;
-    }
-    const next = nextMenuIndex(
-      event.key,
-      active,
-      entries.map(() => ({}))
-    );
-    if (next < 0) return;
-    event.preventDefault();
-    setActive(next);
-    refs.current[next]?.focus();
-  }
-
-  return (
-    <div
-      ref={menu}
-      role="menu"
-      aria-label={`${item.label} pages`}
-      id="jp-nav-flyout"
-      className="jp-nav-flyout"
-      style={place ? { top: place.top, left: place.left } : { visibility: 'hidden' }}
-      onKeyDown={onKeyDown}
-    >
-      <div className="jp-nav-flyout__title" aria-hidden="true">
-        {item.label}
-      </div>
-      {entries.map((entry, index) => (
-        <button
-          key={entry.id}
-          type="button"
-          role="menuitem"
-          tabIndex={index === active ? 0 : -1}
-          ref={(el) => {
-            refs.current[index] = el;
-          }}
-          className={cx('jp-nav-flyout__item', entry.page === page && 'is-active')}
-          aria-current={entry.page === page ? 'page' : undefined}
-          onClick={() => {
-            onClose(false);
-            if (entry.page) navigate(entry.page);
-          }}
-        >
-          <span className="jp-nav-flyout__text">
-            <span className="jp-nav-flyout__label">{entry.label}</span>
-            {entry.description && <span className="jp-nav-flyout__description">{entry.description}</span>}
-          </span>
-          {entry.id === 'queue' && queue > 0 && (
-            <span className="jp-nav__badge" aria-label={`${queue} in the queue`}>
-              {queue}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ---- The sidebar -------------------------------------------------------------------------------
-
 /**
- * The sidebar: Home, Models, Filament, Printing and Settings on a dark rail. Home and Filament open
- * their page; Models, Printing and Settings open a fly-out menu of the pages under them (All
- * Models, Printers, All Settings among them). ☰ shrinks it to icons (remembered in this browser).
- * Tablets always show the icons; on phones it is a drawer with the names. What runs in the
- * background shows at the bottom.
+ * The sidebar: every page on a dark rail, one click each, under the headings Library and Printing;
+ * Settings stays at the bottom. ☰ shrinks it to icons (remembered in this browser). Tablets always
+ * show the icons; on phones it is a drawer with the names. What runs in the background shows above
+ * Settings.
  */
 export function Sidebar({ page, onClose }: { page: PageId; onClose: () => void }) {
   const queue = useQueueCount();
@@ -263,70 +98,59 @@ export function Sidebar({ page, onClose }: { page: PageId; onClose: () => void }
   const phone = useMedia('(max-width: 700px)');
   const tablet = useMedia('(max-width: 1023px)');
   const rail = !phone && (shrunk || tablet);
-  const [fly, setFly] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   // Background job progress (src/web/scan/Progress.tsx).
   const [jobs, setJobs] = useState<HTMLDivElement | null>(null);
   useAdopt('#sidebar-progress-slot', jobs);
-  const items = navFor(user?.role);
+  const sections = navFor(user?.role);
 
   useEffect(() => {
     document.body.classList.toggle('jp-nav-collapsed', shrunk);
   }, [shrunk]);
 
-  const flyNow = useRef(fly);
-  flyNow.current = fly;
-  // Escape gives the focus back to the row.
-  const closeFly = useCallback((focus: boolean) => {
-    const open = flyNow.current;
-    setFly(null);
-    if (focus && open) open.anchor.querySelector<HTMLElement>('.jp-nav__row')?.focus();
-  }, []);
-
-  /** Opens a row's menu, or closes it when it is the one open (null: close any). */
-  function onFly(id: string | null, anchor?: HTMLElement) {
-    setFly((open) => (!id || !anchor || open?.id === id ? null : { id, anchor }));
-  }
-
-  const flying = fly && items.find((item) => item.id === fly.id);
-  return (
-    <>
-      <nav className={cx('jp-sidebar', rail && 'is-rail')} id="jp-sidebar" aria-label="Main">
-        <button type="button" className="jp-sidebar__close jp-icon-btn jp-icon-btn--md" aria-label="Close menu" title="Close menu" onClick={onClose}>
-          <X size={18} aria-hidden="true" />
-        </button>
-        <div className="jp-sidebar__head">
-          <button
-            type="button"
-            id="jp-nav-toggle"
-            className="jp-sidebar__toggle"
-            aria-label={shrunk ? 'Expand menu' : 'Collapse menu'}
-            title={shrunk ? 'Expand menu' : 'Collapse menu'}
-            aria-expanded={!shrunk}
-            onClick={() => {
-              setFly(null);
-              setCollapsed(!shrunk);
-            }}
-          >
-            <MenuIcon size={20} aria-hidden="true" />
-          </button>
-          <button type="button" className="jp-brand" onClick={() => navigate('home')} title="Home">
-            <span className="jp-brand__logo">
-              <img src="assets/logo.png" alt="" />
-            </span>
-            <span className="jp-brand__text">
-              <span className="jp-brand__name">JusttPrint</span>
-              <span className="jp-brand__tagline">Your 3D Printing Library</span>
-            </span>
-          </button>
+  const list = (section: NavSection) => (
+    <div key={section.id} className={cx('jp-nav__section', section.id === 'settings' && 'jp-nav__section--end')}>
+      {section.label && (
+        <div className="jp-nav__heading" id={`jp-nav-${section.id}`}>
+          <span>{section.label}</span>
         </div>
-        <ul className="jp-nav">
-          {items.map((item) => (
-            <NavRow key={item.id} item={item} page={page} flyOpen={fly?.id === item.id} badge={item.id === 'printing' ? queue : 0} onFly={onFly} />
-          ))}
-        </ul>
-        <div className="jp-jobs" ref={setJobs} />
-      </nav>
-      {flying && fly && <NavFlyout key={fly.id} item={flying} anchor={fly.anchor} page={page} queue={queue} onClose={closeFly} />}
-    </>
+      )}
+      <ul className="jp-nav__list" aria-labelledby={section.label ? `jp-nav-${section.id}` : undefined}>
+        {section.items.map((item) => (
+          <NavRow key={item.id} item={item} page={page} badge={item.id === 'queue' ? queue : 0} />
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <nav className={cx('jp-sidebar', rail && 'is-rail')} id="jp-sidebar" aria-label="Main">
+      <button type="button" className="jp-sidebar__close jp-icon-btn jp-icon-btn--md" aria-label="Close menu" title="Close menu" onClick={onClose}>
+        <X size={18} aria-hidden="true" />
+      </button>
+      <div className="jp-sidebar__head">
+        <button
+          type="button"
+          id="jp-nav-toggle"
+          className="jp-sidebar__toggle"
+          aria-label={shrunk ? 'Expand menu' : 'Collapse menu'}
+          title={shrunk ? 'Expand menu' : 'Collapse menu'}
+          aria-expanded={!shrunk}
+          onClick={() => setCollapsed(!shrunk)}
+        >
+          <MenuIcon size={20} aria-hidden="true" />
+        </button>
+        <button type="button" className="jp-brand" onClick={() => navigate('home')} title="Home">
+          <span className="jp-brand__logo">
+            <img src="assets/logo.png" alt="" />
+          </span>
+          <span className="jp-brand__text">
+            <span className="jp-brand__name">JusttPrint</span>
+            <span className="jp-brand__tagline">Your 3D Printing Library</span>
+          </span>
+        </button>
+      </div>
+      <div className="jp-nav">{sections.filter((section) => section.id !== 'settings').map(list)}</div>
+      <div className="jp-jobs" ref={setJobs} />
+      {sections.filter((section) => section.id === 'settings').map(list)}
+    </nav>
   );
 }

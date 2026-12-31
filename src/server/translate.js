@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * English names for MakerWorld file names (腿部.stl → Legs), the way Settings → MakerWorld says.
+ * English names for MakerWorld file names (腿部.stl → Legs), the way Settings → Integrations → MakerWorld says.
  * The translators, tried in the order chosen there (the next one when one fails or is used up):
  * 'google' (Google Cloud Translation, with an API key: google-translate.js), 'free' (MyMemory, a
  * free service, no account) and 'ai' (the AI service set up for AI Tagging). None ticked: off.
@@ -20,7 +20,7 @@ const TIMEOUT_MS = 20000;
 
 const modeOf = (value) => (MODES.includes(value) ? value : DEFAULT_MODE);
 
-/** The translators, in the order to try them (Settings → MakerWorld). */
+/** The translators, in the order to try them (Settings → Integrations → MakerWorld). */
 const TRANSLATORS = ['google', 'free', 'ai'];
 const ORDER_KEY = 'translationOrder';
 

@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-/** The thumbnail model color setting (Settings → Theme). */
+/** The thumbnail model color setting (Settings → Appearance → Theme). */
 export function modelColor(): THREE.Color {
   const setting = window.currentRenderColor || '#cccccc';
   if (setting === 'rainbow') return new THREE.Color().setHSL(Math.random(), 1.0, 0.5);

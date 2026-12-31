@@ -20,9 +20,9 @@ const PAGES: GuidePage[] = [
     content: (
       <>
         <p>
-          The sidebar on the left takes you everywhere: <strong>Models</strong>, <strong>Printing</strong> and <strong>Settings</strong> open a menu of their
-          pages (☰ shrinks it to icons). <strong>Models</strong> shows your models as cards, with tabs for <strong>All Models</strong>,{' '}
-          <strong>Printed</strong>, <strong>Unprinted</strong>, <strong>Queue</strong> and <strong>Favorites</strong>.
+          The sidebar on the left lists every page: your library, your printing, and <strong>Settings</strong> at the bottom (☰ shrinks it to icons).{' '}
+          <strong>Models</strong> shows your models as cards, with tabs for <strong>All Models</strong>, <strong>Printed</strong>, <strong>Unprinted</strong>,{' '}
+          <strong>Queue</strong> and <strong>Favorites</strong>.
         </p>
         <p>
           JusttPrint scans your <strong>STL Home</strong> folders on its own. Add or change them under <strong>Settings → Scanning → STL Home</strong>, and use{' '}
@@ -38,9 +38,12 @@ const PAGES: GuidePage[] = [
       <>
         <p>
           Click a card to see the model on the right: a large preview (<strong>3D</strong> opens it in 3D), its tags, <strong>Open in Slicer</strong>,{' '}
-          <strong>Log Print</strong>, and its details, notes and print history. Every field saves as you change it.
+          <strong>Log Print</strong>, and its details, notes and print history. <strong>Edit</strong> changes its title, rating, category, tags and the rest;{' '}
+          <strong>Open Page</strong> shows it on a page of its own.
         </p>
-        <p>Ctrl/⌘-click or Shift-click several cards to edit them together. Right-click a card, or press the Menu key, for more actions.</p>
+        <p>
+          Click <strong>Select</strong>, then several cards, to edit them together. Right-click a card, or press the Menu key, for more actions.
+        </p>
       </>
     ),
     image: 'guide/guide-details.png'
@@ -50,8 +53,8 @@ const PAGES: GuidePage[] = [
     content: (
       <>
         <p>
-          Search from the box at the top (<strong>Ctrl/⌘ K</strong>). <strong>Filter</strong> narrows the library by folder, designer, title, license, tags,
-          print status and more; the active filters show as chips you can remove.
+          Search from the box at the top (<strong>Ctrl/⌘ K</strong>). <strong>All filters</strong> narrows the library by folder, designer, title, license,
+          tags, print status and more; the active filters show as chips you can remove.
         </p>
         <p>
           Switch between <strong>Grid</strong>, <strong>Wall</strong> and <strong>List</strong>, and open the folder panel to browse your folders.
@@ -65,8 +68,9 @@ const PAGES: GuidePage[] = [
     content: (
       <>
         <p>
-          <strong>Home</strong> shows your figures, recent activity and printers. Under <strong>Printing</strong>, <strong>Queue</strong> lists what is
-          printing, what is up next and what printed lately, and <strong>Printers</strong> keeps your printers, their web pages and maintenance reminders.
+          <strong>Home</strong> shows your figures, recent activity and printers. Under <strong>Printing</strong> in the sidebar, <strong>Queue</strong> lists
+          what is printing, what is up next and what printed lately, and <strong>Printers</strong> keeps your printers and their maintenance, and{' '}
+          <strong>Filament</strong> your spools and how much is left.
         </p>
         <p>Log a print from a card's status badge or the details panel; JusttPrint keeps a dated history for each model.</p>
       </>
@@ -78,9 +82,9 @@ const PAGES: GuidePage[] = [
     content: (
       <>
         <p>
-          <strong>Tags</strong> and <strong>Duplicates</strong> (under Models) and <strong>Tools → Organize</strong> help you tidy the library, and{' '}
-          <strong>Tools → AI Tagging</strong> suggests tags for you. <strong>Settings</strong> has everything else in one page: theme, scanning, slicers, AI,
-          JusttPrint backend access, backups, Library Storage and more.
+          <strong>Tags</strong> and <strong>Duplicates</strong> in the sidebar and <strong>Tools → Organize</strong> help you tidy the library, and{' '}
+          <strong>Tools → AI Tagging</strong> suggests tags for you. <strong>Settings</strong> has everything else; type what you want to change in{' '}
+          <strong>Find a setting</strong> and it takes you there.
         </p>
         <p>
           <strong>Settings → Help</strong> lists the keyboard shortcuts and links to the documentation. Thank you for using JusttPrint!

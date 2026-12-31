@@ -4,7 +4,7 @@ import { formatDay } from '../units';
 import { cx } from '../components/Button';
 import { ColorDot } from '../components/Filament';
 import { useCurrency } from './currency';
-import { formatMoney, formatWeight, LOW_GRAMS, spoolNumber, spoolWhere, type SpoolSort, type SpoolSortKey } from './format';
+import { formatMoney, formatWeight, spoolNumber, spoolWhere, type SpoolSort, type SpoolSortKey } from './format';
 
 /*
  * The spool list as a table (docs/plan-10.1.md, Phase 4): one row per spool, columns that sort
@@ -70,7 +70,7 @@ export function SpoolTable({
         <tbody>
           {spools.map((spool) => {
             const pct = spool.initial_weight > 0 ? Math.round((spool.remaining / spool.initial_weight) * 100) : 0;
-            const low = spool.status !== 'archived' && spool.remaining < LOW_GRAMS;
+            const low = spool.stock !== null;
             return (
               <tr key={spool.id} className={cx(spool.status === 'archived' && 'is-archived')}>
                 <td className="is-numeric jp-spool-table__number">{spoolNumber(spool)}</td>

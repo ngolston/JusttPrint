@@ -4,9 +4,6 @@
 import type { Spool, SpoolForecast } from '../api';
 import { formatDay, formatWeightIn } from '../units';
 
-/** Under this many grams a spool is running low (src/core/spools.js LOW_GRAMS, the ring's light coral). */
-export const LOW_GRAMS = 300;
-
 /** 640 → "640 g", 18600 → "18.6 kg", 1000 → "1 kg"; in the library's weight unit (units.ts). */
 export function formatWeight(grams: number | null | undefined): string {
   return formatWeightIn(grams);
@@ -91,7 +88,7 @@ export function matchesFilter(spool: Spool, filter: SpoolFilter): boolean {
     );
   }
   if (spool.status === 'archived') return false;
-  if (filter === 'low') return spool.remaining < LOW_GRAMS;
+  if (filter === 'low') return spool.stock !== null;
   if (filter === 'drying') return !!spool.drying;
   if (filter.startsWith('material:')) return spool.material.toLowerCase() === filter.slice(9).toLowerCase();
   if (filter.startsWith('place:')) return spool.location_id === Number(filter.slice(6));

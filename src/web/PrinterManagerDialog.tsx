@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { printers as printerApi, type MaintenanceLog, type Printer, type PrinterReminder } from './api';
 import { BellRing, Check, ClipboardList, ExternalLink, Pencil, Plus, Printer as PrinterIcon, Trash2, Wrench, X } from 'lucide-react';
 import { Badge, StatusBadge, type StatusTone } from './components/Badge';
+import { Advanced } from './settings/Advanced';
 import { Button, IconButton, cx } from './components/Button';
 import { ModalDialog } from './components/ModalDialog';
 import { askText, exposeGlobal, showMessage } from './page';
@@ -97,14 +98,28 @@ const CONNECTIONS: [string, string][] = [
   ['octoprint', 'OctoPrint']
 ];
 
+/** Choosing a connection fills in what follows from it, where nothing else was chosen. */
+function withConnection(form: PrinterForm, connection: string): PrinterForm {
+  const next = { ...form, connection };
+  if (connection === 'bambu') {
+    if (!form.manufacturer.trim()) next.manufacturer = 'Bambu Lab';
+    if (form.firmware === 'Other') next.firmware = 'Bambu OS';
+  }
+  if (connection === 'moonraker' && form.firmware === 'Other') {
+    next.firmware = 'Klipper';
+    next.klipper = true;
+  }
+  return next;
+}
+
 const EMPTY_PRINTER: PrinterForm = {
   id: null,
   nickname: '',
   manufacturer: '',
   model: '',
   type: 'FDM',
-  firmware: 'Klipper',
-  klipper: true,
+  firmware: 'Other',
+  klipper: false,
   webUrl: '',
   notes: '',
   connection: 'manual',
@@ -169,6 +184,8 @@ export function PrinterManagerDialog() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [form, setForm] = useState<PrinterForm>(EMPTY_PRINTER);
   const [formOpen, setFormOpen] = useState(false);
+  /** Opened from the Printers page for one thing: only the form (or that printer's maintenance) shows. */
+  const [focused, setFocused] = useState(false);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [formStatus, flashForm] = useFlash();
@@ -196,6 +213,7 @@ export function PrinterManagerDialog() {
     () =>
       exposeGlobal('openPrinterManagement', ({ printerId, tab: requested, action } = {}) => {
         resetForm();
+        setFocused(!!action || !!printerId);
         setSearch('');
         setTypeFilter('');
         if (printerId) setSelectedId(Number(printerId));
@@ -243,6 +261,7 @@ export function PrinterManagerDialog() {
       });
       flashForm(form.id ? 'Printer updated successfully' : 'Printer added successfully');
       resetForm();
+      if (focused) dialogRef.current?.close();
       await load();
       document.dispatchEvent(new CustomEvent(PRINTERS_CHANGED));
     } catch (error) {
@@ -304,10 +323,30 @@ export function PrinterManagerDialog() {
     onChange: (event: { target: { value: string } }) => setForm((previous) => ({ ...previous, [key]: event.target.value }))
   });
 
+  const serialField = (
+    <label className="jp-mgr__field">
+      <span className="jp-label">Serial number</span>
+      <input
+        type="text"
+        id="printer-form-serial"
+        className="jp-input"
+        autoComplete="off"
+        spellCheck={false}
+        value={form.serial}
+        onChange={(event) => setForm({ ...form, serial: event.target.value })}
+      />
+    </label>
+  );
+  const submitButton = (
+    <Button type="submit" form="printer-form" id="printer-form-submit" variant="primary">
+      {form.id ? 'Save Changes' : 'Add Printer'}
+    </Button>
+  );
+
   return (
     <ModalDialog
       id="printer-management-dialog"
-      title="Printer Manager"
+      title={!focused ? 'Printer Manager' : tab === 'maintenance' ? 'Maintenance' : form.id ? `Edit ${form.nickname || 'printer'}` : 'Add a printer'}
       dialogRef={dialogRef}
       fullscreenToggle
       plain
@@ -316,15 +355,24 @@ export function PrinterManagerDialog() {
       headerRowClassName="jp-mgr__header-row"
       footerClassName="jp-mgr__footer"
       footer={
-        <Button id="printer-management-close" onClick={() => dialogRef.current?.close()}>
-          Close
-        </Button>
+        <>
+          <Button id="printer-management-close" onClick={() => dialogRef.current?.close()}>
+            {focused && formOpen ? 'Cancel' : 'Close'}
+          </Button>
+          {focused && formOpen && submitButton}
+        </>
       }
       onClose={resetForm}
       description={
         <>
-          <p className="jp-meta">Your printers, their web interfaces, and their maintenance: a log of what was done and reminders for what is due.</p>
-          <div className="jp-tabs jp-mgr__tabs" role="tablist" aria-label="Printer Manager">
+          <p className="jp-meta">
+            {!focused
+              ? 'Your printers, their web interfaces, and their maintenance: a log of what was done and reminders for what is due.'
+              : tab === 'maintenance'
+                ? 'Set reminders for what the printer needs, and keep a log of what you did.'
+                : 'Only the name is needed. Connect it to see its live status here; you can do that later too.'}
+          </p>
+          <div className="jp-tabs jp-mgr__tabs" role="tablist" aria-label="Printer Manager" hidden={focused}>
             <button
               type="button"
               role="tab"
@@ -360,7 +408,7 @@ export function PrinterManagerDialog() {
       <div className="jp-mgr__body" ref={scrollRef}>
         <div id="printer-view-printers" hidden={tab !== 'printers'}>
           <section className="jp-mgr__section" id="printer-form-section">
-            <div className="jp-mgr__section-head">
+            <div className="jp-mgr__section-head" hidden={focused}>
               <h4 id="printer-form-title" className="jp-mgr__section-title">
                 {form.id ? `Edit Printer: ${form.nickname}` : formOpen ? 'Add a printer' : 'Printers'}
               </h4>
@@ -377,232 +425,250 @@ export function PrinterManagerDialog() {
             </div>
             <div id="printer-form-body" hidden={!formOpen}>
               <form id="printer-form" className="jp-mgr__form" onSubmit={savePrinter}>
-                <div className="jp-mgr__grid">
-                  <label className="jp-mgr__field is-wide">
-                    <span className="jp-label">
-                      Nickname <span className="jp-mgr__required">*</span>
-                    </span>
-                    <input
-                      type="text"
-                      id="printer-form-nickname"
-                      className="jp-input"
-                      ref={nicknameRef}
-                      placeholder="e.g. Voron 2.4, Bambu X1C, Living Room Ender"
-                      autoComplete="off"
-                      {...field('nickname')}
-                    />
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Manufacturer</span>
-                    <input
-                      type="text"
-                      id="printer-form-manufacturer"
-                      className="jp-input"
-                      list="printer-manufacturers-list"
-                      placeholder="e.g. Bambu Lab, Prusa, Creality"
-                      autoComplete="off"
-                      {...field('manufacturer')}
-                    />
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Model</span>
-                    <input
-                      type="text"
-                      id="printer-form-model"
-                      className="jp-input"
-                      placeholder="e.g. X1-Carbon, MK4, Ender 3 V2"
-                      autoComplete="off"
-                      {...field('model')}
-                    />
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Printer type</span>
-                    <select id="printer-form-type" className="jp-input" value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
-                      {PRINTER_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Firmware</span>
-                    <select
-                      id="printer-form-firmware"
-                      className="jp-input"
-                      value={form.firmware}
-                      onChange={(event) => setForm({ ...form, firmware: event.target.value, klipper: event.target.value === 'Klipper' })}
-                    >
-                      {FIRMWARES.map((firmware) => (
-                        <option key={firmware} value={firmware}>
-                          {firmware}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="jp-mgr__check is-wide">
-                    <input
-                      type="checkbox"
-                      id="printer-form-klipper"
-                      checked={form.klipper}
-                      onChange={(event) => setForm({ ...form, klipper: event.target.checked })}
-                    />
-                    <span>Runs Klipper</span>
-                    <span className="jp-meta">shows a Klipper badge on the printer</span>
-                  </label>
-                  <div className="jp-mgr__field is-wide">
-                    <label className="jp-label" htmlFor="printer-form-web-url">
-                      Web interface (Mainsail, Fluidd, OctoPrint…)
-                    </label>
-                    <div className="jp-mgr__inline">
+                <section className="jp-edit__section" aria-labelledby="printer-form-what">
+                  <h4 className="jp-edit__heading" id="printer-form-what">
+                    Printer
+                  </h4>
+                  <div className="jp-mgr__grid">
+                    <label className="jp-mgr__field is-wide">
+                      <span className="jp-label">
+                        Name <span className="jp-mgr__required">*</span>
+                      </span>
                       <input
                         type="text"
-                        id="printer-form-web-url"
+                        id="printer-form-nickname"
                         className="jp-input"
+                        ref={nicknameRef}
+                        placeholder="What you call it: Voron 2.4, Garage P1S"
                         autoComplete="off"
-                        spellCheck={false}
-                        placeholder={form.firmware === 'Klipper' ? 'http://mainsail.local or http://fluidd.local' : 'http://192.168.1.100'}
-                        {...field('webUrl')}
+                        {...field('nickname')}
                       />
-                      <Button
-                        id="printer-form-test-url"
-                        iconEnd={ExternalLink}
-                        title="Open the address in a new tab"
-                        onClick={() => (form.webUrl.trim() ? openWebUrl(form.webUrl) : flashForm('Enter a web address first', true))}
-                      >
-                        Open
-                      </Button>
-                    </div>
+                    </label>
+                    <label className="jp-mgr__field">
+                      <span className="jp-label">Manufacturer</span>
+                      <input
+                        type="text"
+                        id="printer-form-manufacturer"
+                        className="jp-input"
+                        list="printer-manufacturers-list"
+                        placeholder="e.g. Bambu Lab, Prusa, Creality"
+                        autoComplete="off"
+                        {...field('manufacturer')}
+                      />
+                    </label>
+                    <label className="jp-mgr__field">
+                      <span className="jp-label">Model</span>
+                      <input
+                        type="text"
+                        id="printer-form-model"
+                        className="jp-input"
+                        placeholder="e.g. X1-Carbon, MK4, Ender 3 V2"
+                        autoComplete="off"
+                        {...field('model')}
+                      />
+                    </label>
                   </div>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Connection</span>
-                    <select
-                      id="printer-form-connection"
-                      className="jp-input"
-                      value={form.connection}
-                      onChange={(event) => setForm({ ...form, connection: event.target.value })}
-                    >
-                      {CONNECTIONS.map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="jp-meta">Kept for later: JusttPrint does not talk to printers yet.</span>
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Power while printing (W)</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      id="printer-form-power"
-                      className="jp-input"
-                      placeholder="150"
-                      value={form.power}
-                      onChange={(event) => setForm({ ...form, power: event.target.value })}
-                    />
-                    <span className="jp-meta">For the cost of a print: about 100–150 W for most FDM printers, more with a hot enclosure.</span>
-                  </label>
-                  <label className="jp-mgr__field">
-                    <span className="jp-label">Serial number</span>
-                    <input
-                      type="text"
-                      id="printer-form-serial"
-                      className="jp-input"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={form.serial}
-                      onChange={(event) => setForm({ ...form, serial: event.target.value })}
-                    />
-                  </label>
-                  {form.connection !== 'manual' && (
-                    <>
-                      <label className="jp-mgr__field">
-                        <span className="jp-label">{form.connection === 'bambu' ? 'Printer address (LAN)' : 'API address'}</span>
+                </section>
+                <section className="jp-edit__section" aria-labelledby="printer-form-connect">
+                  <h4 className="jp-edit__heading" id="printer-form-connect">
+                    Connection
+                  </h4>
+                  <div className="jp-mgr__grid">
+                    <label className="jp-mgr__field is-wide">
+                      <span className="jp-label">How JusttPrint talks to it</span>
+                      <select
+                        id="printer-form-connection"
+                        className="jp-input"
+                        value={form.connection}
+                        onChange={(event) => setForm(withConnection(form, event.target.value))}
+                      >
+                        {CONNECTIONS.map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="jp-meta">
+                        {form.connection === 'bambu'
+                          ? 'Shows live status, the camera and the AMS, and sends sliced files from the queue, over your network.'
+                          : form.connection === 'manual'
+                            ? 'You start each print yourself and log it when it is done.'
+                            : 'Saved with the printer. Only Bambu Lab printers show live status and take prints from the queue for now.'}
+                      </span>
+                    </label>
+                    {form.connection !== 'manual' && (
+                      <>
+                        <label className="jp-mgr__field">
+                          <span className="jp-label">{form.connection === 'bambu' ? 'Printer address (LAN)' : 'API address'}</span>
+                          <input
+                            type="text"
+                            id="printer-form-api-url"
+                            className="jp-input"
+                            autoComplete="off"
+                            spellCheck={false}
+                            placeholder={form.connection === 'bambu' ? '192.168.1.40' : 'http://192.168.1.40:7125'}
+                            value={form.apiUrl}
+                            onChange={(event) => setForm({ ...form, apiUrl: event.target.value })}
+                          />
+                        </label>
+                        <label className="jp-mgr__field">
+                          <span className="jp-label">{form.connection === 'bambu' ? 'Access code' : 'API key'}</span>
+                          <input
+                            type="password"
+                            id="printer-form-api-secret"
+                            className="jp-input"
+                            autoComplete="new-password"
+                            placeholder={form.hasApiSecret && !form.clearApiSecret ? 'Saved (type to replace)' : ''}
+                            value={form.apiSecret}
+                            onChange={(event) => setForm({ ...form, apiSecret: event.target.value, clearApiSecret: false })}
+                          />
+                          {form.hasApiSecret && (
+                            <span className="jp-meta">
+                              Kept on the server only.{' '}
+                              <button
+                                type="button"
+                                className="jp-link"
+                                id="printer-form-clear-secret"
+                                onClick={() => setForm({ ...form, apiSecret: '', clearApiSecret: true })}
+                              >
+                                {form.clearApiSecret ? 'Will be removed' : 'Remove it'}
+                              </button>
+                            </span>
+                          )}
+                        </label>
+                        {form.connection === 'bambu' && (
+                          <label className="jp-mgr__check is-wide">
+                            <input
+                              type="checkbox"
+                              id="printer-form-auto-log"
+                              checked={form.autoLog}
+                              onChange={(event) => setForm({ ...form, autoLog: event.target.checked })}
+                            />
+                            Log finished prints by themselves (with their time, filament and a camera picture), when a model in the library has the print&apos;s
+                            name
+                          </label>
+                        )}
+                        {form.connection === 'bambu' && (
+                          <p className="jp-meta jp-mgr__field is-wide" id="printer-form-live-hint">
+                            With the address, serial number and access code (the printer&apos;s screen shows the access code in its network settings and the
+                            serial number in its device information), JusttPrint follows the printer live: what it prints, how far it is, and what is in each
+                            AMS slot, and sends it the sliced files you pick in the queue. Turn on LAN mode or Developer mode on the printer, on the same
+                            network as the server.
+                          </p>
+                        )}
+                      </>
+                    )}
+                    {form.connection === 'bambu' && serialField}
+                    <div className="jp-mgr__field is-wide">
+                      <label className="jp-label" htmlFor="printer-form-web-url">
+                        Web page (Mainsail, Fluidd, OctoPrint…)
+                      </label>
+                      <div className="jp-mgr__inline">
                         <input
                           type="text"
-                          id="printer-form-api-url"
+                          id="printer-form-web-url"
                           className="jp-input"
                           autoComplete="off"
                           spellCheck={false}
-                          placeholder={form.connection === 'bambu' ? '192.168.1.40' : 'http://192.168.1.40:7125'}
-                          value={form.apiUrl}
-                          onChange={(event) => setForm({ ...form, apiUrl: event.target.value })}
+                          placeholder={form.firmware === 'Klipper' ? 'http://mainsail.local or http://fluidd.local' : 'http://192.168.1.100'}
+                          {...field('webUrl')}
                         />
-                      </label>
-                      <label className="jp-mgr__field">
-                        <span className="jp-label">{form.connection === 'bambu' ? 'Access code' : 'API key'}</span>
-                        <input
-                          type="password"
-                          id="printer-form-api-secret"
-                          className="jp-input"
-                          autoComplete="new-password"
-                          placeholder={form.hasApiSecret && !form.clearApiSecret ? 'Saved (type to replace)' : ''}
-                          value={form.apiSecret}
-                          onChange={(event) => setForm({ ...form, apiSecret: event.target.value, clearApiSecret: false })}
-                        />
-                        {form.hasApiSecret && (
-                          <span className="jp-meta">
-                            Kept on the server only.{' '}
-                            <button
-                              type="button"
-                              className="jp-link"
-                              id="printer-form-clear-secret"
-                              onClick={() => setForm({ ...form, apiSecret: '', clearApiSecret: true })}
-                            >
-                              {form.clearApiSecret ? 'Will be removed' : 'Remove it'}
-                            </button>
-                          </span>
-                        )}
-                      </label>
-                      {form.connection === 'bambu' && (
-                        <label className="jp-mgr__check is-wide">
-                          <input
-                            type="checkbox"
-                            id="printer-form-auto-log"
-                            checked={form.autoLog}
-                            onChange={(event) => setForm({ ...form, autoLog: event.target.checked })}
-                          />
-                          Log finished prints by themselves (with their time, filament and a camera picture), when a model in the library has the print&apos;s
-                          name
-                        </label>
-                      )}
-                      {form.connection === 'bambu' && (
-                        <p className="jp-meta jp-mgr__field is-wide" id="printer-form-live-hint">
-                          With the address, serial number and access code (the printer&apos;s screen shows the access code in its network settings and the
-                          serial number in its device information), JusttPrint follows the printer live: what it prints, how far it is, and what is in each AMS
-                          slot. It only reads; it never sends a print. Turn on LAN mode or Developer mode on the printer, on the same network as the server.
-                        </p>
-                      )}
-                    </>
-                  )}
-                  <label className="jp-mgr__field is-wide">
-                    <span className="jp-label">Notes or location</span>
-                    <input
-                      type="text"
-                      id="printer-form-notes"
-                      className="jp-input"
-                      placeholder="e.g. Workshop rack, 0.4 mm hardened nozzle"
-                      autoComplete="off"
-                      {...field('notes')}
-                    />
-                  </label>
-                </div>
-                <div className="jp-mgr__actions">
-                  <Button type="submit" id="printer-form-submit" variant="primary">
-                    {form.id ? 'Save Changes' : 'Add Printer'}
-                  </Button>
-                  <Button id="printer-form-cancel" variant="ghost" onClick={resetForm}>
-                    Cancel
-                  </Button>
-                </div>
+                        <Button
+                          id="printer-form-test-url"
+                          iconEnd={ExternalLink}
+                          title="Open the address in a new tab"
+                          onClick={() => (form.webUrl.trim() ? openWebUrl(form.webUrl) : flashForm('Enter a web address first', true))}
+                        >
+                          Open
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <Advanced id="printer-form-more" title="More details" hint="Type, firmware, power use, notes (all optional)" open={!!form.id}>
+                  <div className="jp-mgr__grid">
+                    <label className="jp-mgr__field">
+                      <span className="jp-label">Printer type</span>
+                      <select
+                        id="printer-form-type"
+                        className="jp-input"
+                        value={form.type}
+                        onChange={(event) => setForm({ ...form, type: event.target.value })}
+                      >
+                        {PRINTER_TYPES.map((type) => (
+                          <option key={type} value={type}>
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="jp-mgr__field">
+                      <span className="jp-label">Firmware</span>
+                      <select
+                        id="printer-form-firmware"
+                        className="jp-input"
+                        value={form.firmware}
+                        onChange={(event) => setForm({ ...form, firmware: event.target.value, klipper: event.target.value === 'Klipper' })}
+                      >
+                        {FIRMWARES.map((firmware) => (
+                          <option key={firmware} value={firmware}>
+                            {firmware}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="jp-mgr__check is-wide">
+                      <input
+                        type="checkbox"
+                        id="printer-form-klipper"
+                        checked={form.klipper}
+                        onChange={(event) => setForm({ ...form, klipper: event.target.checked })}
+                      />
+                      <span>Runs Klipper</span>
+                      <span className="jp-meta">shows a Klipper badge on the printer</span>
+                    </label>
+                    <label className="jp-mgr__field">
+                      <span className="jp-label">Power while printing (W)</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        id="printer-form-power"
+                        className="jp-input"
+                        placeholder="150"
+                        value={form.power}
+                        onChange={(event) => setForm({ ...form, power: event.target.value })}
+                      />
+                      <span className="jp-meta">For the cost of a print: about 100–150 W for most FDM printers, more with a hot enclosure.</span>
+                    </label>
+                    {form.connection !== 'bambu' && serialField}
+                    <label className="jp-mgr__field is-wide">
+                      <span className="jp-label">Notes or location</span>
+                      <input
+                        type="text"
+                        id="printer-form-notes"
+                        className="jp-input"
+                        placeholder="e.g. Workshop rack, 0.4 mm hardened nozzle"
+                        autoComplete="off"
+                        {...field('notes')}
+                      />
+                    </label>
+                  </div>
+                </Advanced>
+                {!focused && (
+                  <div className="jp-mgr__actions">
+                    <Button id="printer-form-cancel" variant="ghost" onClick={resetForm}>
+                      Cancel
+                    </Button>
+                    {formOpen && submitButton}
+                  </div>
+                )}
               </form>
             </div>
             {/* Outside the form body, so "Printer added" stays visible after the form closes. */}
             <StatusLine id="printer-form-status" status={formStatus} hideWhenEmpty />
           </section>
 
-          <section className="jp-mgr__section">
+          <section className="jp-mgr__section" hidden={focused}>
             <div className="jp-mgr__toolbar">
               <div className="input-with-icon jp-mgr__search">
                 <input

@@ -14,7 +14,7 @@ declare global {
 }
 
 /*
- * Settings → Printers → Filament settings (docs/merge-10.md, Phase 10): the currency spool prices
+ * Settings → Filament & Printers → Filament settings (docs/merge-10.md, Phase 10): the currency spool prices
  * are in, used for prices, the reorder list, what the spools are worth and the cost on
  * Statistics. Amounts are not converted. Admins only.
  */
@@ -123,17 +123,12 @@ export function FilamentSettingsDialog() {
             </option>
           ))}
         </select>
-        <p className="setting-description">
-          What you pay for spools in. Prices, the reorder list, what your spools are worth and the filament cost on Statistics show in it (for example{' '}
-          {formatMoney(19.99, code)}). Amounts already entered are not converted.
-        </p>
+        <p className="setting-description">Shown as {formatMoney(19.99, code)}. Prices you already entered are not converted.</p>
       </div>
       <div className="form-group">
         <label htmlFor="filament-electricity-price">Electricity price per kWh ({code})</label>
         <input id="filament-electricity-price" inputMode="decimal" placeholder="0.30" value={kwh} onChange={(event) => setKwh(event.target.value)} />
-        <p className="setting-description">
-          For the cost of a print on a model&apos;s page, with each printer&apos;s power (Printers). Empty: no electricity in the cost.
-        </p>
+        <p className="setting-description">Adds electricity to what a print costs. Set each printer&apos;s power under Printers too.</p>
       </div>
       <div className="form-group">
         <label htmlFor="filament-weight-unit">Weight</label>
@@ -168,10 +163,7 @@ export function FilamentSettingsDialog() {
           <option value="dmy">{formatDay(SAMPLE_DAY, 'dmy')} (day first)</option>
           <option value="mdy">{formatDay(SAMPLE_DAY, 'mdy')} (month first)</option>
         </select>
-        <p className="setting-description">
-          For everyone on this library. Spools and filaments are kept in grams, °C and millimetres; these only change how they are shown and typed. Saving these
-          reloads the page.
-        </p>
+        <p className="setting-description">Units and dates are the same for everyone on this library. Saving reloads the page.</p>
       </div>
     </ModalDialog>
   );

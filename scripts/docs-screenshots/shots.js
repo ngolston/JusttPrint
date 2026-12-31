@@ -246,7 +246,7 @@ const SHOTS = [
     name: 'spool',
     async run({ page, base, shot }) {
       await open(page, base, '#/filament', 3000);
-      await page.locator('text=Signal White').first().click();
+      await page.locator('.jp-spool-card', { hasText: 'Signal White' }).first().click();
       await wait(page, 1500);
       await shot({ dialog: true });
       await escape(page);
@@ -282,11 +282,11 @@ const SHOTS = [
   {
     name: 'api-keys',
     async run({ page, base, shot }) {
-      await open(page, base, '#/settings');
-      await page.getByText('Authentication', { exact: true }).first().click();
+      await open(page, base, '#/settings/authentication');
+      await page.click('#settings-tab-authentication').catch(() => {});
       await wait(page, 1000);
       await shot({ name: 'users' });
-      await page.getByText('Sign-in & security').first().click();
+      await page.click('#settings-tab-account');
       await wait(page, 1500);
       const heading = page.getByText('API keys', { exact: true }).last();
       await heading.evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -299,8 +299,56 @@ const SHOTS = [
     name: 'slicer-settings',
     async run({ page, base, shot }) {
       await open(page, base, '#/settings');
-      await page.getByText('Slicer', { exact: true }).first().click();
+      await page.click('#settings-tab-slicer');
       await wait(page, 1000);
+      await shot();
+    }
+  }
+];
+
+/** The pictures of the in-app Quick Start Guide (src/web/QuickStartGuide.tsx), 960 × 640. */
+const GUIDE_SHOTS = [
+  {
+    name: 'guide-library',
+    async run({ page, base, shot }) {
+      await open(page, base, '#/models', 3000);
+      await shot();
+    }
+  },
+  {
+    name: 'guide-details',
+    async run({ page, base, shot }) {
+      await open(page, base, '#/models', 3000);
+      await page.locator('.jp-model-card').nth(1).click();
+      await page.mouse.move(5, 795);
+      await wait(page, 1500);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await wait(page, 800);
+      await shot();
+    }
+  },
+  {
+    name: 'guide-filter',
+    async run({ page, base, shot }) {
+      await open(page, base, '#/models', 3000);
+      await button(page, 'All filters').click();
+      await wait(page, 1000);
+      await shot();
+    }
+  },
+  {
+    name: 'guide-home',
+    async run({ page, base, shot }) {
+      // Twice, as for home: the second visit has the small pictures.
+      await open(page, base, '#/home', 5000);
+      await open(page, base, '#/home', 5000);
+      await shot();
+    }
+  },
+  {
+    name: 'guide-settings',
+    async run({ page, base, shot }) {
+      await open(page, base, '#/settings/scanning', 2500);
       await shot();
     }
   }
@@ -377,4 +425,4 @@ const PLUGIN_SHOTS = [
   }
 ];
 
-module.exports = { SHOTS, PHONE_SHOTS, PLUGIN_SHOTS, open, card, escape, button, wait };
+module.exports = { SHOTS, GUIDE_SHOTS, PHONE_SHOTS, PLUGIN_SHOTS, open, card, escape, button, wait };

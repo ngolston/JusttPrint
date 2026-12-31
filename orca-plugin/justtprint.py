@@ -6,7 +6,7 @@
 # name = "JusttPrint"
 # description = "Your JusttPrint library in OrcaSlicer: open models on the plate, check your spools, send sliced files and projects back."
 # author = "JusttPrint"
-# version = "1.3.0"
+# version = "1.3.1"
 # ///
 """JusttPrint for OrcaSlicer.
 
@@ -22,7 +22,7 @@ Adds a JusttPrint tab to OrcaSlicer's main window:
   queues it (by hand, or every time with Auto-send), and save the project into JusttPrint's Upload
   folder.
 
-It signs in with an API key: in JusttPrint, Settings, Authentication, API keys, make one (Editor,
+It signs in with an API key: in JusttPrint, Settings, My Account, Sign-in & security, make one (Editor,
 to send files back).
 Paste it, with the server address, into the Settings part of the tab.
 
@@ -49,7 +49,7 @@ except ImportError:  # Outside OrcaSlicer (the tests): only the helpers below ar
     orca = None
 
 # Keep in step with the version in the header above; the server offers this file and reads it here.
-PLUGIN_VERSION = "1.3.0"
+PLUGIN_VERSION = "1.3.1"
 # The oldest JusttPrint this plugin works fully with (filters and changes from the details windows came in 10.21.0).
 MIN_SERVER_VERSION = "10.21.0"
 TIMEOUT = 30
@@ -350,7 +350,7 @@ class Client:
         if not self.server:
             raise JusttPrintError("Enter your JusttPrint server address in Settings")
         if not self.api_key:
-            raise JusttPrintError("Enter a JusttPrint API key in Settings (in JusttPrint: Settings, Authentication, API keys)")
+            raise JusttPrintError("Enter a JusttPrint API key in Settings (in JusttPrint: Settings, My Account, Sign-in & security)")
         self.verify_tls = verify_tls
 
     def _connection(self, timeout):
@@ -832,7 +832,7 @@ button.fav.on { color: #e5484d; border-color: #e5484d; }
       <input id="server" type="text" placeholder="http://nas.local:5000">
       <label class="field" for="key">API key</label>
       <input id="key" type="password" placeholder="jpk_…">
-      <div class="hint">In JusttPrint: Settings, Authentication, API keys. Make an Editor key to send files back.</div>
+      <div class="hint">In JusttPrint: Settings, My Account, Sign-in & security. Make an Editor key to send files back.</div>
       <label class="field" for="folder">Folder you export sliced files to</label>
       <input id="folder" type="text" placeholder="/Users/you/Downloads">
       <div class="hint">The tab watches it for new .gcode.3mf files.</div>
@@ -1043,7 +1043,9 @@ $('grid').ondblclick = (e) => { const c = e.target.closest('.card'); if (c) { cl
 
 // --- Filament ---
 function loadSpools() { if (!connected()) return renderSpools(); send({ type: 'spools' }); $('spool-summary').innerHTML = '<span class="spinner"></span> Loading your spools…'; }
-function isLow(s) { return s.remaining <= 0 ? 'out' : (s.remaining < 150 || (s.initial && s.remaining / s.initial < 0.15)) ? 'low' : ''; }
+// Low by the library's own rules; a server older than 10.23 does not say, so the plugin guesses.
+function isLow(s) { if (s.stock !== undefined) return s.remaining <= 0 ? 'out' : s.stock ? 'low' : '';
+  return s.remaining <= 0 ? 'out' : (s.remaining < 150 || (s.initial && s.remaining / s.initial < 0.15)) ? 'low' : ''; }
 function renderSpools() {
   if (!connected()) {
     $('stats').innerHTML = ''; $('spools').innerHTML = ''; $('material-chips').innerHTML = ''; $('spool-summary').textContent = '';

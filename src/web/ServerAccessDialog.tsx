@@ -14,8 +14,8 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Settings → Server Access (admins): show or regenerate the API token. Passwords are per user:
- * Change Password (ChangePasswordDialog.tsx) and Settings → Users (UsersDialog.tsx).
+ * Settings → Users & Access → JusttPrint Backend Access (admins): show or regenerate the API token. Passwords are per user:
+ * Change Password (ChangePasswordDialog.tsx) and Settings → Users & Access → Users (UsersDialog.tsx).
  * Registers window.openServerAccess, which the menu and the rest of the page call.
  */
 export function ServerAccessDialog() {
@@ -74,13 +74,12 @@ export function ServerAccessDialog() {
       }
     >
       <p className="setting-description">
-        People log in with their own user name and password (Settings → Users). MCP clients and scripts use the API token, which acts as an admin.
+        For scripts and MCP clients only: it can do everything an admin can. People log in with their own name and password.
       </p>
       <div className="settings-group">
         {info?.passwordFromEnv && (
           <p className="setting-description">
-            The password of <strong>{info.envUsername}</strong> is set by the <code>JUSTTPRINT_PASSWORD</code> environment variable. Change it there and restart
-            the container.
+            The container sets the password of <strong>{info.envUsername}</strong> (<code>JUSTTPRINT_PASSWORD</code>). Change it there.
           </p>
         )}
         <p id="server-access-status" className="setting-description" role="status">
@@ -98,8 +97,7 @@ export function ServerAccessDialog() {
             </button>
           </div>
           <p className="setting-description">
-            Send as <code>Authorization: Bearer &lt;token&gt;</code>. The MCP client config already includes it. Regenerating disconnects clients that use the
-            old token.
+            Scripts send it as <code>Authorization: Bearer &lt;token&gt;</code>. Regenerate makes a new one; the old one stops working.
           </p>
         </div>
       </div>

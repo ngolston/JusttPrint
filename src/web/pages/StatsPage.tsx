@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Ban, BarChart3, CheckCircle2, ChevronDown, CircleDot, CircleX, Clock, Coins, Database, Download, FilePlus2, Printer, Table2 } from 'lucide-react';
 import { callAction, downloadUrl, settings, statistics, type PrintStatistics } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { Menu } from '../components/Menu';
 import { showMessage } from '../page';
 import { Button } from '../components/Button';
@@ -695,19 +696,21 @@ export function StatsPage() {
 
   return (
     <div className="jp-page__inner jp-stats">
-      <header className="jp-page__header jp-stats__header">
-        <div>
-          <h1 className="jp-page-title">Statistics</h1>
-          <p className="jp-meta">
-            From your print log and library, {periodText}
-            {stats ? ` (${monthTitle(stats.from)} – ${monthTitle(stats.to)})` : ''}.
-          </p>
-        </div>
-        <div className="jp-stats__header-actions">
-          <Tabs<PeriodId> label="Period" items={PERIODS.map((p) => ({ id: p.id, label: p.label }))} value={period} onChange={setPeriod} />
-          <ExportMenu months={Number(period)} />
-        </div>
-      </header>
+      <PageHeader
+        title="Statistics"
+        description={
+          <>
+            What you printed, how it went and the filament it took, {periodText}
+            {stats ? ` (${monthTitle(stats.from)} – ${monthTitle(stats.to)})` : ''}. It counts the prints you log.
+          </>
+        }
+        actions={
+          <>
+            <Tabs<PeriodId> label="Period" items={PERIODS.map((p) => ({ id: p.id, label: p.label }))} value={period} onChange={setPeriod} />
+            <ExportMenu months={Number(period)} />
+          </>
+        }
+      />
 
       {error && (
         <EmptyState icon={BarChart3} title="Could not load the statistics" tone="danger">

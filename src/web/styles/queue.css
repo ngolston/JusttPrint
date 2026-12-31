@@ -4,12 +4,6 @@
   /* The list pages share one width (Home, Collections, Categories, History, Queue, Printers, Statistics, Tags, Duplicates). */
   max-width: 1400px;
 }
-.jp-queue__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--jp-space-4);
-}
 .jp-queue__section {
   margin-bottom: var(--jp-space-4);
 }

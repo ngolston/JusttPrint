@@ -14,13 +14,6 @@
 .jp-stats {
   max-width: 1400px;
 }
-.jp-stats__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--jp-space-4);
-}
 .jp-stats__tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -799,9 +792,9 @@
 }
 
 /* The period and Export, beside the title. */
-.jp-stats__header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jp-space-3);
+
+/* A tile keeps to its column (its padding made it wider, so tiles touched on an unfolded phone). */
+.jp-stats__tiles .jp-stat {
+  min-width: 0;
+  box-sizing: border-box;
 }

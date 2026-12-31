@@ -11,7 +11,7 @@ declare global {
 }
 
 /**
- * Settings → Install App: add JusttPrint to the home screen or the desktop, with the steps for
+ * Settings → Help → Install App: add JusttPrint to the home screen or the desktop, with the steps for
  * this browser (src/web/install.ts). Installed, it opens in its own window without the address bar.
  */
 export function InstallAppDialog() {
@@ -50,12 +50,12 @@ export function InstallAppDialog() {
               window.openHttpsSettings?.();
             }}
           >
-            Settings → HTTPS / SSL
+            Settings → JusttPrint Backend → HTTPS / SSL
           </button>
           , or put JusttPrint behind a reverse proxy with a certificate (see the Guide).
         </>
       ) : (
-        <>Ask your JusttPrint admin to set up HTTPS (Settings → HTTPS / SSL).</>
+        <>Ask your JusttPrint admin to set up HTTPS (Settings → JusttPrint Backend → HTTPS / SSL).</>
       )}
     </p>
   );

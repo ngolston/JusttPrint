@@ -1,17 +1,46 @@
 /* Settings page (pages/SettingsPage.tsx; spec §47). */
 
-.jp-settings-page {
-  max-width: 1180px;
-}
 .jp-settings-layout {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: var(--jp-space-6);
   align-items: start;
 }
-.jp-settings-index {
+.jp-settings-side {
   position: sticky;
   top: var(--jp-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--jp-space-3);
+  min-width: 0;
+}
+/* You, Library, Printing, Server: what the groups under it are about. */
+.jp-settings-index__heading {
+  padding: var(--jp-space-3) var(--jp-space-3) var(--jp-space-1);
+  color: var(--jp-text-3);
+  font-size: var(--jp-text-badge);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jp-settings-index__heading:first-child {
+  padding-top: 0;
+}
+.jp-settings-loading {
+  margin: 0;
+}
+.jp-settings-embed:has(dialog[open]) + .jp-settings-loading {
+  display: none;
+}
+.jp-settings-form__description {
+  max-width: 72ch;
+  margin: 0 0 var(--jp-space-5);
+  color: var(--jp-text-2);
+  font-size: var(--jp-text-ui);
+}
+.jp-settings-panel .jp-storage {
+  box-shadow: none;
+  background: var(--jp-surface-2);
 }
 .jp-settings-index ul {
   list-style: none;
@@ -57,6 +86,7 @@
 }
 .jp-settings-index__link {
   width: 100%;
+  margin: 0;
   border: 0;
   background: transparent;
   font-family: inherit;
@@ -74,8 +104,13 @@
     gap: var(--jp-space-3);
   }
   /* The groups across the top, scrolling sideways. */
-  .jp-settings-index {
+  .jp-settings-side {
     position: static;
+  }
+  .jp-settings-index__heading {
+    display: none;
+  }
+  .jp-settings-index {
     overflow-x: auto;
     scrollbar-width: thin;
   }
@@ -295,13 +330,15 @@
   transform: none;
 }
 .jp-settings-embed dialog.is-embedded .dialog-buttons > button.is-primary:not(.icon-button):not(.jp-btn):not(.jp-icon-btn):not(.modal-fullscreen-icon-btn),
-.jp-settings-embed dialog.is-embedded .dialog-buttons > button:first-child:not(.icon-button) {
+.jp-settings-embed dialog.is-embedded .dialog-buttons:not(:has(.jp-btn--primary, .is-primary)) > button:first-child:not(.icon-button),
+.jp-settings-embed dialog.is-embedded .dialog-buttons > .jp-btn--primary {
   background: var(--jp-accent);
   border-color: var(--jp-accent);
   color: var(--jp-on-accent);
 }
 .jp-settings-embed dialog.is-embedded .dialog-buttons > button.is-primary:not(.icon-button):not(.jp-btn):not(.jp-icon-btn):hover:not(:disabled),
-.jp-settings-embed dialog.is-embedded .dialog-buttons > button:first-child:not(.icon-button):hover:not(:disabled) {
+.jp-settings-embed dialog.is-embedded .dialog-buttons:not(:has(.jp-btn--primary, .is-primary)) > button:first-child:not(.icon-button):hover:not(:disabled),
+.jp-settings-embed dialog.is-embedded .dialog-buttons > .jp-btn--primary:hover:not(:disabled) {
   background: var(--jp-accent-hover);
 }
 .jp-settings-embed dialog.is-embedded button:disabled {

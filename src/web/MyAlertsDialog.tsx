@@ -11,10 +11,10 @@ declare global {
 }
 
 /*
- * Settings → Authentication → My alerts (docs/plan-10.1.md, Phase 9): each person chooses which
+ * Settings → My Account → My alerts (docs/plan-10.1.md, Phase 9): each person chooses which
  * alerts reach them in the bell, by email (their own address) and on Discord (their own webhook),
  * quiet hours for email and Discord, and a weekly digest by email. The library's email server is
- * the admin's (Settings → Printers → Alerts & webhooks).
+ * the admin's (Settings → Filament & Printers → Alerts & webhooks).
  */
 
 const CHANNELS: [AlertChannel, string][] = [
@@ -121,8 +121,7 @@ export function MyAlertsDialog() {
       {prefs && (
         <>
           <p className="setting-description">
-            Which alerts reach you, and where. Email goes through the library&apos;s email server (an admin sets it up under Settings → Printers → Alerts &amp;
-            webhooks).
+            For you alone. Email works once an admin has set up the email server (Settings → Filament &amp; Printers → Alerts &amp; webhooks).
           </p>
           <div className="form-group">
             <label htmlFor="my-alerts-email">Your email address</label>

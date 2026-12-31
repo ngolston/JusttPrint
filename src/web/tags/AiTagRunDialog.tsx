@@ -77,7 +77,7 @@ export function AiTagRunDialog() {
     setStarting(true);
     try {
       if (!(await generateTags(chosen))) {
-        await showMessage('AI Tagging', 'AI Tagging is not available for these models. Check the AI service in Settings → AI.');
+        await showMessage('AI Tagging', 'AI Tagging is not available for these models. Check the AI service in Settings → AI Tagging.');
         return;
       }
       setOpen(false);

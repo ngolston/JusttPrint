@@ -64,7 +64,7 @@ async function loadSettings(): Promise<{ values: FileTypeSettings; saved: string
 }
 
 /**
- * Settings → File Type: the extra file types a scan picks up, skipped folders,
+ * Settings → Scanning → File Types: the extra file types a scan picks up, skipped folders,
  * Tag from Folder on scan, and which 3MF metadata fills model details. Unticking a file type
  * that is in the library asks before removing those models. Registers window.openFileTypeSettings.
  */
@@ -157,18 +157,14 @@ export function FileTypeSettingsDialog() {
       }
     >
       <div className="settings-group">
-        <h4>Supported File Types</h4>
+        <h4>Always added</h4>
         <p className="setting-description" id="file-types-always">
-          STL, 3MF and archives (ZIP, RAR, 7Z) are always scanned. Each archive is one model, the file itself: it is never opened, and the Max File Size does
-          not apply to it.
+          STL, 3MF and archives (ZIP, RAR, 7Z). An archive is one model; JusttPrint does not look inside it.
         </p>
       </div>
       <div className="settings-group">
-        <h4>Additional file types to discover during scan</h4>
-        <p className="setting-description">
-          These types will be discovered when scanning folders. Most do not support 3D preview; a placeholder with the file type (e.g. OBJ, STEP) will be shown
-          and you can add your own images.
-        </p>
+        <h4>Also add</h4>
+        <p className="setting-description">Most of these have no 3D preview; you can add your own pictures.</p>
         <div id="scan-additional-types-container" className="scan-file-types-grid">
           {catalog.map((entry) => (
             <div key={entry.id} className="scan-file-type-option">
@@ -185,10 +181,7 @@ export function FileTypeSettingsDialog() {
       </div>
       <div className="settings-group">
         <h4>Skip folders</h4>
-        <p className="setting-description">
-          Folders whose names start with a dot are always skipped, including <code>.manyfold</code>, <code>.git</code>, and AppleDouble <code>._</code> files.
-          Add more folder names to skip, one per line.
-        </p>
+        <p className="setting-description">Folder names to skip wherever they are, one per line. Names starting with a dot are always skipped.</p>
         <div className="form-group">
           <label htmlFor="scan-exclude-folders">Extra folder names</label>
           <textarea
@@ -209,19 +202,13 @@ export function FileTypeSettingsDialog() {
             checked={values.autoTagFromFolder}
             onChange={(event) => update({ autoTagFromFolder: event.target.checked })}
           />
-          <label htmlFor="auto-tag-from-folder-on-scan">Apply Tag from Folder to newly added files</label>
+          <label htmlFor="auto-tag-from-folder-on-scan">Tag new files with the names of their folders</label>
         </div>
-        <p className="setting-description">
-          When a scan adds a file, add parent folder names as tags. Uses Folder levels from AI Configuration. Files already in the library are left unchanged,
-          and tags already on a model are kept. This does not call AI.
-        </p>
+        <p className="setting-description">How many folders up is set under Settings → AI Tagging → Advanced (Folder levels). No AI needed.</p>
       </div>
       <div className="settings-group">
         <h4>3MF Metadata</h4>
-        <p className="setting-description">
-          When checked, if available, the model details will be pulled from the 3MF metadata when the 3MF file is added to the library. Not all 3MF models
-          contain complete metadata.
-        </p>
+        <p className="setting-description">What to fill in from a new 3MF file, when it has it.</p>
         {METADATA_FIELDS.map(([key, id, label]) => (
           <div key={key} className="form-group checkbox-container">
             <input

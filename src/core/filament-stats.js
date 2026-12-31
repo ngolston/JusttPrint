@@ -154,7 +154,7 @@ function recentFilament(db, now = new Date()) {
   };
 }
 
-/** The library's currency (Settings → Printers → Filament settings), an ISO 4217 code. */
+/** The library's currency (Settings → Filament & Printers → Filament settings), an ISO 4217 code. */
 function currency(db) {
   try {
     const row = db.prepare("SELECT value FROM settings WHERE key = 'currency'").get();

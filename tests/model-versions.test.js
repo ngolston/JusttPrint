@@ -87,7 +87,7 @@ async function main() {
   const all = history.listAll();
   assert.strictEqual(all.entries.length, 4, 'three changes and one earlier file');
   assert.strictEqual(all.entries[0].kind, 'version', 'newest first');
-  assert.deepStrictEqual(all.entries[0].model, { id, filePath: file, fileName: path.basename(file) });
+  assert.deepStrictEqual(all.entries[0].model, { id, filePath: file, fileName: path.basename(file), title: null });
   assert.strictEqual(all.more, false);
   const page = history.listAll({ limit: 2 });
   assert.strictEqual(page.entries.length, 2);

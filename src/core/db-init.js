@@ -345,7 +345,7 @@ function copyParentModelToTitle() {
         .run().changes;
       const setting = database.db.prepare('SELECT value FROM settings WHERE key = ?');
       const save = database.db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
-      // Settings → File Types → 3MF Metadata: the Title checkbox takes the Parent Model one's choice.
+      // Settings → Scanning → File Types → 3MF Metadata: the Title checkbox takes the Parent Model one's choice.
       const fill = setting.get('enable3MFParentModel');
       if (fill && !setting.get('enable3MFTitle')) save.run('enable3MFTitle', fill.value);
       // Organize Library's folder layers.

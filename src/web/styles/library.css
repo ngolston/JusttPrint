@@ -9,7 +9,7 @@
 
 .jp-library-header {
   position: relative;
-  padding: var(--jp-space-5) var(--jp-space-6) var(--jp-space-3);
+  padding: var(--jp-space-6) var(--jp-space-6) var(--jp-space-3);
   color: var(--jp-text);
   text-align: left;
 }
@@ -38,13 +38,13 @@
 }
 .jp-library-header__title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--jp-space-3);
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--jp-text-page);
+  font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--jp-text);
 }
 .jp-library-header__bar {
@@ -63,15 +63,7 @@
   margin-left: auto;
 }
 .jp-library-header__count {
-  padding: 2px var(--jp-space-2);
-  border-radius: var(--jp-radius-pill);
-  background: var(--jp-surface-2);
-  font-size: var(--jp-text-meta);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--jp-text-2);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .jp-library-header__rail,
 .jp-library-header__view {
@@ -499,6 +491,10 @@
 }
 
 /* New / Archive at the top-left. */
+/* While choosing, a tap anywhere on the card chooses it: the stars, status and names do nothing of their own. */
+body.jp-editing .file-grid .jp-model-card :is(.jp-model-card__rating, .print-status, .jp-model-card__designer) {
+  pointer-events: none;
+}
 /* The choose checkbox (top left): on hover, and on every card while choosing (body.jp-editing). */
 .file-grid .jp-model-card .jp-model-card__check {
   position: absolute;
@@ -544,7 +540,7 @@ body.jp-editing .file-grid .jp-model-card .jp-model-card__check {
 }
 /* Touch screens have no hover: the checkbox shows only while choosing (Select). */
 @media (hover: none) {
-  .file-grid .jp-model-card:hover:not(.selected) .jp-model-card__check {
+  body:not(.jp-editing) .file-grid .jp-model-card:hover:not(.selected) .jp-model-card__check {
     opacity: 0;
   }
   body.jp-editing .file-grid .jp-model-card .jp-model-card__check {
@@ -1755,6 +1751,16 @@ body.jp-shell-on .file-grid .file-item-list .thumbnail-container {
     grid-template-columns: minmax(0, 1fr);
   }
   .jp-banner__art {
+    display: none;
+  }
+}
+
+/* The page's one line, as on the other pages (components/PageHeader.tsx); phones keep the room for cards. */
+.jp-library-header__description {
+  margin: calc(-1 * var(--jp-space-3)) 0 var(--jp-space-4);
+}
+@media (max-width: 700px) {
+  .jp-library-header__description {
     display: none;
   }
 }

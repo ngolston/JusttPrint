@@ -150,7 +150,7 @@ export function AutoBackup({ opened }: { opened: number }) {
   return (
     <section ref={sectionRef} id="auto-backup" className="auto-backup">
       <h4>Automatic Backups</h4>
-      <p className="setting-description">Copies of the database (your models' details, tags and settings) made on a schedule; the newest ones are kept.</p>
+      <p className="setting-description">Copies of your models' details, tags, spools and settings. Your model files are not in them.</p>
 
       <label className="auto-backup-toggle" htmlFor="auto-backup-enabled" title={lockTitle('autoBackupEnabled')}>
         <input
@@ -241,8 +241,7 @@ export function AutoBackup({ opened }: { opened: number }) {
             </button>
           </div>
           <p className="setting-description">
-            Leave it empty to use <code>{status?.defaultDirectory || 'backups/ in the data folder'}</code> on the data volume. For protection against a failed
-            disk, choose a folder on another disk.
+            Empty: <code>{status?.defaultDirectory || 'backups/ in the data folder'}</code>. A folder on another disk is safer.
           </p>
         </div>
       </Advanced>

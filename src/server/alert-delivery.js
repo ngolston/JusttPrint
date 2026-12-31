@@ -128,7 +128,7 @@ async function sendDiscord(payload, fetchImpl = fetch, toUrl = null) {
  */
 async function sendEmail({ subject, text, html }, transportFactory = null, to = null) {
   const smtp = read().smtp || {};
-  if (!smtp.host) throw new Error('Set up the email server first (Settings → Printers → Alerts & webhooks)');
+  if (!smtp.host) throw new Error('Set up the email server first (Settings → Filament & Printers → Alerts & webhooks)');
   if (!to && !smtp.to) throw new Error('Set up who gets alerts first');
   const nodemailer = require('nodemailer');
   const transport = (transportFactory || nodemailer.createTransport)({

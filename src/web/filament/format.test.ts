@@ -32,6 +32,7 @@ const spool = (over: Partial<Spool> = {}): Spool =>
     color_name: 'Black',
     location_name: 'Shelf 2',
     remaining: 640,
+    stock: null,
     status: 'storage',
     loaded: [],
     drying: null,
@@ -61,7 +62,7 @@ describe('filament figures', () => {
 
   it('filters spools, keeping archived ones under Archived only', () => {
     expect(matchesFilter(spool(), 'all')).toBe(true);
-    expect(matchesFilter(spool({ remaining: 18 }), 'low')).toBe(true);
+    expect(matchesFilter(spool({ remaining: 18, stock: 'critical' }), 'low')).toBe(true);
     expect(matchesFilter(spool(), 'low')).toBe(false);
     expect(matchesFilter(spool({ material: 'PETG' }), 'material:petg')).toBe(true);
     expect(matchesFilter(spool({ status: 'archived', remaining: 0 }), 'low')).toBe(false);

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { adopt } from '../shell/adopt';
 
 type WithShowModal = HTMLDialogElement & { showModal: () => void };
@@ -31,6 +31,12 @@ function hideDismissButtons(dialog: HTMLDialogElement): () => void {
 }
 export function EmbeddedDialog({ dialogId, opener }: { dialogId: string; opener: string }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
+  // A form that takes a moment to load its values says so, rather than showing an empty panel.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   useLayoutEffect(() => {
     const dialog = host ? (document.getElementById(dialogId) as WithShowModal | null) : null;
@@ -84,5 +90,14 @@ export function EmbeddedDialog({ dialogId, opener }: { dialogId: string; opener:
     };
   }, [host, dialogId, opener]);
 
-  return <div className="jp-settings-embed" ref={setHost} />;
+  return (
+    <>
+      <div className="jp-settings-embed" ref={setHost} />
+      {slow && (
+        <p className="jp-meta jp-settings-loading" role="status">
+          Loading…
+        </p>
+      )}
+    </>
+  );
 }

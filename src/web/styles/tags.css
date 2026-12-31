@@ -22,6 +22,16 @@
   box-shadow: 0 0 0 3px var(--jp-accent-soft);
 }
 
+/* Lists in the new look: the same box and arrow in every form. */
+select.jp-input {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23768999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
 .jp-tags {
   /* The list pages share one width (Home, Collections, Categories, History, Queue, Printers, Statistics, Tags, Duplicates). */
   max-width: 1400px;

@@ -218,8 +218,7 @@ export function OrganizeSettingsDialog() {
       dialogRef={dialogRef}
       description={
         <p className="setting-description">
-          <strong>Tools → Organize</strong> on the Models page (and in its <strong>Not organized</strong> view and on Home) puts every folder or model file in
-          the scanned directory where it belongs:{' '}
+          <strong>Tools → Organize</strong> on the Models page moves new uploads to:{' '}
           <code>{[destination || fallback || 'Destination', ...options.layers.map(label), 'Title', 'file'].join('/')}</code>.
         </p>
       }
@@ -236,7 +235,7 @@ export function OrganizeSettingsDialog() {
     >
       <div className="settings-group">
         <div className="form-group">
-          <label htmlFor="upload-folder-path">Scanned directory (the Upload folder)</label>
+          <label htmlFor="upload-folder-path">Upload folder</label>
           <div className="jp-folder-field">
             <input
               type="text"
@@ -254,11 +253,11 @@ export function OrganizeSettingsDialog() {
           </div>
         </div>
         <p className="setting-description">
-          {fromEnv.uploadFolder ? 'Set by Docker (JUSTTPRINT_UPLOAD_FOLDER). ' : ''}Every upload and every download from a model link goes here, and shows in
-          the library as Not organized. Made when it does not exist yet. Empty: an Uploads folder inside the first STL Home folder.
+          {fromEnv.uploadFolder ? 'Set by Docker (JUSTTPRINT_UPLOAD_FOLDER). ' : ''}Uploads and downloads wait here until you organize them. Empty: an Uploads
+          folder in your first STL Home folder.
         </p>
         <div className="form-group">
-          <label htmlFor="organize-destination-path">Destination directory</label>
+          <label htmlFor="organize-destination-path">Move them to</label>
           <div className="jp-folder-field">
             <input
               type="text"
@@ -308,27 +307,14 @@ export function OrganizeSettingsDialog() {
           </button>
         )}
         <p className="setting-description">
-          Each model gets a folder named after its Title (else its file&apos;s name), and its files are named after the Title too (
-          <code>Articulated Dragon.3mf</code>; <code>(2)</code> when two share it). Without a Category: Uncategorized/Other, after trying its site, the AI and
-          the words in its names.
+          Each model gets a folder named after its Title, and so do its files. A model without a Category goes to Uncategorized/Other.
         </p>
       </div>
       <div className="settings-group">
         <h4>Steps</h4>
-        {step(
-          'tidy',
-          'organize-tidy',
-          'Tidy into model folders',
-          "Each model's loose pictures, videos and documents go into its image, video and document folders."
-        )}
-        {step('tags', 'organize-tags', 'Generate tags', 'The AI service (Settings → AI) suggests tags for every model it moved.')}
-        {step(
-          'autoApply',
-          'organize-auto-apply',
-          'Apply the suggested tags',
-          'On: added at once (with AI Tagged). Off: they open for your review, as Generate Tags does.',
-          !options.tags
-        )}
+        {step('tidy', 'organize-tidy', 'Tidy into model folders', 'Sorts loose pictures, videos and documents into folders of their own.')}
+        {step('tags', 'organize-tags', 'Generate tags', 'The AI suggests tags for each model it moved. Needs Settings → AI Tagging.')}
+        {step('autoApply', 'organize-auto-apply', 'Apply the suggested tags', 'Off: you review the tags before they are added.', !options.tags)}
       </div>
     </ModalDialog>
   );

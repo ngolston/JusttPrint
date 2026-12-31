@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useChosenCount } from '../library/SelectionBar';
 import { createPortal } from 'react-dom';
 import {
   CheckSquare,
@@ -50,12 +51,13 @@ function ToolsMenu() {
       items={items.map((item) => ({
         id: item.id,
         label: item.id === 'scan' && scanning ? 'Scanning…' : item.label,
+        description: item.description,
         icon: item.icon,
         disabled: item.id === 'scan' && scanning,
         onSelect: () => item.run?.()
       }))}
       trigger={(props) => (
-        <button type="button" id="jp-tools-button" className="jp-btn jp-btn--secondary jp-btn--md" title="Organize, Scan Library and AI Tagging" {...props}>
+        <button type="button" id="jp-tools-button" className="jp-btn jp-btn--secondary jp-btn--md" title="Organize, scan and tag your models" {...props}>
           <Wrench size={16} aria-hidden="true" />
           <span>Tools</span>
           <ChevronDown size={16} aria-hidden="true" />
@@ -71,14 +73,6 @@ function useFilters() {
 
 function useSearchStatus() {
   return useSyncExternalStore(subscribeSearchStatus, getSearchStatus);
-}
-
-/** How many models are chosen. */
-function useChosenCount(): number {
-  return useSyncExternalStore(
-    (listener) => selection.subscribe(listener),
-    () => selection.size
-  );
 }
 
 /**
@@ -264,7 +258,7 @@ export function LibraryHeader() {
         <div className="jp-library-header__heading">
           <h1 className="jp-library-header__title">
             Models
-            <span className="jp-library-header__count" id="jp-library-count" title={`${total.toLocaleString()} models in the library`}>
+            <span className="jp-library-header__count jp-page__count" id="jp-library-count" title={`${total.toLocaleString()} models in the library`}>
               {view.toLocaleString()} {view === 1 ? 'model' : 'models'}
             </span>
           </h1>
@@ -298,7 +292,12 @@ export function LibraryHeader() {
               </span>
             )}
             {canUpload && editing && (
-              <Button id="jp-select-all-button" onClick={() => void window.shortcutHost?.selectAll()} title="Choose every model shown (Ctrl/⌘ A)">
+              <Button
+                id="jp-select-all-button"
+                className="jp-library-header__select-all"
+                onClick={() => void window.shortcutHost?.selectAll()}
+                title="Choose every model shown (Ctrl/⌘ A)"
+              >
                 Select all
               </Button>
             )}
@@ -322,8 +321,13 @@ export function LibraryHeader() {
             )}
           </div>
         </div>
-        <CategoryRow state={state} />
-        {tab === 'all' && !state.directory && !state.dateAdded && <Banners state={state} />}
+        <p className="jp-meta jp-library-header__description">
+          Everything in your library. Click a model for its details; narrow the list with the tabs and filters.
+        </p>
+        <div className="jp-library-browse__top">
+          <CategoryRow state={state} />
+          {tab === 'all' && !state.directory && !state.dateAdded && <Banners state={state} />}
+        </div>
         <div className="jp-library-header__bar">
           <Tabs<LibraryTab | 'none'>
             label="Show"
@@ -398,7 +402,7 @@ export function LibraryHeader() {
         <OrganizeNotice directory={state.directory} />
         {editing && (
           <p className="jp-library-header__editing" id="jp-edit-hint" role="status">
-            Click models to choose them. One shows its details; more open Multi-edit, to change, merge or delete them all at once.
+            Choose models, then change, merge or delete them all at once.
           </p>
         )}
         {/* Below the chips, so it never covers them (Clear All, AND / OR / NOT). */}

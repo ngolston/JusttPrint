@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Camera,
@@ -50,7 +50,9 @@ import { useAdopt } from './adopt';
 import { NotificationBell } from './Notifications';
 import { useLibraryData } from './libraryData';
 import { ACCOUNT, itemsFor, navItems } from './nav';
-import { Sidebar, useQueueCount } from './Sidebar';
+import { Sidebar, useMedia, useQueueCount } from './Sidebar';
+import { useEditMode } from '../library/details';
+import { SelectionBar } from '../library/SelectionBar';
 import { navigate, useRoute, type PageId } from './routes';
 
 function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
@@ -165,8 +167,14 @@ function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
           label="Add New Model"
           align="start"
           items={[
-            { id: 'upload', label: 'Upload', icon: Upload, onSelect: () => window.openUpload?.() },
-            { id: 'links', label: 'Add Links', icon: Link2, onSelect: () => window.openLinkImport?.() }
+            { id: 'upload', label: 'Upload', description: 'Add model files from this device.', icon: Upload, onSelect: () => window.openUpload?.() },
+            {
+              id: 'links',
+              label: 'Add Links',
+              description: 'Paste links from MakerWorld, Printables or Thingiverse.',
+              icon: Link2,
+              onSelect: () => window.openLinkImport?.()
+            }
           ]}
           trigger={(props) => (
             <button
@@ -263,14 +271,8 @@ function BottomNav({ page, onMenu }: { page: PageId; onMenu: () => void }) {
   );
 }
 
-/** The details' ×: closes the panel; in Multi-edit it also stops choosing. */
-function closeDetails() {
-  if (window.shortcutHost?.multiEdit()) window.shortcutHost.exitMultiEdit();
-  else hideDetailsPanels();
-}
-
 /** Below 1200 px the details panels are a drawer (phones: full screen) with a close button. */
-function DetailsDrawerBar() {
+function DetailsDrawerBar({ onClose }: { onClose: () => void }) {
   const [bar] = useState(() => {
     const sidebar = document.querySelector<HTMLElement>('.sidebar');
     if (!sidebar) return null;
@@ -282,7 +284,7 @@ function DetailsDrawerBar() {
   useEffect(() => () => bar?.remove(), [bar]);
   if (!bar) return null;
   return createPortal(
-    <button type="button" className="jp-icon-btn jp-icon-btn--md" id="jp-details-close" aria-label="Close details" title="Close details" onClick={closeDetails}>
+    <button type="button" className="jp-icon-btn jp-icon-btn--md" id="jp-details-close" aria-label="Close details" title="Close details" onClick={onClose}>
       <X size={18} aria-hidden="true" />
     </button>,
     bar
@@ -333,7 +335,7 @@ const isThumbnailWorker = typeof window !== 'undefined' && new URLSearchParams(w
 const PAGE_TITLES: Record<PageId, string> = {
   home: 'Home',
   models: 'Models',
-  queue: 'Print Queue',
+  queue: 'Queue',
   filament: 'Filament',
   printers: 'Printers',
   stats: 'Statistics',
@@ -379,7 +381,20 @@ export function AppShell() {
   // While the user is loading, nothing is drawn rather than a page that is then taken away.
   const allowed = !!user && roleAllows(user.role, pageRole(page));
   const details = useDetailsVisibility();
-  const detailsOpen = detailsAreOpen(details);
+  // Where the details are a drawer over the models, Select keeps them away until Edit is pressed (SelectionBar).
+  const drawer = useMedia('(max-width: 1199px)');
+  const choosing = useEditMode() && drawer && page === 'models';
+  const [editChosen, setEditChosen] = useState(false);
+  const detailsOpen = detailsAreOpen(details) && (!choosing || editChosen);
+  useEffect(() => {
+    if (!choosing) setEditChosen(false);
+  }, [choosing]);
+  /** The details' ×: back to choosing on narrow screens; else closes the panel, and in Multi-edit also stops choosing. */
+  const closeDetails = useCallback(() => {
+    if (choosing) setEditChosen(false);
+    else if (window.shortcutHost?.multiEdit()) window.shortcutHost.exitMultiEdit();
+    else hideDetailsPanels();
+  }, [choosing]);
 
   useEffect(() => {
     if (isThumbnailWorker) return undefined;
@@ -461,7 +476,8 @@ export function AppShell() {
       <TopBar onMenu={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       <BottomNav page={page} onMenu={() => setMenuOpen(true)} />
       <div className="jp-details-backdrop" hidden={!detailsOpen} onClick={closeDetails} />
-      <DetailsDrawerBar />
+      <DetailsDrawerBar onClose={closeDetails} />
+      {choosing && !detailsOpen && <SelectionBar onEdit={() => setEditChosen(true)} />}
       <LibraryHeader />
       <ModelDetailsPanel />
       {isOverlayPage(page) && (

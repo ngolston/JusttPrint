@@ -49,6 +49,8 @@ export function DescriptionSection({
     siteDescriptionEnglish && siteDescription && siteDescriptionEnglish !== siteDescription
       ? `${siteDescriptionEnglish}${ORIGINAL_MARK}${siteDescription}`
       : String(siteDescriptionEnglish || siteDescription || '');
+  // Nothing written: no empty card (Edit has the field).
+  if (!own && !fromSite) return null;
   return (
     <section className="jp-card jp-model-page__notes jp-model-page__description" id="jp-model-description" aria-labelledby="jp-model-description-title">
       <div className="jp-model-page__panel-head">
@@ -61,13 +63,11 @@ export function DescriptionSection({
           <Translated text={own} />
           <NotesEnglish filePath={filePath} notes={own} />
         </>
-      ) : fromSite ? (
+      ) : (
         <>
           <Translated text={siteText} />
           <p className="jp-meta">From the model's site.</p>
         </>
-      ) : (
-        <p className="jp-meta">No description.</p>
       )}
     </section>
   );
@@ -154,7 +154,7 @@ export function PageStatus({ filePath, status, onSaved }: { filePath: string; st
   return (
     <select
       id="jp-model-page-status"
-      className="jp-model-page__select"
+      className="jp-input jp-model-page__select"
       value={status}
       disabled={saving}
       aria-label="Print status"

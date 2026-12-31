@@ -20,8 +20,8 @@ function test(name, fn) {
 function createDb({ prints = true } = {}) {
   const db = new Database(':memory:');
   db.exec(`
-    CREATE TABLE models (id INTEGER PRIMARY KEY, filePath TEXT, fileName TEXT, dateAdded TEXT);
-    INSERT INTO models VALUES
+    CREATE TABLE models (id INTEGER PRIMARY KEY, filePath TEXT, fileName TEXT, dateAdded TEXT, title TEXT);
+    INSERT INTO models (id, filePath, fileName, dateAdded) VALUES
       (1, '/lib/a.stl', 'a.stl', '2026-10-01T09:00:00.000Z'),
       (2, '/lib/b.stl', 'b.stl', '2026-10-03T10:00:00.000Z'),
       (3, '/lib/c.stl', 'c.stl', '2026-10-03T12:00:00.000Z');

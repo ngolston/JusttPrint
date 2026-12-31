@@ -517,7 +517,7 @@
 .jp-home-head {
   margin-bottom: var(--jp-space-5);
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--jp-space-3);
@@ -552,6 +552,17 @@
   border: 0;
   background: var(--jp-ink-tile-2);
   color: var(--jp-on-ink);
+}
+/* Narrow tiles (laptops): the icon above the figure, so both fit. */
+.jp-home-library__stats {
+  container-type: inline-size;
+}
+@container (max-width: 270px) {
+  .jp-home-library__stats .jp-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
 }
 .jp-tile--ink .jp-stat:hover {
   background: var(--jp-ink-tile-2);

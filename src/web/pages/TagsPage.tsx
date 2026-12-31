@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Library, Pencil, Plus, Sparkles, Tags, Trash2 } from 'lucide-react';
 import { tags as tagApi, type Tag } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { Button, IconButton, cx } from '../components/Button';
 import { EmptyState, Panel, Skeleton } from '../components/Panel';
 import { SearchBox } from '../components/SearchBox';
@@ -137,17 +138,16 @@ export function TagsPage() {
 
   return (
     <div className="jp-page__inner jp-tags">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-page-title">Tags</h1>
-          <p className="jp-meta">
-            {list ? `${list.length} ${list.length === 1 ? 'tag' : 'tags'}${unused ? ` • ${unused} unused` : ''}` : 'Organize your models with tags.'}
-          </p>
-        </div>
-        <Button icon={Sparkles} onClick={() => window.openAiTagging?.()}>
-          AI Tagging
-        </Button>
-      </header>
+      <PageHeader
+        title="Tags"
+        count={list && `${list.length} ${list.length === 1 ? 'tag' : 'tags'}${unused ? ` • ${unused} unused` : ''}`}
+        description="Short words that group models across folders. Click a tag to see its models; rename one to another tag's name to merge them."
+        actions={
+          <Button icon={Sparkles} onClick={() => window.openAiTagging?.()}>
+            AI Tagging
+          </Button>
+        }
+      />
 
       <div className="jp-tags__toolbar">
         <form

@@ -4,10 +4,6 @@
   /* The list pages share one width (Home, Collections, Categories, History, Queue, Printers, Statistics, Tags, Duplicates). */
   max-width: 1400px;
 }
-.jp-printers__header-actions {
-  display: flex;
-  gap: var(--jp-space-2);
-}
 .jp-printers__layout {
   display: grid;
   grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
@@ -117,6 +113,7 @@
 }
 .jp-printer-detail__name {
   margin: 0;
+  text-align: left;
   font-size: 22px;
   font-weight: 650;
   color: var(--jp-text);

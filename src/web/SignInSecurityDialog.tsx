@@ -13,7 +13,7 @@ declare global {
 }
 
 /*
- * Settings → Authentication → Sign-in & security (docs/plan-10.1.md, Phase 12), each person their
+ * Settings → My Account → Sign-in & security (docs/plan-10.1.md, Phase 12), each person their
  * own: two-factor sign-in with an authenticator app (and recovery codes, shown once), where they
  * are signed in (end one, or all the others), and their API keys (shown once).
  */
@@ -253,7 +253,7 @@ function Sessions() {
           ))}
         </tbody>
       </table>
-      <p className="setting-description">Sign-ins from before JusttPrint 10.2 are not listed; End All Others ends those too.</p>
+      <p className="setting-description">Not you? End All Others signs out everywhere but here.</p>
       <Button onClick={() => void endOthers()} id="security-end-others">
         End All Others
       </Button>
@@ -299,10 +299,7 @@ function ApiKeys() {
   return (
     <section className="jp-security__part" aria-labelledby="security-keys-title">
       <h3 id="security-keys-title">API keys</h3>
-      <p className="setting-description">
-        For scripts and apps that use JusttPrint as you (<code>Authorization: Bearer jpk_…</code>), with a role no higher than yours. A key cannot change how
-        you sign in.
-      </p>
+      <p className="setting-description">For the OrcaSlicer plugin, scripts and other apps. They can do what you can, or less.</p>
       {list && list.length > 0 && (
         <table className="jp-security__table" id="security-keys">
           <thead>

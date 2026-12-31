@@ -12,7 +12,8 @@
   flex-direction: column;
   gap: var(--jp-space-2);
   width: var(--jp-sidebar-width);
-  padding: var(--jp-space-3) var(--jp-space-3) var(--jp-space-4);
+  padding: calc(var(--jp-space-3) + var(--jp-safe-top)) var(--jp-space-3) calc(var(--jp-space-4) + var(--jp-safe-bottom))
+    calc(var(--jp-space-3) + var(--jp-safe-left));
   background: var(--jp-rail);
   color: var(--jp-rail-text);
   box-sizing: border-box;
@@ -119,21 +120,40 @@
   color: var(--jp-rail-text-2);
 }
 
-/* Navigation (spec §7): one row per entry; › opens its fly-out menu. */
+/* Navigation (spec §7): every page, under the headings Library and Printing; Settings at the bottom. */
 .jp-nav {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--jp-space-1);
+  gap: var(--jp-space-3);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.jp-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-y: auto;
+}
+.jp-nav__heading {
+  padding: 0 var(--jp-space-3) 6px;
+  color: var(--jp-rail-text-2);
+  font-size: var(--jp-text-badge);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jp-nav__section--end {
+  flex: none;
+  padding-top: var(--jp-space-2);
+  border-top: 1px solid var(--jp-rail-border);
 }
 .jp-nav__item {
-  display: flex;
-  align-items: center;
-  border-radius: var(--jp-radius-lg);
+  margin: 0;
+  border-radius: var(--jp-radius-md);
 }
 .jp-nav__item:hover {
   background: var(--jp-rail-2);
@@ -144,14 +164,13 @@
 }
 .jp-nav__row {
   position: relative;
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--jp-space-3);
-  min-height: 52px;
-  padding: 0 var(--jp-space-3) 0 var(--jp-space-4);
-  border-radius: var(--jp-radius-lg);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--jp-space-3);
+  border-radius: var(--jp-radius-md);
   font: 500 var(--jp-text-ui) var(--jp-font);
   text-align: left;
 }
@@ -166,18 +185,11 @@
 }
 .jp-nav__label {
   flex: 1;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  line-height: 1.3;
-}
-.jp-nav__label > span {
   overflow: hidden;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.jp-nav__hint {
-  font-size: var(--jp-text-small);
 }
 .jp-nav__badge {
   display: inline-flex;
@@ -198,22 +210,10 @@
   background: var(--jp-on-accent);
   color: var(--jp-accent);
 }
-/* An entry with a menu: › at the end of the row (small, in a corner, with icons only). */
-.jp-nav__has-menu {
-  flex: none;
-  margin-right: 2px;
-  opacity: 0.8;
-}
-.jp-nav__item.is-flying {
-  background: var(--jp-rail-2);
-}
-.jp-nav__item.is-active.is-flying {
-  background: var(--jp-accent-hover);
-}
 
-/* Icons only (☰, and always on tablets): names hidden, an icon also opens its menu. */
+/* Icons only (☰, and always on tablets): the names are tooltips, the headings lines. */
 body.jp-shell-on.jp-nav-collapsed {
-  --jp-sidebar-width: 80px;
+  --jp-sidebar-width: calc(80px + var(--jp-safe-left));
 }
 .jp-sidebar.is-rail .jp-sidebar__head {
   justify-content: center;
@@ -226,7 +226,7 @@ body.jp-shell-on.jp-nav-collapsed {
   justify-content: center;
   padding: 0;
 }
-.jp-sidebar.is-rail .jp-nav__label {
+.jp-sidebar.is-rail :is(.jp-nav__label, .jp-nav__heading > span) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -234,92 +234,25 @@ body.jp-shell-on.jp-nav-collapsed {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.jp-sidebar.is-rail .jp-nav {
+  gap: var(--jp-space-2);
+}
+.jp-sidebar.is-rail .jp-nav__heading {
+  position: relative;
+  height: 1px;
+  margin: 0 var(--jp-space-3) var(--jp-space-2);
+  padding: 0;
+  background: var(--jp-rail-border);
+}
 .jp-sidebar.is-rail .jp-nav__badge {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 2px;
+  right: 6px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
   font-size: 10px;
   box-shadow: 0 0 0 2px var(--jp-rail);
-}
-.jp-sidebar.is-rail .jp-nav__has-menu {
-  position: absolute;
-  right: 6px;
-  bottom: 8px;
-  width: 10px;
-  height: 10px;
-  margin: 0;
-  stroke-width: 3;
-  opacity: 0.75;
-}
-
-/* A fly-out menu: the pages under a sidebar entry, beside the sidebar. */
-.jp-nav-flyout {
-  position: fixed;
-  z-index: 1005;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: min(320px, calc(100vw - 16px));
-  padding: var(--jp-space-2);
-  border: 1px solid var(--jp-border);
-  border-radius: var(--jp-radius-lg);
-  background: var(--jp-surface-1);
-  color: var(--jp-text);
-  box-shadow: var(--jp-shadow-pop);
-  box-sizing: border-box;
-}
-.jp-nav-flyout__title {
-  padding: var(--jp-space-2) var(--jp-space-3) 6px;
-  color: var(--jp-text-3);
-  font-size: var(--jp-text-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.jp-nav-flyout__item {
-  display: flex;
-  align-items: center;
-  gap: var(--jp-space-3);
-  width: 100%;
-  margin: 0;
-  padding: 10px var(--jp-space-3);
-  border: 0;
-  border-radius: var(--jp-radius-md);
-  background: transparent;
-  color: var(--jp-text);
-  font: inherit;
-  text-align: left;
-  box-shadow: none;
-  cursor: pointer;
-}
-.jp-nav-flyout__item:hover {
-  background: var(--jp-surface-hover);
-}
-.jp-nav-flyout__item:focus-visible {
-  outline: none;
-  background: var(--jp-surface-hover);
-  box-shadow: var(--jp-focus-ring);
-}
-.jp-nav-flyout__item.is-active {
-  background: var(--jp-accent-soft);
-  color: var(--jp-accent-strong-text);
-}
-.jp-nav-flyout__text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.jp-nav-flyout__label {
-  font-weight: 700;
-}
-.jp-nav-flyout__description {
-  color: var(--jp-text-2);
-  font-size: var(--jp-text-meta);
 }
 
 /* Library Storage, on the Settings page (shell/Storage.tsx). */
@@ -327,7 +260,7 @@ body.jp-shell-on.jp-nav-collapsed {
   display: flex;
   flex-direction: column;
   gap: var(--jp-space-2);
-  max-width: 560px;
+  max-width: 820px;
   margin-bottom: var(--jp-space-4);
 }
 .jp-storage__figures {
@@ -365,7 +298,7 @@ body.jp-shell-on.jp-nav-collapsed {
   justify-content: center;
   height: var(--jp-topbar-height);
   /* Room on the right for the bell and the account menu (placed over the bar), so the search box shrinks instead of running under them. */
-  padding: 0 260px 0 var(--jp-space-6);
+  padding: var(--jp-safe-top) calc(260px + var(--jp-safe-right)) 0 var(--jp-space-6);
   background: var(--jp-bg);
   border-bottom: 1px solid var(--jp-border);
   box-sizing: border-box;
@@ -381,8 +314,8 @@ body.jp-shell-on.jp-nav-collapsed {
 }
 .jp-topbar__actions {
   position: absolute;
-  right: var(--jp-space-6);
-  top: 0;
+  right: calc(var(--jp-space-6) + var(--jp-safe-right));
+  top: var(--jp-safe-top);
   bottom: 0;
   display: flex;
   align-items: center;
@@ -428,10 +361,13 @@ body.jp-shell-on.jp-nav-collapsed {
   bottom: 0;
   z-index: 998;
   overflow-y: auto;
+  padding: 0 var(--jp-safe-right) var(--jp-safe-bottom) 0;
+  box-sizing: border-box;
   background: var(--jp-bg);
 }
+/* One width for every page, so the title and buttons stay put from page to page. */
 .jp-page__inner {
-  max-width: 1280px;
+  max-width: 1400px;
   /* Wider screens than a page's width: it sits in the middle, not against the sidebar. */
   margin-inline: auto;
   padding: var(--jp-space-6);
@@ -440,19 +376,71 @@ body.jp-shell-on.jp-nav-collapsed {
 .jp-page__inner--narrow {
   max-width: 760px;
 }
+/* Every page's top (components/PageHeader.tsx): title and count, one line on the page, buttons on the right. */
 .jp-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--jp-space-3) var(--jp-space-6);
   margin-bottom: var(--jp-space-6);
   text-align: left;
 }
+.jp-page__heading {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.jp-page__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jp-space-1) var(--jp-space-3);
+  min-height: var(--jp-control-height);
+}
+.jp-page__count {
+  padding: 2px 10px;
+  border-radius: var(--jp-radius-pill);
+  background: var(--jp-surface-1);
+  color: var(--jp-text-2);
+  font-size: var(--jp-text-meta);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
 .jp-page__header .jp-meta {
   margin: var(--jp-space-1) 0 0;
+}
+.jp-page__description {
+  max-width: 72ch;
+}
+.jp-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--jp-space-2);
+}
+.jp-page__actions .jp-btn {
+  width: auto;
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .jp-page__header {
+    flex-wrap: wrap;
+  }
+  .jp-page__heading {
+    flex-basis: 100%;
+  }
+  .jp-page__actions {
+    justify-content: flex-start;
+  }
 }
 
 /* Settings and Help lists */
 .jp-settings-group {
   break-inside: avoid;
   margin-bottom: var(--jp-space-4);
-  padding: var(--jp-space-4) var(--jp-space-2) var(--jp-space-2);
+  padding: var(--jp-space-5) var(--jp-space-6);
   scroll-margin-top: var(--jp-space-6);
 }
 .jp-page__inner--narrow .jp-settings-group {

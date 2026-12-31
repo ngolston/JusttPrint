@@ -474,7 +474,7 @@ export function SpoolOfTheDay({ spools, onOpen }: { spools: Spool[]; onOpen: (sp
   return (
     <Tile title="Spool of the day" cols={2} className="jp-spool-of-day">
       <div className="jp-spool-of-day__body">
-        <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} size={72} />
+        <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} stock={spool.stock} size={72} />
         <span className="jp-spool-of-day__text">
           <span className="jp-spool-of-day__name" id="jp-spool-of-day-name">
             {spool.display_name}

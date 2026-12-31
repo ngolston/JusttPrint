@@ -33,7 +33,7 @@ export function MakerWorldSteps() {
   );
 }
 
-/** What to do once for a Google Cloud Translation API key (Settings → MakerWorld). */
+/** What to do once for a Google Cloud Translation API key (Settings → Integrations → MakerWorld). */
 export function GoogleTranslateSteps() {
   return (
     <ol className="jp-site-setup__steps" id="google-translate-steps">

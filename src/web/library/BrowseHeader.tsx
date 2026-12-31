@@ -73,6 +73,9 @@ export function Banners({ state }: { state: FilterState }) {
           aria-pressed={state.fitsMyFilament}
           onClick={() => applyFilterChange(() => filterActions.setFitsMyFilament(!state.fitsMyFilament))}
         >
+          <span className="jp-banner__short">
+            {state.fitsMyFilament ? 'Showing' : ''} {ready.toLocaleString()} ready to print
+          </span>
           <span className="jp-banner__text">
             <span className="jp-pill jp-banner__pill">Printable right now</span>
             <span className="jp-banner__title">
@@ -92,6 +95,7 @@ export function Banners({ state }: { state: FilterState }) {
           id="jp-banner-new"
           onClick={() => applyFilterChange(() => filterActions.showAddedSince(weekAgo()))}
         >
+          <span className="jp-banner__short">{added.toLocaleString()} new this week</span>
           <span className="jp-pill jp-banner__pill jp-banner__pill--ink">New this week</span>
           <span className="jp-banner__figure">{added.toLocaleString()}</span>
           <span className="jp-banner__meta">{added === 1 ? 'model' : 'models'} added in the last 7 days</span>

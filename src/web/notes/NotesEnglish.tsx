@@ -15,7 +15,7 @@ export function mayNeedEnglish(notes: string | null | undefined): boolean {
 const BY: Record<string, string> = { free: 'the free translation service', ai: 'the AI service' };
 
 /**
- * English under notes in another language (Settings → MakerWorld picks the translator): the
+ * English under notes in another language (Settings → Integrations → MakerWorld picks the translator): the
  * translation and who made it. Nothing when the notes are English or the translator is off.
  */
 export function NotesEnglish({ filePath, notes, compact = false }: { filePath: string; notes: string | null | undefined; compact?: boolean }) {

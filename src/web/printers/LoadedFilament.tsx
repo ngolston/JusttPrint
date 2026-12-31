@@ -43,6 +43,7 @@ export function LoadedStrip({ loads }: { loads: PrinterLoads | null | undefined 
               color={spool.color_hex || '#9aa4b4'}
               remaining={spool.remaining}
               capacity={spool.initial_weight}
+              stock={spool.stock}
               size={30}
               name={`${label}: ${spool.name}`}
             />
@@ -152,7 +153,7 @@ function Slot({
   const inner = (
     <>
       {spool ? (
-        <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} size={48} />
+        <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} stock={spool.stock} size={48} />
       ) : printerSays ? (
         <span className="jp-loaded-slot__empty is-unmatched" style={{ borderColor: printerSays.color || undefined }} aria-hidden="true" />
       ) : (
@@ -163,7 +164,7 @@ function Slot({
         {feeding && <span className="jp-loaded-slot__feeding"> · printing</span>}
       </span>
       <span className="jp-loaded-slot__name">{spool ? spool.name : printerSays ? live?.name || printerSays.type || 'Unknown filament' : 'Empty'}</span>
-      {spool && <span className={cx('jp-loaded-slot__grams', spool.remaining < 50 && 'is-empty')}>{formatWeight(spool.remaining)}</span>}
+      {spool && <span className={cx('jp-loaded-slot__grams', spool.stock === 'critical' && 'is-empty')}>{formatWeight(spool.remaining)}</span>}
       {!spool && printerSays && <span className="jp-loaded-slot__printer">Which spool?</span>}
       {spool && live && live.remain !== null && (
         <span className="jp-loaded-slot__printer" title="What the printer reads from the spool's RFID">

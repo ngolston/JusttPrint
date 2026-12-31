@@ -12,6 +12,7 @@ import {
   type QueueNeed
 } from '../api';
 import { checkRows, plateLabel, itemName, QueueRowControls } from '../queue/QueueParts';
+import { PageHeader } from '../components/PageHeader';
 import { ColorDot, FilamentCheck } from '../components/Filament';
 import { StatusBadge } from '../components/Badge';
 import { Button, IconButton, cx } from '../components/Button';
@@ -299,17 +300,16 @@ export function QueuePage() {
 
   return (
     <div className="jp-page__inner jp-queue">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-page-title">Print Queue</h1>
-          <p className="jp-meta">
-            {printing && queued ? `${printing.length} printing • ${queued.length} up next` : 'Models you are printing and want to print next.'}
-          </p>
-        </div>
-        <Button icon={Library} onClick={showInLibrary}>
-          Show in Models
-        </Button>
-      </header>
+      <PageHeader
+        title="Queue"
+        count={printing && queued && `${printing.length} printing • ${queued.length} up next`}
+        description="What is printing now and what comes next. Drag to reorder, press Start to open a model in the slicer, then log the print when it is done."
+        actions={
+          <Button icon={Library} id="jp-queue-show-models" onClick={showInLibrary}>
+            Show in Models
+          </Button>
+        }
+      />
 
       <Section id="jp-queue-printing" title="Printing now" count={printing?.length}>
         {!printing ? (
@@ -397,7 +397,7 @@ export function QueuePage() {
               <Row
                 key={event.id}
                 filePath={event.filePath}
-                name={cardTitle({ filePath: event.filePath, fileName: event.fileName })}
+                name={cardTitle({ filePath: event.filePath, fileName: event.fileName, title: event.title })}
                 meta={details(timeAgo(event.at), event.printer)}
                 status={<StatusBadge tone="success">{event.quantity > 1 ? `Printed ×${event.quantity}` : 'Printed'}</StatusBadge>}
                 actions={

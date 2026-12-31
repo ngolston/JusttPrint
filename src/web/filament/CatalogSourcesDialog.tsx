@@ -13,7 +13,7 @@ declare global {
 }
 
 /*
- * Settings → Integrations → Filament catalogue (admins; src/core/filament-catalog.js): what "Add
+ * Settings → Filament & Printers → Filament catalogue (admins; src/core/filament-catalog.js): what "Add
  * from catalogue" searches. One list merged from 3dfilamentprofiles.com (bundled, updated with
  * JusttPrint's releases) and SpoolmanDB (checked for updates here), with the brands that may be the
  * same to merge, and every brand to rename or merge by hand.
@@ -209,7 +209,7 @@ export function CatalogSourcesDialog() {
               <td>3dfilamentprofiles.com</td>
               <td>{bundled ? n(bundled.count) : '—'}</td>
               <td>{bundled?.fetchedAt ? formatDay(bundled.fetchedAt) : '—'}</td>
-              <td className="jp-meta">Comes with JusttPrint, newer with each version</td>
+              <td className="jp-meta">Updated with JusttPrint</td>
             </tr>
             <tr>
               <td>SpoolmanDB</td>
@@ -241,16 +241,11 @@ export function CatalogSourcesDialog() {
           </tbody>
         </table>
       )}
-      <p className="setting-description">
-        Both lists are merged into one: brands spelled differently (SUNLU, Sunlu) are one brand, and a filament both lists have is one filament, with the
-        details each has. SpoolmanDB (about 9,000 entries, from <code>{state?.url || 'donkie.github.io/SpoolmanDB'}</code>) is only downloaded when you ask;
-        Check for updates downloads it again only when it changed. 3dfilamentprofiles.com has no list meant for downloading, so its list comes with JusttPrint.
-        Filaments people add or change in Add from catalogue stay as they left them.
-      </p>
+      <p className="setting-description">Both lists show as one, without doubles. Filaments you added or changed yourself are never overwritten.</p>
 
       {suggestions.length > 0 && (
         <section className="jp-catalog-admin__section" aria-labelledby="catalog-suggestions-title">
-          <h3 className="jp-label" id="catalog-suggestions-title">
+          <h3 className="jp-panel-title" id="catalog-suggestions-title">
             Brands that may be the same
           </h3>
           <ul className="jp-catalog-admin__suggestions" id="catalog-suggestions">
@@ -357,7 +352,7 @@ export function CatalogSourcesDialog() {
           ))}
           {!brands.length && <li className="jp-meta">No brand by that name.</li>}
         </ul>
-        <p className="jp-meta">Tick two or more brands to merge them. A merged brand's other spellings stay with it when the lists are updated.</p>
+        <p className="jp-meta">Tick two or more brands to merge them.</p>
       </section>
     </ModalDialog>
   );

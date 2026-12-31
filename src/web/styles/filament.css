@@ -10,9 +10,6 @@
 .jp-filament .jp-page__header {
   margin-bottom: 0;
 }
-.jp-filament__headline {
-  font-size: 16px;
-}
 
 /* On hand */
 .jp-filament__palette {
@@ -1790,4 +1787,22 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--jp-space-3);
+}
+
+/* A form in sections (Add spool): less air than Edit Model's, the first one flush with the top. */
+.jp-filament-form .jp-edit__section:first-child,
+.jp-filament-form__tip + .jp-edit__section {
+  padding-top: 0;
+}
+.jp-filament-form .jp-advanced {
+  margin-top: 0;
+  border-top: 0;
+}
+.jp-filament-form__tip {
+  margin: 0 0 var(--jp-space-4);
+  padding: var(--jp-space-3) var(--jp-space-4);
+  border-radius: var(--jp-radius-md);
+  background: var(--jp-surface-2);
+  color: var(--jp-text-2);
+  font-size: var(--jp-text-meta);
 }

@@ -10,9 +10,9 @@ services:
     container_name: justtprint-server
     ports:
       - "5000:5000"
-      # Host:container. If Settings → HTTPS / SSL listen port is not 5000 (or JUSTTPRINT_PORT),
+      # Host:container. If Settings → JusttPrint Backend → HTTPS / SSL listen port is not 5000 (or JUSTTPRINT_PORT),
       # change both sides to match, e.g. "5001:5001". On Synology, avoid host 5000 (DSM uses it).
-      # Let's Encrypt HTTP-01 (Settings → HTTPS / SSL) needs port 80 published:
+      # Let's Encrypt HTTP-01 (Settings → JusttPrint Backend → HTTPS / SSL) needs port 80 published:
       # - "80:80"
       # Optional: map 443 to the app listen port when TLS is enabled (UI or env).
       # - "443:5000"
@@ -42,7 +42,7 @@ services:
       # Optional: the sliced-files inbox (Print Queue page): a folder OrcaSlicer exports sliced
       # files to, outside the models folder; enter /mnt/sliced on the Queue page.
       # - /path/to/sliced:/mnt/sliced
-      # Optional: custom PEM files for Settings → HTTPS / SSL (custom mode) or JUSTTPRINT_TLS_*
+      # Optional: custom PEM files for Settings → JusttPrint Backend → HTTPS / SSL (custom mode) or JUSTTPRINT_TLS_*
       # Let's Encrypt / self-signed certs are written under this data volume (../data), not ../certs.
       # - ../certs:/certs:ro
     environment:
@@ -92,12 +92,12 @@ services:
       # - JUSTTPRINT_AI_SERVICE=openai
       # - JUSTTPRINT_AI_API_KEY=sk-...
       # - JUSTTPRINT_AI_MODEL=gpt-5-nano
-      # Listen port inside the container (Settings → HTTPS / SSL). Default 5000. Map the same
+      # Listen port inside the container (Settings → JusttPrint Backend → HTTPS / SSL). Default 5000. Map the same
       # port in `ports:` above. JUSTTPRINT_ENV_OVERRIDES_SETTINGS=1 makes this win every start.
       # - JUSTTPRINT_PORT=5001
       #
       # --- HTTPS (optional): TLS terminates in JusttPrint (no reverse proxy required) ---
-      # Preferred: open Settings → HTTPS / SSL in the UI (custom PEM paths, Let's Encrypt, or self-signed).
+      # Preferred: open Settings → JusttPrint Backend → HTTPS / SSL in the UI (custom PEM paths, Let's Encrypt, or self-signed).
       # Settings persist in ../data. Let's Encrypt also needs ports 80:80 published.
       #
       # Ops override (wins over the UI): mount PEMs and set these env vars.

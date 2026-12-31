@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Advanced } from '../settings/Advanced';
 import { createPortal } from 'react-dom';
 import { ArchiveX, ClipboardPen, ExternalLink, FolderPlus, List, ListChecks, Merge, Plus, Tags, Trash2, X } from 'lucide-react';
 import { callAction, categories as categoryApi, collections as collectionApi, libraryValues, models, tags as tagApi } from '../api';
@@ -356,127 +357,19 @@ export function MultiEditPanel() {
     <div className="jp jp-details jp-multi">
       <div className="jp-details__identity">
         <h2 className="jp-details__title selected-count">{chosenText ? `${chosenText} selected` : 'Nothing selected'}</h2>
-        <p className="jp-details__byline">{count ? 'Changes apply to every selected model right away.' : 'Click models in the library to choose them.'}</p>
+        <p className="jp-details__byline">
+          {count ? 'What you change here is saved on all of them right away.' : 'Click models in the library to choose them.'}
+        </p>
       </div>
 
       <div className="jp-details__actions">
         <Button id="select-all-button" icon={ListChecks} title="Select every model shown in the library" onClick={() => host?.selectAllVisible()}>
           Select All
         </Button>
-        <Button id="clear-selection-button" icon={X} onClick={() => host?.clearSelection()}>
-          Clear Selection
+        <Button id="clear-selection-button" icon={X} title="Clear the selection" disabled={!count} onClick={() => host?.clearSelection()}>
+          Clear
         </Button>
       </div>
-
-      <section className="jp-details__section" id="multi-merge-section">
-        <h3 className="jp-details__heading">Merge</h3>
-        <Button
-          id="multi-merge"
-          icon={Merge}
-          disabled={count < 2}
-          title="One model for the chosen models: pick the main one, the others are merged into it"
-          onClick={() => setMerging(host?.selectedPaths() || [])}
-        >
-          Merge…
-        </Button>
-        <p className="jp-meta">One card in the library for the chosen models; the main model's page lists the others. Un-merge on a merged model's page.</p>
-      </section>
-
-      <section className="jp-details__section">
-        <h3 className="jp-details__heading">Printing</h3>
-        <div className="jp-multi__rows">
-          <div className="jp-multi__row">
-            <label htmlFor="multi-print-status">Status</label>
-            <div className="jp-multi__control">
-              <select
-                id="multi-print-status"
-                value=""
-                onChange={async (e) => {
-                  const paths = host?.selectedPaths() || [];
-                  const status = e.target.value;
-                  if (!paths.length || !status) return;
-                  await window.PrintHistory?.setStatus(paths, status);
-                }}
-              >
-                <option value="">No change</option>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s]}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-        <Button
-          id="multi-log-print-button"
-          className="jp-multi__wide"
-          icon={ClipboardPen}
-          onClick={() => {
-            const paths = host?.selectedPaths() || [];
-            if (paths.length) window.PrintHistory?.openLogDialog({ filePaths: paths });
-          }}
-        >
-          Log a Print on Selected
-        </Button>
-      </section>
-
-      <section className="jp-details__section">
-        <h3 className="jp-details__heading">Details</h3>
-        <div className="jp-multi__rows">
-          <div className="jp-multi__row">
-            <label htmlFor="multi-source">Source</label>
-            <div className="jp-multi__control">
-              <input
-                type="text"
-                id="multi-source"
-                placeholder="Enter a link or name…"
-                spellCheck={false}
-                value={source}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setSource(value);
-                  window.clearTimeout(sourceTimer.current);
-                  sourceTimer.current = window.setTimeout(() => {
-                    save('source', value.trim());
-                  }, 500);
-                }}
-              />
-              <button
-                type="button"
-                id="multi-open-source-button"
-                className="jp-icon-btn jp-icon-btn--sm jp-multi__tool"
-                title="Open in browser"
-                aria-label="Open in browser"
-                disabled={!source.trim()}
-                onClick={() => host?.openSource(source.trim())}
-              >
-                <ExternalLink size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          {valueRow('designer', 'multi-designer', 'Designer', 'No change', options.designers, 'designer')}
-          {valueRow('title', 'multi-title', 'Title', 'No change', options.titles, 'title')}
-          {valueRow('license', 'multi-license', 'License', 'No change', options.licenses, 'license')}
-          <div className="jp-multi__row">
-            <label htmlFor="multi-category">Category</label>
-            <div className="jp-multi__control">
-              <select id="multi-category" value="" onChange={(e) => void setCategory(e.target.value)}>
-                <option value="">No change</option>
-                {options.categories.map((main) => (
-                  <optgroup key={main.name} label={main.name}>
-                    {main.subcategories.map((sub) => (
-                      <option key={sub} value={sub}>
-                        {main.name} › {sub}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="jp-details__section">
         <h3 className="jp-details__heading">Tags</h3>
@@ -517,16 +410,30 @@ export function MultiEditPanel() {
             </div>
           </div>
         </div>
-        <Button id="multi-edit-tags-button" variant="ghost" size="sm" icon={Tags} className="jp-multi__manage" onClick={() => window.openTagManager?.()}>
-          Manage Tags
-        </Button>
       </section>
 
       <section className="jp-details__section" id="multi-collections">
-        <h3 className="jp-details__heading">Collections</h3>
+        <h3 className="jp-details__heading">Organize</h3>
         <div className="jp-multi__rows">
           <div className="jp-multi__row">
-            <label htmlFor="multi-collection-select">Add to</label>
+            <label htmlFor="multi-category">Category</label>
+            <div className="jp-multi__control">
+              <select id="multi-category" value="" onChange={(e) => void setCategory(e.target.value)}>
+                <option value="">No change</option>
+                {options.categories.map((main) => (
+                  <optgroup key={main.name} label={main.name}>
+                    {main.subcategories.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {main.name} › {sub}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="jp-multi__row">
+            <label htmlFor="multi-collection-select">Collection</label>
             <div className="jp-multi__control">
               <select
                 id="multi-collection-select"
@@ -564,6 +471,98 @@ export function MultiEditPanel() {
         </Button>
       </section>
 
+      <section className="jp-details__section">
+        <h3 className="jp-details__heading">Printing</h3>
+        <div className="jp-multi__rows">
+          <div className="jp-multi__row">
+            <label htmlFor="multi-print-status">Status</label>
+            <div className="jp-multi__control">
+              <select
+                id="multi-print-status"
+                value=""
+                onChange={async (e) => {
+                  const paths = host?.selectedPaths() || [];
+                  const status = e.target.value;
+                  if (!paths.length || !status) return;
+                  await window.PrintHistory?.setStatus(paths, status);
+                }}
+              >
+                <option value="">No change</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+        <Button
+          id="multi-log-print-button"
+          className="jp-multi__wide"
+          icon={ClipboardPen}
+          onClick={() => {
+            const paths = host?.selectedPaths() || [];
+            if (paths.length) window.PrintHistory?.openLogDialog({ filePaths: paths });
+          }}
+        >
+          Log a Print
+        </Button>
+      </section>
+
+      <Advanced id="multi-more" title="More details" hint="Designer, title, license, source">
+        <div className="jp-multi__rows">
+          {valueRow('designer', 'multi-designer', 'Designer', 'No change', options.designers, 'designer')}
+          {valueRow('title', 'multi-title', 'Title', 'No change', options.titles, 'title')}
+          {valueRow('license', 'multi-license', 'License', 'No change', options.licenses, 'license')}
+          <div className="jp-multi__row">
+            <label htmlFor="multi-source">Source</label>
+            <div className="jp-multi__control">
+              <input
+                type="text"
+                id="multi-source"
+                placeholder="Enter a link or name…"
+                spellCheck={false}
+                value={source}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSource(value);
+                  window.clearTimeout(sourceTimer.current);
+                  sourceTimer.current = window.setTimeout(() => {
+                    save('source', value.trim());
+                  }, 500);
+                }}
+              />
+              <button
+                type="button"
+                id="multi-open-source-button"
+                className="jp-icon-btn jp-icon-btn--sm jp-multi__tool"
+                title="Open in browser"
+                aria-label="Open in browser"
+                disabled={!source.trim()}
+                onClick={() => host?.openSource(source.trim())}
+              >
+                <ExternalLink size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </Advanced>
+
+      <section className="jp-details__section" id="multi-merge-section">
+        <h3 className="jp-details__heading">Merge</h3>
+        <p className="jp-meta">Parts of the same thing? Show them as one card. You can undo it on the model&apos;s page.</p>
+        <Button
+          id="multi-merge"
+          icon={Merge}
+          disabled={count < 2}
+          title="One model for the chosen models: pick the main one, the others are merged into it"
+          onClick={() => setMerging(host?.selectedPaths() || [])}
+        >
+          Merge into One…
+        </Button>
+      </section>
+
       <section className="jp-details__section" id="multi-delete">
         <h3 className="jp-details__heading">Delete</h3>
         <div className="jp-multi__delete">
@@ -576,15 +575,12 @@ export function MultiEditPanel() {
             </Button>
           )}
         </div>
-        <p className="jp-meta jp-multi__note">
-          From the library: the files are kept, moved to a .JusttPrint Trash folder that is not scanned.
-          {canDeleteFiles ? ' From disk: deleted for good.' : ''}
-        </p>
+        <p className="jp-meta jp-multi__note">From the library: the files are kept in a trash folder.{canDeleteFiles ? ' From disk: gone for good.' : ''}</p>
       </section>
 
       <div className="jp-details__footer">
         <Button id="exit-multi-edit-button" className="jp-multi__wide" onClick={() => host?.exit()}>
-          Done Editing
+          Done
         </Button>
       </div>
       <MergeDialog open={!!merging} filePaths={merging || []} onCancel={() => setMerging(null)} onSubmit={merge} />

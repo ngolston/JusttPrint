@@ -92,6 +92,9 @@ describe('layout', () => {
     });
     expect(viewMetrics({ view: 'detailed', width: 1536 - 220, previewSize: 'm' }).columns).toBe(5);
     expect(viewMetrics({ view: 'detailed', width: 150, previewSize: 'm' }).columns).toBe(1);
+    // An unfolded phone (669 px) and a folded one on its side (594 px): three.
+    expect(viewMetrics({ view: 'detailed', width: 669, previewSize: 'm' }).columns).toBe(3);
+    expect(viewMetrics({ view: 'detailed', width: 594, previewSize: 'm' }).columns).toBe(3);
     // A phone (390 px): two compact cards (spec §36).
     const phone = viewMetrics({ view: 'detailed', width: 390, previewSize: 'm' });
     expect([phone.columns, phone.cellWidth, phone.paddingHorizontal]).toEqual([2, Math.floor((390 - 24 - 12) / 2), 12]);

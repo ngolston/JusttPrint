@@ -989,3 +989,76 @@ dialog.assembly-dialog {
   margin: 0;
   font-weight: 600;
 }
+
+/* The page's header: the buttons level with the name, as on every page. */
+.jp-model-page__header--page {
+  align-items: flex-start;
+}
+/* A logged print: when, how it went under it, its photos and buttons on the right. */
+.jp-model-page__history li {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--jp-space-1);
+  margin: 0;
+  padding: var(--jp-space-2) 0;
+  border-top: 1px solid var(--jp-border);
+}
+.jp-model-page__history li:first-child {
+  border-top: 0;
+}
+.jp-model-page__print {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jp-model-page__print-when {
+  font-weight: 600;
+}
+.jp-model-page__history .jp-print-photos {
+  flex: none;
+  max-width: 50%;
+  margin: 0;
+  justify-content: flex-end;
+}
+.jp-model-page__history li > .jp-icon-btn {
+  margin: 0;
+}
+.jp-model-page .jp-prop__value a {
+  color: var(--jp-accent-text);
+}
+/* Tags as small pills. */
+.jp-page-tags .jp-page-tags__chip {
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--jp-border);
+  background: var(--jp-surface-2);
+}
+.jp-page-tags :is(.jp-page-tags__name, .jp-page-tags__remove) {
+  margin: 0;
+}
+.jp-page-tags .jp-page-tags__input {
+  height: 30px;
+}
+
+/* As strong as the page's own button rules, which make every button 36px high. */
+:is(#model-details, .jp-model-page) .jp-page-tags :is(.jp-page-tags__name, .jp-page-tags__remove) {
+  height: auto;
+  min-height: 0;
+}
+:is(#model-details, .jp-model-page) .jp-model-page__facts .jp-chip {
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--jp-border);
+}
+.jp-model-page .jp-model-page__select {
+  width: auto;
+  min-width: 150px;
+  height: 30px;
+  padding: 0 34px 0 10px;
+}

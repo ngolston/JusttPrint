@@ -512,6 +512,7 @@ function spoolDetail(db, id) {
     status: spool.status,
     initial: Math.round(Number(spool.initial_weight) || 0),
     remaining: Math.round(Number(spool.remaining) || 0),
+    stock: spool.stock,
     available: held ? Math.round(held.available) : Math.round(Number(spool.remaining) || 0),
     emptySpool: spool.spool_weight === null || spool.spool_weight === undefined ? null : Math.round(Number(spool.spool_weight)),
     place: spool.location_name || null,
@@ -548,10 +549,13 @@ function spoolDetail(db, id) {
 
 /**
  * Every spool that is not archived, for the plugin's Filament tab: color(s), brand, grams left and
+ * whether it is running low (the library's low-stock rules),
  * available (less what queued prints hold), and where it is (loaded in a printer, or its shelf).
  */
 function listSpools(db) {
   const { availableSpools } = require('../core/filament-check');
+  const { activeRules, stockOf } = require('../core/low-stock');
+  const rules = activeRules(db);
   const known = new Map(availableSpools(db).map((spool) => [spool.id, spool]));
   return db
     .prepare(
@@ -574,6 +578,8 @@ function listSpools(db) {
         colors: [row.color_hex, row.color_hex_2, row.color_hex_3, row.color_hex_4].filter((c) => /^#[0-9a-f]{6}$/i.test(String(c || ''))),
         initial: Math.round(initial),
         remaining: Math.round(remaining),
+        // 'critical', 'low' or null, by the low-stock rules.
+        stock: stockOf(rules, { material: row.material, initial_weight: initial, remaining }),
         available: spool ? Math.round(spool.available) : Math.round(remaining),
         status: row.status,
         where: spool ? spool.where : null,

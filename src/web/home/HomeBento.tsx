@@ -77,10 +77,10 @@ export function needsYou(queue: QueueItem[] | null, printers: Printer[] | null, 
       });
   }
   for (const spool of spools || []) {
-    if (spool.status !== 'archived' && spool.remaining < 50)
+    if (spool.stock === 'critical')
       items.push({
         key: `spool-${spool.id}`,
-        text: `${spool.display_name} is nearly empty (${formatWeight(spool.remaining)})`,
+        text: `${spool.display_name} is running out (${formatWeight(spool.remaining)})`,
         go: () => navigate('filament')
       });
   }
@@ -124,9 +124,9 @@ export function SpoolsTile({ summary, spools }: { summary: FilamentSummary | nul
       <ul className="jp-home-tile__list">
         {shown.map((spool) => (
           <li key={spool.id} className="jp-home-spools__row">
-            <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} />
+            <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} stock={spool.stock} />
             <span className="jp-home-spools__name">{spool.display_name}</span>
-            <span className={spool.remaining < 50 ? 'jp-home-spools__grams is-empty' : 'jp-home-spools__grams'}>{formatWeight(spool.remaining)}</span>
+            <span className={spool.stock === 'critical' ? 'jp-home-spools__grams is-empty' : 'jp-home-spools__grams'}>{formatWeight(spool.remaining)}</span>
           </li>
         ))}
       </ul>

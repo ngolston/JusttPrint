@@ -884,11 +884,6 @@
 }
 
 /* De-Dup (src/web/DedupDialog.tsx) */
-.dedup-intro {
-  font-size: 0.9rem;
-  margin: 0.2rem 0;
-  color: var(--jp-text-3);
-}
 
 .dedup-include-zip {
   margin: 0.5rem 0;

@@ -16,6 +16,7 @@ import { ColorDot } from '../components/Filament';
 import { Modal } from '../components/Overlay';
 import { showMessage } from '../page';
 import { useCan } from '../session';
+import { Advanced } from '../settings/Advanced';
 import { CatalogFilamentForm } from './CatalogFilamentForm';
 import { formatWeight, numberOrNull } from './format';
 
@@ -124,7 +125,18 @@ export interface SpoolPreset {
 }
 
 /** Add a spool (no `spool`) or edit one. */
-export function SpoolFormDialog({ spool, preset, onClose }: { spool?: Spool | null; preset?: SpoolPreset | null; onClose: () => void }) {
+export function SpoolFormDialog({
+  spool,
+  preset,
+  onClose,
+  onCatalog
+}: {
+  spool?: Spool | null;
+  preset?: SpoolPreset | null;
+  onClose: () => void;
+  /** Adding by hand: go to the catalogue instead. */
+  onCatalog?: () => void;
+}) {
   const [profiles, setProfiles] = useState<FilamentProfile[]>(preset ? [preset.profile] : []);
   const [brands, setBrands] = useState<FilamentBrand[]>([]);
   const [places, setPlaces] = useState<StorageLocation[]>([]);
@@ -210,108 +222,135 @@ export function SpoolFormDialog({ spool, preset, onClose }: { spool?: Spool | nu
       error={error}
       wide
     >
-      <div className="jp-edit__grid">
-        <Field label="Filament" htmlFor="jp-spool-profile" wide hint="Brand, material and color come from it. Add more with Add from catalogue.">
-          <select id="jp-spool-profile" className="jp-input" value={form.profile_id} onChange={(event) => pickProfile(event.target.value)}>
-            <option value="">None (type them below)</option>
-            {profiles.map((profile) => (
-              <option key={profile.id} value={profile.id}>
-                {[profile.brand_name, profile.name].filter(Boolean).join(' · ')}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Brand" htmlFor="jp-spool-brand">
-          <input id="jp-spool-brand" className="jp-input" list="jp-spool-brands" value={form.brand_name} onChange={set('brand_name')} />
-          <datalist id="jp-spool-brands">
-            {brands.map((brand) => (
-              <option key={brand.id} value={brand.name} />
-            ))}
-          </datalist>
-        </Field>
-        <Field label="Name" htmlFor="jp-spool-name" hint="Optional: how you call this spool.">
-          <input id="jp-spool-name" className="jp-input" value={form.name} onChange={set('name')} />
-        </Field>
-        <Field label="Material" htmlFor="jp-spool-material">
-          <input id="jp-spool-material" className="jp-input" list="jp-spool-materials" value={form.material} onChange={set('material')} required />
-          <datalist id="jp-spool-materials">
-            {MATERIALS.map((material) => (
-              <option key={material} value={material} />
-            ))}
-          </datalist>
-        </Field>
-        <Field label="Kind" htmlFor="jp-spool-type" hint="Silk, Matte, HF, 95A…">
-          <input id="jp-spool-type" className="jp-input" value={form.material_type} onChange={set('material_type')} />
-        </Field>
-        <Field label="Color" htmlFor="jp-spool-color" hint="#rrggbb, or pick one.">
-          <span className="jp-filament-form__color">
-            <input
-              type="color"
-              aria-label="Pick a color"
-              value={/^#[0-9a-f]{6}$/i.test(form.color_hex) ? form.color_hex : '#9aa4b4'}
-              onChange={set('color_hex')}
-            />
-            <input id="jp-spool-color" className="jp-input" value={form.color_hex} onChange={set('color_hex')} placeholder="#2f6fdf" />
-          </span>
-        </Field>
-        <Field label="Place" htmlFor="jp-spool-place">
-          <select id="jp-spool-place" className="jp-input" value={form.location_id} onChange={set('location_id')}>
-            <option value="">No place</option>
-            {places.map((place) => (
-              <option key={place.id} value={place.id}>
-                {place.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={`Holds (${weightInputUnit()})`} htmlFor="jp-spool-initial" hint="Filament on a full spool.">
-          <input id="jp-spool-initial" className="jp-input" inputMode="decimal" value={form.initial_weight} onChange={set('initial_weight')} />
-        </Field>
-        <Field label={`Left (${weightInputUnit()})`} htmlFor="jp-spool-remaining" hint="Or weigh it later.">
-          <input id="jp-spool-remaining" className="jp-input" inputMode="decimal" value={form.remaining} onChange={set('remaining')} />
-        </Field>
-        <Field label={`Empty spool (${weightInputUnit()})`} htmlFor="jp-spool-tare" hint="Lets you weigh it on the spool.">
-          <input id="jp-spool-tare" className="jp-input" inputMode="decimal" value={form.spool_weight} onChange={set('spool_weight')} />
-        </Field>
-        {!spool && (
-          <Field label="How many" htmlFor="jp-spool-copies" hint="Bought several of the same? Adds each as its own spool.">
-            <input
-              id="jp-spool-copies"
-              className="jp-input"
-              type="number"
-              min="1"
-              max="50"
-              value={copies}
-              onChange={(event) => setCopies(event.target.value)}
-            />
+      {!spool && !preset && onCatalog && (
+        <p className="jp-filament-form__tip">
+          Is it a known brand?{' '}
+          <button type="button" className="jp-link-button" id="jp-spool-from-catalog" onClick={onCatalog}>
+            Pick it from the catalogue
+          </button>{' '}
+          and most of this is filled in for you.
+        </p>
+      )}
+      <section className="jp-edit__section" aria-labelledby="jp-spool-what">
+        <h3 className="jp-edit__heading" id="jp-spool-what">
+          What it is
+        </h3>
+        <div className="jp-edit__grid">
+          {profiles.length > 0 && (
+            <Field label="Copy from a filament you know" htmlFor="jp-spool-profile" wide hint="One you had before: it fills in the brand, material and color.">
+              <select id="jp-spool-profile" className="jp-input" value={form.profile_id} onChange={(event) => pickProfile(event.target.value)}>
+                <option value="">None: type it below</option>
+                {profiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {[profile.brand_name, profile.name].filter(Boolean).join(' · ')}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          <Field label="Brand" htmlFor="jp-spool-brand">
+            <input id="jp-spool-brand" className="jp-input" list="jp-spool-brands" value={form.brand_name} onChange={set('brand_name')} />
+            <datalist id="jp-spool-brands">
+              {brands.map((brand) => (
+                <option key={brand.id} value={brand.name} />
+              ))}
+            </datalist>
           </Field>
-        )}
-        <Field label="Status" htmlFor="jp-spool-status">
-          <select id="jp-spool-status" className="jp-input" value={form.status} onChange={set('status')}>
-            <option value="active">In use</option>
-            <option value="storage">In storage</option>
-            {spool?.status === 'archived' && <option value="archived">Archived</option>}
-          </select>
-        </Field>
-        <Field label="Price" htmlFor="jp-spool-price">
-          <input id="jp-spool-price" className="jp-input" inputMode="decimal" value={form.purchase_price} onChange={set('purchase_price')} />
-        </Field>
-        <Field label="Bought" htmlFor="jp-spool-bought">
-          <input id="jp-spool-bought" className="jp-input" type="date" value={form.purchase_date} onChange={set('purchase_date')} />
-        </Field>
-        <Field label="Shop" htmlFor="jp-spool-supplier">
-          <input id="jp-spool-supplier" className="jp-input" value={form.supplier} onChange={set('supplier')} />
-        </Field>
-        <Field label="Lot" htmlFor="jp-spool-lot">
-          <input id="jp-spool-lot" className="jp-input" value={form.lot_nr} onChange={set('lot_nr')} />
-        </Field>
-        <Field label="Product page" htmlFor="jp-spool-url" wide>
-          <input id="jp-spool-url" className="jp-input" type="url" value={form.product_url} onChange={set('product_url')} placeholder="https://" />
-        </Field>
-        <Field label="Notes" htmlFor="jp-spool-notes" wide>
-          <textarea id="jp-spool-notes" className="jp-input" rows={3} value={form.notes} onChange={set('notes')} />
-        </Field>
-      </div>
+          <Field label="Material" htmlFor="jp-spool-material">
+            <input id="jp-spool-material" className="jp-input" list="jp-spool-materials" value={form.material} onChange={set('material')} required />
+            <datalist id="jp-spool-materials">
+              {MATERIALS.map((material) => (
+                <option key={material} value={material} />
+              ))}
+            </datalist>
+          </Field>
+          <Field label="Color" htmlFor="jp-spool-color" hint="#rrggbb, or pick one.">
+            <span className="jp-filament-form__color">
+              <input
+                type="color"
+                aria-label="Pick a color"
+                value={/^#[0-9a-f]{6}$/i.test(form.color_hex) ? form.color_hex : '#9aa4b4'}
+                onChange={set('color_hex')}
+              />
+              <input id="jp-spool-color" className="jp-input" value={form.color_hex} onChange={set('color_hex')} placeholder="#2f6fdf" />
+            </span>
+          </Field>
+          <Field label="Variant" htmlFor="jp-spool-type" hint="Optional: Silk, Matte, HF, 95A…">
+            <input id="jp-spool-type" className="jp-input" value={form.material_type} onChange={set('material_type')} />
+          </Field>
+        </div>
+      </section>
+      <section className="jp-edit__section" aria-labelledby="jp-spool-amount">
+        <h3 className="jp-edit__heading" id="jp-spool-amount">
+          How much, and where
+        </h3>
+        <div className="jp-edit__grid">
+          <Field label={`Holds (${weightInputUnit()})`} htmlFor="jp-spool-initial" hint="Filament on a full spool.">
+            <input id="jp-spool-initial" className="jp-input" inputMode="decimal" value={form.initial_weight} onChange={set('initial_weight')} />
+          </Field>
+          <Field label={`Left (${weightInputUnit()})`} htmlFor="jp-spool-remaining" hint="Or weigh it later.">
+            <input id="jp-spool-remaining" className="jp-input" inputMode="decimal" value={form.remaining} onChange={set('remaining')} />
+          </Field>
+          <Field label={`Empty spool (${weightInputUnit()})`} htmlFor="jp-spool-tare" hint="Optional: lets you weigh filament and spool together.">
+            <input id="jp-spool-tare" className="jp-input" inputMode="decimal" value={form.spool_weight} onChange={set('spool_weight')} />
+          </Field>
+          <Field label="Place" htmlFor="jp-spool-place">
+            <select id="jp-spool-place" className="jp-input" value={form.location_id} onChange={set('location_id')}>
+              <option value="">No place</option>
+              {places.map((place) => (
+                <option key={place.id} value={place.id}>
+                  {place.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {!spool && (
+            <Field label="How many" htmlFor="jp-spool-copies" hint="Bought several of the same? Adds each as its own spool.">
+              <input
+                id="jp-spool-copies"
+                className="jp-input"
+                type="number"
+                min="1"
+                max="50"
+                value={copies}
+                onChange={(event) => setCopies(event.target.value)}
+              />
+            </Field>
+          )}
+        </div>
+      </section>
+      <Advanced id="jp-spool-more" title="More details" hint="Name, price, shop, lot, notes (all optional)" open={!!spool}>
+        <div className="jp-edit__grid">
+          <Field label="Name" htmlFor="jp-spool-name" hint="Optional: how you call this spool.">
+            <input id="jp-spool-name" className="jp-input" value={form.name} onChange={set('name')} />
+          </Field>
+          <Field label="Status" htmlFor="jp-spool-status">
+            <select id="jp-spool-status" className="jp-input" value={form.status} onChange={set('status')}>
+              <option value="active">In use</option>
+              <option value="storage">In storage</option>
+              {spool?.status === 'archived' && <option value="archived">Archived</option>}
+            </select>
+          </Field>
+          <Field label="Price" htmlFor="jp-spool-price">
+            <input id="jp-spool-price" className="jp-input" inputMode="decimal" value={form.purchase_price} onChange={set('purchase_price')} />
+          </Field>
+          <Field label="Bought" htmlFor="jp-spool-bought">
+            <input id="jp-spool-bought" className="jp-input" type="date" value={form.purchase_date} onChange={set('purchase_date')} />
+          </Field>
+          <Field label="Shop" htmlFor="jp-spool-supplier">
+            <input id="jp-spool-supplier" className="jp-input" value={form.supplier} onChange={set('supplier')} />
+          </Field>
+          <Field label="Lot" htmlFor="jp-spool-lot">
+            <input id="jp-spool-lot" className="jp-input" value={form.lot_nr} onChange={set('lot_nr')} />
+          </Field>
+          <Field label="Product page" htmlFor="jp-spool-url" wide>
+            <input id="jp-spool-url" className="jp-input" type="url" value={form.product_url} onChange={set('product_url')} placeholder="https://" />
+          </Field>
+          <Field label="Notes" htmlFor="jp-spool-notes" wide>
+            <textarea id="jp-spool-notes" className="jp-input" rows={3} value={form.notes} onChange={set('notes')} />
+          </Field>
+        </div>
+      </Advanced>
     </FormModal>
   );
 }

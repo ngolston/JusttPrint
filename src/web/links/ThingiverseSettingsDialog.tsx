@@ -11,7 +11,7 @@ declare global {
 }
 
 /**
- * Settings → Thingiverse: the API token Add Links downloads Thingiverse files with. It is checked
+ * Settings → Integrations → Thingiverse: the API token Add Links downloads Thingiverse files with. It is checked
  * with Thingiverse before it is kept, and never shown again. Registers window.openThingiverseSettings.
  */
 export function ThingiverseSettingsDialog() {
@@ -90,10 +90,7 @@ export function ThingiverseSettingsDialog() {
               if (event.key === 'Enter' && value.trim()) void save(value);
             }}
           />
-          <p className="setting-description">
-            Thingiverse only gives files to apps with a token. JusttPrint checks it with Thingiverse, keeps it on the JusttPrint backend and never shows it
-            again.
-          </p>
+          <p className="setting-description">Kept on the server and never shown again.</p>
           {!hasToken && <ThingiverseSteps />}
         </div>
       </div>

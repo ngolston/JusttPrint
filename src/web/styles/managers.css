@@ -406,3 +406,23 @@
   flex: 1;
   max-height: none;
 }
+
+/* Labels as in the other forms, and sections with small headings. */
+.jp-mgr :is(.jp-mgr__field, .jp-mgr__toolbar) .jp-label {
+  color: var(--jp-text);
+  font-size: var(--jp-text-meta);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.jp-mgr__section-head[hidden],
+.jp-mgr__section[hidden],
+.jp-mgr__tabs[hidden] {
+  display: none;
+}
+.jp-mgr__form .jp-edit__section {
+  padding: 0 0 var(--jp-space-3);
+}
+.jp-mgr__form .jp-advanced {
+  margin-top: 0;
+}

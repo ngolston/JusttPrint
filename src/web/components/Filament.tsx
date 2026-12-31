@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
+import type { SpoolStock } from '../api';
 import { formatGrams } from '../format';
 import { cx } from './Button';
 
@@ -9,20 +10,6 @@ import { cx } from './Button';
  * are data (a spool's or a plate's own color), so they are the only raw colors here, set inline.
  */
 
-/** Under this many grams a spool is nearly empty (coral ring). */
-export const SPOOL_EMPTY_G = 50;
-/** Under this many grams a spool is running low (light coral ring). */
-export const SPOOL_LOW_G = 300;
-
-export type SpoolLevel = 'empty' | 'low' | 'ok';
-
-/** How full a spool reads: coral under 50 g, light coral under 300 g. */
-export function spoolLevel(remaining: number): SpoolLevel {
-  if (remaining < SPOOL_EMPTY_G) return 'empty';
-  if (remaining < SPOOL_LOW_G) return 'low';
-  return 'ok';
-}
-
 /** The share of the spool left, 0 to 1. */
 export function spoolShare(remaining: number, capacity: number): number {
   if (!(capacity > 0)) return 0;
@@ -31,12 +18,14 @@ export function spoolShare(remaining: number, capacity: number): number {
 
 /**
  * A spool as a ring filled to its remaining share, its color in the middle (sizes 28–84 px).
- * `onInk` draws the track for a dark tile.
+ * `stock` colors the ring when the low-stock rules find the spool critical (coral) or low (light
+ * coral). `onInk` draws the track for a dark tile.
  */
 export function SpoolRing({
   color,
   remaining,
   capacity = 1000,
+  stock,
   size = 40,
   name,
   onInk = false
@@ -44,6 +33,7 @@ export function SpoolRing({
   color: string;
   remaining: number;
   capacity?: number;
+  stock: SpoolStock;
   size?: number;
   /** "PLA Blue": with it the ring has a spoken name; without it, it is decoration. */
   name?: string;
@@ -53,7 +43,7 @@ export function SpoolRing({
   const label = name ? `${name}, ${formatGrams(remaining)} left of ${formatGrams(capacity)}` : undefined;
   return (
     <span
-      className={cx('jp-spool-ring', `jp-spool-ring--${spoolLevel(remaining)}`, onInk && 'jp-spool-ring--on-ink')}
+      className={cx('jp-spool-ring', `jp-spool-ring--${stock ?? 'ok'}`, onInk && 'jp-spool-ring--on-ink')}
       style={{ '--jp-ring-size': `${size}px`, '--jp-ring-share': `${Math.round(share * 360)}deg`, '--jp-ring-color': color } as CSSProperties}
       role={label ? 'img' : undefined}
       aria-label={label}

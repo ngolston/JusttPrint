@@ -93,8 +93,8 @@ async function skippedNotice(count: number) {
   if (count <= 0 || (await settings.get<string | null>(SKIPPED_NOTICE_SETTING).catch(() => null)) === '1') return;
   const message =
     count === 1
-      ? '1 file was skipped because it is larger than the max file size. You can set the max file size under Settings > Performance.'
-      : `${count} files were skipped because they are larger than the max file size. You can set the max file size under Settings > Performance.`;
+      ? '1 file was skipped because it is larger than the max file size. You can set the max file size under Settings → Scanning → File Size.'
+      : `${count} files were skipped because they are larger than the max file size. You can set the max file size under Settings → Scanning → File Size.`;
   if ((await showMessage('Files Skipped', message, ['Okay', 'Never show again'])) === 'Never show again') {
     await settings.save(SKIPPED_NOTICE_SETTING, '1');
   }

@@ -49,10 +49,14 @@ async function tickKits(event, payload) {
 /** "A print failed": the bell and the people who asked (docs/plan-10.1.md, Phase 9). */
 async function failedPrintAlert(event, payload) {
   try {
-    const names = touchedPaths(payload, null).map((filePath) =>
-      require('path')
-        .basename(filePath)
-        .replace(/\.[^.]+$/, '')
+    // The model's title, as everywhere; without one, its file's name.
+    const titleOf = database.db.prepare('SELECT title FROM models WHERE filePath = ?');
+    const names = touchedPaths(payload, null).map(
+      (filePath) =>
+        String((titleOf.get(filePath) || {}).title || '').trim() ||
+        require('path')
+          .basename(filePath)
+          .replace(/\.[^.]+$/, '')
     );
     const who = event && event.user && event.user.username ? ` by ${event.user.username}` : '';
     await require('../personal-alerts').alert('printFailed', {
