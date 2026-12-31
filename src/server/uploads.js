@@ -75,7 +75,7 @@ function uploadSessions() {
   return sessionStore;
 }
 
-/** File types an upload may have: the ones the library scans (Settings → File Types, and archives: ZIP, RAR, 7Z). */
+/** File types an upload may have: the ones the library scans (Settings → Scanning → File Types, and archives: ZIP, RAR, 7Z). */
 function allowedUploadExtensions() {
   const { getSupportedExtensionsForLibrary } = require('./ipc/models');
   return [...new Set(getSupportedExtensionsForLibrary(database.db))].sort();
@@ -98,7 +98,7 @@ function checkUploadName(name, extensions) {
     if (kind && extensions.includes('.stl')) throw new Error(`${text}: pictures, videos and documents go into a model's folder (Upload as one model)`);
     if (!extensions.includes('.stl')) throw new Error(`${text}: not a type this folder takes (${extensions.join(' ')})`);
     throw new Error(
-      `${text}: the library does not scan ${ext ? `${ext} files` : 'files without an extension'}. Settings → File Types lists the types it can scan.`
+      `${text}: the library does not scan ${ext ? `${ext} files` : 'files without an extension'}. Settings → Scanning → File Types lists the types it can scan.`
     );
   }
   return text;

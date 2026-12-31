@@ -50,12 +50,13 @@ function ToolsMenu() {
       items={items.map((item) => ({
         id: item.id,
         label: item.id === 'scan' && scanning ? 'Scanning…' : item.label,
+        description: item.description,
         icon: item.icon,
         disabled: item.id === 'scan' && scanning,
         onSelect: () => item.run?.()
       }))}
       trigger={(props) => (
-        <button type="button" id="jp-tools-button" className="jp-btn jp-btn--secondary jp-btn--md" title="Organize, Scan Library and AI Tagging" {...props}>
+        <button type="button" id="jp-tools-button" className="jp-btn jp-btn--secondary jp-btn--md" title="Organize, scan and tag your models" {...props}>
           <Wrench size={16} aria-hidden="true" />
           <span>Tools</span>
           <ChevronDown size={16} aria-hidden="true" />
@@ -264,7 +265,7 @@ export function LibraryHeader() {
         <div className="jp-library-header__heading">
           <h1 className="jp-library-header__title">
             Models
-            <span className="jp-library-header__count" id="jp-library-count" title={`${total.toLocaleString()} models in the library`}>
+            <span className="jp-library-header__count jp-page__count" id="jp-library-count" title={`${total.toLocaleString()} models in the library`}>
               {view.toLocaleString()} {view === 1 ? 'model' : 'models'}
             </span>
           </h1>
@@ -322,6 +323,9 @@ export function LibraryHeader() {
             )}
           </div>
         </div>
+        <p className="jp-meta jp-library-header__description">
+          Everything in your library. Click a model for its details; narrow the list with the tabs and filters.
+        </p>
         <CategoryRow state={state} />
         {tab === 'all' && !state.directory && !state.dateAdded && <Banners state={state} />}
         <div className="jp-library-header__bar">

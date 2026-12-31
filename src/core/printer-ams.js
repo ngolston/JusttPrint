@@ -22,8 +22,9 @@ function printerTray(value) {
 }
 
 /** A spool as a slot shows it: name, color, grams left. */
-function slotSpool(row) {
+function slotSpool(row, rules) {
   if (!row || row.id === null || row.id === undefined) return null;
+  const remaining = Math.max(0, (Number(row.initial_weight) || 0) - (Number(row.used_weight) || 0));
   return {
     id: row.id,
     name: row.name || row.profile_name || [row.material, row.material_type].filter(Boolean).join(' ') || 'Spool',
@@ -31,7 +32,9 @@ function slotSpool(row) {
     material: row.material,
     color_hex: row.color_hex,
     initial_weight: row.initial_weight,
-    remaining: Math.max(0, (Number(row.initial_weight) || 0) - (Number(row.used_weight) || 0))
+    remaining,
+    // 'critical', 'low' or null, by the low-stock rules.
+    stock: require('./low-stock').stockOf(rules, { material: row.material, initial_weight: Number(row.initial_weight) || 0, remaining })
   };
 }
 
@@ -44,11 +47,12 @@ function slotSpool(row) {
  */
 function getPrinterLoads(db, printerId = null) {
   const printers = db.prepare(`SELECT id, direct_spool_id FROM printers ${printerId ? 'WHERE id = ?' : ''} ORDER BY id`).all(...(printerId ? [printerId] : []));
+  const rules = require('./low-stock').activeRules(db);
   const spoolById = new Map(
     db
       .prepare(`SELECT ${SPOOL_COLUMNS} FROM spools s ${SPOOL_JOINS}`)
       .all()
-      .map((row) => [row.id, slotSpool(row)])
+      .map((row) => [row.id, slotSpool(row, rules)])
   );
   const units = db
     .prepare(`SELECT * FROM printer_ams_units ${printerId ? 'WHERE printer_id = ?' : ''} ORDER BY printer_id, unit_index, id`)

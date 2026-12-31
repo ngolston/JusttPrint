@@ -9,9 +9,6 @@
 const v = require('./filament-values');
 const { ensureBrand, getProfile } = require('./filament-profiles');
 
-/** Under this many grams a spool is running low (the page's light coral ring and its filter). */
-const LOW_GRAMS = 300;
-
 const SPOOL_COLUMNS = [
   'profile_id',
   'brand_id',
@@ -73,9 +70,10 @@ const SPOOL_SELECT = `SELECT s.*, p.name AS profile_name, p.color_name, p.drying
  * when it runs out.
  * @param {any} row
  * @param {Map<number, any[]>} places
- * @param {Map<number, number> | null} [used] Grams used lately per spool (filament-forecast.js).
+ * @param {Map<number, number> | null} used Grams used lately per spool (filament-forecast.js).
+ * @param {any[]} rules The low-stock rules that apply (low-stock.js).
  */
-function present(row, places, used = null) {
+function present(row, places, used, rules) {
   const remaining = Math.max(0, (Number(row.initial_weight) || 0) - (Number(row.used_weight) || 0));
   const { drying_id, drying_temp, drying_target_hours, drying_started_at, ...rest } = row;
   return {
@@ -84,6 +82,8 @@ function present(row, places, used = null) {
     display_name: row.name || row.profile_name || [row.material, row.color_name].filter(Boolean).join(' ') || 'Spool',
     // An uploaded photo, else a link to one (docs/plan-10.1.md, Phase 2).
     photo: row.photo_file ? `/api/photo/spool/${row.photo_file}` : row.photo_url || null,
+    // 'critical', 'low' or null, by the low-stock rules.
+    stock: require('./low-stock').stockOf(rules, { ...row, remaining }),
     loaded: places.get(row.id) || [],
     drying: drying_id ? { id: drying_id, drying_temp, target_hours: drying_target_hours, started_at: drying_started_at } : null,
     // When it runs out at the rate prints used it lately (filament-forecast.js), or null.
@@ -95,13 +95,14 @@ function present(row, places, used = null) {
 function listSpools(db, { includeArchived = true } = {}) {
   const places = loadedPlaces(db);
   const used = require('./filament-forecast').recentUse(db);
+  const rules = require('./low-stock').activeRules(db);
   return db
     .prepare(
       `${SPOOL_SELECT} ${includeArchived ? '' : "WHERE s.status != 'archived'"}
        ORDER BY CASE s.status WHEN 'active' THEN 0 WHEN 'storage' THEN 1 ELSE 2 END, (s.initial_weight - s.used_weight) DESC, s.id`
     )
     .all()
-    .map((row) => present(row, places, used));
+    .map((row) => present(row, places, used, rules));
 }
 
 /** One spool with its weighings and drying sessions, newest first; null when there is none. */
@@ -109,7 +110,7 @@ function getSpool(db, id) {
   const row = db.prepare(`${SPOOL_SELECT} WHERE s.id = ?`).get(id);
   if (!row) return null;
   return {
-    ...present(row, loadedPlaces(db), require('./filament-forecast').recentUse(db)),
+    ...present(row, loadedPlaces(db), require('./filament-forecast').recentUse(db), require('./low-stock').activeRules(db)),
     weighings: db.prepare('SELECT * FROM spool_weight_logs WHERE spool_id = ? ORDER BY logged_at DESC, id DESC LIMIT 50').all(id),
     dryings: db.prepare('SELECT * FROM drying_sessions WHERE spool_id = ? ORDER BY started_at DESC, id DESC LIMIT 50').all(id)
   };
@@ -277,7 +278,7 @@ function filamentSummary(db) {
   return {
     spoolCount: spools.length,
     grams: spools.reduce((sum, spool) => sum + spool.remaining, 0),
-    lowCount: spools.filter((spool) => spool.remaining < LOW_GRAMS).length,
+    lowCount: spools.filter((spool) => spool.stock).length,
     archivedCount: db.prepare("SELECT COUNT(*) AS n FROM spools WHERE status = 'archived'").get().n,
     materials: [...byMaterial].map(([material, grams]) => ({ material, grams })).sort((a, b) => b.grams - a.grams),
     colors: spools
@@ -299,4 +300,4 @@ function filamentSummary(db) {
   };
 }
 
-module.exports = { LOW_GRAMS, listSpools, getSpool, saveSpool, weighSpool, moveSpool, archiveSpool, deleteSpool, filamentSummary };
+module.exports = { listSpools, getSpool, saveSpool, weighSpool, moveSpool, archiveSpool, deleteSpool, filamentSummary };

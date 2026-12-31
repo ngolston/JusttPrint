@@ -11,7 +11,7 @@ declare global {
 }
 
 /*
- * Settings → Filament → Alerts & webhooks (docs/merge-10.md, Phase 8): the low-stock rules, where
+ * Settings → Filament & Printers → Alerts & webhooks (docs/merge-10.md, Phase 8): the low-stock rules, where
  * alerts go besides JusttPrint (Discord, email) and the webhooks. Admins only. The Discord
  * address, the email password and webhook secrets stay on the server: fields for them are empty
  * and say whether one is set; typing replaces it.

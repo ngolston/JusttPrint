@@ -13,7 +13,7 @@ declare global {
 }
 
 /*
- * Settings → Authentication → Sign-in & security (docs/plan-10.1.md, Phase 12), each person their
+ * Settings → My Account → Sign-in & security (docs/plan-10.1.md, Phase 12), each person their
  * own: two-factor sign-in with an authenticator app (and recovery codes, shown once), where they
  * are signed in (end one, or all the others), and their API keys (shown once).
  */

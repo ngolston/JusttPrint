@@ -857,6 +857,8 @@ function getMcpToolContext() {
         color: spool.color_hex,
         grams: Math.round(spool.remaining * 10) / 10,
         of: spool.initial_weight,
+        // 'critical', 'low' or null, by the low-stock rules.
+        stock: spool.stock,
         status: spool.status,
         place: spool.location_name,
         loadedIn: spool.loaded.map((place) => place.label),

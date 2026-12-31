@@ -60,7 +60,7 @@ function rowsFor(entries: MetadataEntry[], type: MetadataType, search: string): 
 }
 
 /**
- * Settings → Metadata Manager: rename (or merge) and clear designers, titles and licenses
+ * Settings → Library → Metadata Manager: rename (or merge) and clear designers, titles and licenses
  * across the library. Registers window.openMetadataEditor.
  */
 export function MetadataEditorDialog() {
@@ -167,7 +167,7 @@ export function MetadataEditorDialog() {
   return (
     <ModalDialog
       id="metadata-editor-dialog"
-      title="Metadata Editor"
+      title="Metadata Manager"
       dialogRef={dialogRef}
       plain
       className="jp-mgr"

@@ -64,7 +64,7 @@ async function loadSettings(): Promise<{ values: FileTypeSettings; saved: string
 }
 
 /**
- * Settings → File Type: the extra file types a scan picks up, skipped folders,
+ * Settings → Scanning → File Types: the extra file types a scan picks up, skipped folders,
  * Tag from Folder on scan, and which 3MF metadata fills model details. Unticking a file type
  * that is in the library asks before removing those models. Registers window.openFileTypeSettings.
  */

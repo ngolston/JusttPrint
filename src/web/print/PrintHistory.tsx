@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { DialogClose } from '../components/ModalDialog';
 import { formatWeight } from '../filament/format';
 import { fromWeightInput, toWeightInput, weightInputUnit, weightUnitName } from '../units';
 import { createPortal } from 'react-dom';
@@ -380,7 +381,7 @@ function LogPrintDialog() {
     <dialog id="log-print-dialog" className="modal" ref={dialogRef}>
       <form id="log-print-form" onSubmit={submit}>
         <h3 id="log-print-title">{filePaths.length > 1 ? `Log a print on ${filePaths.length} models` : 'Log a print'}</h3>
-        <p className="setting-description">Adds a print to the model's history (and ticks its kit's plates when printed).</p>
+        <p className="setting-description">Keep track of how it went. Only the date and outcome are needed; the filament you add comes off your spools.</p>
         <div className="log-print-row">
           <div className="form-group">
             <label htmlFor="log-print-when">When</label>
@@ -646,14 +647,15 @@ function LogPrintDialog() {
           {status}
         </p>
         <div className="dialog-buttons">
-          <button type="submit" id="log-print-save" disabled={saving}>
-            Save
-          </button>
           <button type="button" id="log-print-cancel" onClick={() => dialogRef.current?.close()}>
             Cancel
           </button>
+          <button type="submit" id="log-print-save" disabled={saving}>
+            Save
+          </button>
         </div>
       </form>
+      <DialogClose dialogRef={dialogRef} />
     </dialog>
   );
 }

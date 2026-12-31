@@ -3,17 +3,6 @@
 .jp-collections {
   max-width: 1400px;
 }
-.jp-collections__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--jp-space-4);
-}
-.jp-collections__header .jp-btn {
-  width: auto;
-  margin: 0;
-}
 .jp-collections__tools {
   display: flex;
   flex-wrap: wrap;

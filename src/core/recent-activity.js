@@ -35,7 +35,7 @@ function recentPrints(db, limit = 8, outcome = null, printerId = null) {
   const rows = db
     .prepare(
       `
-    SELECT pe.id, pe.printed_at, pe.outcome, pe.quantity, m.filePath, m.fileName
+    SELECT pe.id, pe.printed_at, pe.outcome, pe.quantity, m.filePath, m.fileName, m.title
       ${hasPrinters ? ', p.nickname AS printer' : ', NULL AS printer'}
     FROM print_events pe
     JOIN models m ON m.id = pe.model_id
@@ -53,6 +53,7 @@ function recentPrints(db, limit = 8, outcome = null, printerId = null) {
     quantity: Number(row.quantity) || 1,
     filePath: row.filePath,
     fileName: row.fileName,
+    title: row.title || null,
     printer: row.printer || null
   }));
 }

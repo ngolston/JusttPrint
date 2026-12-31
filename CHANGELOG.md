@@ -2,6 +2,43 @@
 
 All notable changes contributed via pull request are documented in this file.
 
+## [Unreleased]
+
+A tidier JusttPrint: every page is in the sidebar, Settings is sorted and searchable, and the forms ask for the important things first.
+
+**Changes:**
+- **Every page is in the sidebar, one click away.** The menus that popped out of Models, Printing and Settings are gone: their pages are listed under the headings Library and Printing. History is under Library. ☰ still shrinks the sidebar to icons, now one for each page.
+- **Simpler forms.** The things that matter come first; the optional ones are under **More details**.
+  - **Add spool** asks what it is and how much, and offers the catalogue, which fills most of it in. **Add spool** on the Filament page is now a menu: from the catalogue, by hand, from Spoolman or from a CSV.
+  - **Add Printer** opens just that form. Only a name is needed. Choosing a Bambu Lab or Klipper connection fills in the maker and firmware.
+  - **Edit Model** starts with the title, rating, category and tags. The file's name is at the end.
+- **A tidier model page.** Your notes are above the print history, each print shows its printer, an empty description takes no room, and **Add to Queue** is in **More** for every model.
+- **The Filament page's Filaments, Places, QR Labels, Export and Widgets** are together under **Tools**.
+- **Pop-ups all work the same way:** a × in the corner, the main button last, and the first field ready to type in.
+- **Settings is easier to find your way in.** The groups are under four headings: You, Library, Printing and Server. **Find a setting** above them takes you straight to one: type *discord*, *currency* or *backup*. Every group and every setting now says in a line what it is for.
+- **Some settings moved to where you would look for them:**
+  - Your own sign-in, API keys, alerts and password are under **My Account** (was Authentication). It is in the account menu at the top right too.
+  - The people who can log in and the API token are under **Users & Access** (was Authentication).
+  - Spool prices and units, low-stock alerts and the filament catalogue are together under **Filament & Printers** (was Printers and Integrations).
+  - Library Storage and the thumbnail tools are under **Library** (were above the tabs, and Advanced).
+  - **Print Roulette** and **View Entire Library** are under **Tools** on the Models page.
+  - Install App, System Report and About are under **Help**.
+- **Every page starts the same way:** its name, how many there are, a line on what the page is for, and its buttons at the top right with the main one last.
+- **The Tools and Add New Model menus say what each choice does.**
+- **OrcaSlicer plugin 1.3.1** names the new place of the API keys. The tab offers the update by itself.
+
+**Fixes:**
+- **"Running low" means the same everywhere.** The Filament page counted spools under 300 g, Home those under 50 g, the OrcaSlicer plugin those under 150 g or 15 %, and Reorder used your rules, so the numbers did not agree. They all follow your low-stock rules now (20 % is low and 10 % critical until you set your own, under Settings → Filament & Printers → Alerts & webhooks).
+- Directions such as "Settings → Users" in messages and hints now name the place where the setting really is.
+- The Add Printer form said JusttPrint does not talk to printers. It now says what each connection does.
+- In Home Assistant's settings, **Save** is the highlighted button (it was Test).
+- A settings form that is slow to load says "Loading…" instead of showing an empty box.
+- History, the queue's Completed list, a printer's recent prints and failed-print notifications show a model's title instead of its file name. Searching History finds titles too.
+- The Quick Start Guide has new pictures and describes the app as it is now.
+- Smaller things: "Last last month" on printers, print hours with three decimals, squashed icons on Home and Statistics, an empty box on Categories.
+
+**Upgrading:** nothing to do. Old links and bookmarks into Settings still open the right place.
+
 ## [10.22.0] - 2026-11-30
 
 Faster starts and backups on large libraries, bigger collections from Add Links, and quicker collection pages. Fixes and speed-ups sent in by a JusttPrint user, Lupolima (pull requests #12, #14, #15, #17 and #18). Thank you!

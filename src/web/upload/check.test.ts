@@ -12,7 +12,7 @@ describe('upload checks', () => {
 
   it('lets through model files within the limit, and says why others are skipped', () => {
     expect(checkFile({ name: 'a.stl', size: 100 }, info)).toEqual({ ok: true });
-    expect(checkFile({ name: 'a.obj', size: 1 }, info)).toEqual({ ok: false, reason: '.obj files are not scanned (Settings → File Types)' });
+    expect(checkFile({ name: 'a.obj', size: 1 }, info)).toEqual({ ok: false, reason: '.obj files are not scanned (Settings → Scanning → File Types)' });
     expect(checkFile({ name: 'a.3mf', size: 101 }, info)).toEqual({ ok: false, reason: 'larger than the upload limit' });
     expect(checkFile({ name: '.a.stl', size: 1 }, info)).toEqual({ ok: false, reason: 'hidden files are not uploaded' });
     expect(checkFile({ name: 'notes', size: 1 }, info)).toEqual({ ok: false, reason: 'no file extension' });

@@ -201,7 +201,7 @@ function UserRow({
 }
 
 /**
- * Settings → Users (admins): the accounts that can log in and their roles. Viewers browse and
+ * Settings → Users & Access → Users (admins): the accounts that can log in and their roles. Viewers browse and
  * download, editors also change the library, admins also change settings and accounts.
  * Registers window.openUsers.
  */

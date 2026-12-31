@@ -11,7 +11,7 @@ declare global {
 }
 
 /**
- * Settings → Thingiverse: the API token Add Links downloads Thingiverse files with. It is checked
+ * Settings → Integrations → Thingiverse: the API token Add Links downloads Thingiverse files with. It is checked
  * with Thingiverse before it is kept, and never shown again. Registers window.openThingiverseSettings.
  */
 export function ThingiverseSettingsDialog() {

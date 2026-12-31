@@ -91,7 +91,7 @@ async function loadForm(): Promise<Form> {
 }
 
 /**
- * Settings → AI Configuration: the AI service and its endpoint, model and key, the tag
+ * Settings → AI Tagging: the AI service and its endpoint, model and key, the tag
  * generation options, and the tagging prompt (Edit Prompt opens a second dialog). Changes are
  * saved by Save only. Registers window.openAiConfig.
  */

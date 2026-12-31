@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { settings } from '../api';
 
 /*
- * The library's currency (Settings → Printers → Filament settings), read once per page and
+ * The library's currency (Settings → Filament & Printers → Filament settings), read once per page and
  * again when it is saved. Prices and costs are shown in it; amounts are not converted.
  */
 

@@ -26,7 +26,7 @@ export function checkFile(
     return file.size > info.maxBytes ? { ok: false, reason: 'larger than the upload limit' } : { ok: true };
   }
   if (!info.extensions.includes(ext)) {
-    return { ok: false, reason: ext ? `${ext} files are not scanned (Settings → File Types)` : 'no file extension' };
+    return { ok: false, reason: ext ? `${ext} files are not scanned (Settings → Scanning → File Types)` : 'no file extension' };
   }
   if (file.size > info.maxBytes) return { ok: false, reason: 'larger than the upload limit' };
   // An archive is added as one model whatever its size (it is never opened).

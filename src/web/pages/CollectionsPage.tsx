@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, FolderHeart, Library, Pencil, Plus, Search, Share2, Trash2, X } from 'lucide-react';
 import { collections, type CollectionDetail, type CollectionModel, type CollectionSummary } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { StatusBadge, printStatusInfo } from '../components/Badge';
 import { Button, IconButton } from '../components/Button';
 import { EditOnly } from '../components/EditOnly';
@@ -78,20 +79,18 @@ function CollectionList() {
 
   return (
     <div className="jp-page__inner jp-collections">
-      <header className="jp-page__header jp-collections__header">
-        <div>
-          <h1 className="jp-page-title">Collections</h1>
-          <p className="jp-meta">
-            Groups of models from any folders: a project, a gift list, spare parts for a printer. A smart collection is a saved search (Save Search in the
-            library) and always shows what it finds.
-          </p>
-        </div>
-        <EditOnly>
-          <Button variant="primary" icon={Plus} id="jp-new-collection" onClick={newCollection}>
-            New Collection
-          </Button>
-        </EditOnly>
-      </header>
+      <PageHeader
+        title="Collections"
+        count={list && `${list.length} ${list.length === 1 ? 'collection' : 'collections'}`}
+        description="Sets of models from any folder: a project, a gift list, spare parts. A smart collection is a saved search that keeps itself up to date."
+        actions={
+          <EditOnly>
+            <Button variant="primary" icon={Plus} id="jp-new-collection" onClick={newCollection}>
+              New Collection
+            </Button>
+          </EditOnly>
+        }
+      />
       {error && (
         <EmptyState icon={FolderHeart} title="Could not load the collections" tone="danger">
           {error}
@@ -276,48 +275,49 @@ function CollectionView({ id }: { id: number }) {
       <button type="button" className="jp-link jp-collections__back" onClick={() => navigate('collections')}>
         <ArrowLeft size={14} aria-hidden="true" /> All collections
       </button>
-      <header className="jp-page__header jp-collections__header">
-        <div>
-          <h1 className="jp-page-title" id="jp-collection-title">
-            {detail?.name ?? ''}
-          </h1>
-          <p className="jp-meta">
-            {detail ? `${detail.models.length} ${detail.models.length === 1 ? 'model' : 'models'}` : ''}
-            {detail?.createdBy ? ` · made by ${detail.createdBy}` : ''}
-            {detail?.smart ? ' · a smart collection: the models its search finds' : ''}
-          </p>
-          {detail?.description && <p className="jp-collections__description">{detail.description}</p>}
-        </div>
-        {detail?.smart && (
-          <Button icon={Library} id="jp-collection-show-search" onClick={() => showSavedSearch(detail.query)}>
-            Show in Models
-          </Button>
-        )}
-        <EditOnly>
-          <div className="jp-collections__tools">
+      <PageHeader
+        titleId="jp-collection-title"
+        title={detail?.name ?? ''}
+        count={detail && `${detail.models.length} ${detail.models.length === 1 ? 'model' : 'models'}`}
+        description={[detail?.createdBy ? `Made by ${detail.createdBy}` : '', detail?.smart ? 'A smart collection: the models its search finds' : '']
+          .filter(Boolean)
+          .join(' · ')}
+        actions={
+          <>
             {detail?.smart && (
-              <Button icon={Search} onClick={useCurrentSearch} title="Replace this collection's search with the library's current one">
-                Use Current Search
+              <Button icon={Library} id="jp-collection-show-search" onClick={() => showSavedSearch(detail.query)}>
+                Show in Models
               </Button>
             )}
-            <Button
-              icon={Share2}
-              id="jp-share-collection"
-              disabled={!detail}
-              onClick={() => detail && window.openShare?.({ kind: 'collection', targetId: id }, detail.name)}
-            >
-              Share
-            </Button>
-            <Button icon={Pencil} onClick={rename} disabled={!detail}>
-              Rename
-            </Button>
-            <Button onClick={describe} disabled={!detail}>
-              Description
-            </Button>
-            <IconButton icon={Trash2} label="Delete this collection" onClick={remove} disabled={!detail} />
-          </div>
-        </EditOnly>
-      </header>
+            <EditOnly>
+              <div className="jp-collections__tools">
+                {detail?.smart && (
+                  <Button icon={Search} onClick={useCurrentSearch} title="Replace this collection's search with the library's current one">
+                    Use Current Search
+                  </Button>
+                )}
+                <Button
+                  icon={Share2}
+                  id="jp-share-collection"
+                  disabled={!detail}
+                  onClick={() => detail && window.openShare?.({ kind: 'collection', targetId: id }, detail.name)}
+                >
+                  Share
+                </Button>
+                <Button icon={Pencil} onClick={rename} disabled={!detail}>
+                  Rename
+                </Button>
+                <Button onClick={describe} disabled={!detail}>
+                  Description
+                </Button>
+                <IconButton icon={Trash2} label="Delete this collection" onClick={remove} disabled={!detail} />
+              </div>
+            </EditOnly>
+          </>
+        }
+      >
+        {detail?.description && <p className="jp-collections__description">{detail.description}</p>}
+      </PageHeader>
       {!detail && (
         <div className="jp-collections__grid">
           {[0, 1, 2, 3].map((i) => (

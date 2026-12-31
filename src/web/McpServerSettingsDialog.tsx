@@ -41,7 +41,7 @@ function CopyButton({ id, text, label }: { id: string; text: string; label: stri
 }
 
 /**
- * Settings → MCP Server → Settings: the endpoint URL, and the setup for the AI app the user picks
+ * Settings → Integrations → MCP Server → Settings: the endpoint URL, and the setup for the AI app the user picks
  * (Claude Code, Claude Desktop, Cursor, VS Code, or any other client), with this page's address
  * and the API token filled in. The endpoint is always on in the container. Registers
  * window.openMcpServerSettings.
@@ -91,7 +91,7 @@ export function McpServerSettingsDialog() {
           </p>
           <p className="setting-description">
             Connect an AI app (Claude Code, Claude Desktop, Cursor, VS Code, and similar) to search and update your library. Pick your app below and copy its
-            setup. The URL uses <code>https://</code> when TLS is enabled under Settings → Server → HTTPS / SSL.
+            setup. The URL uses <code>https://</code> when TLS is enabled under Settings → JusttPrint Backend → HTTPS / SSL.
           </p>
         </>
       }
@@ -141,8 +141,8 @@ export function McpServerSettingsDialog() {
             </p>
           )}
           <p className="setting-description">
-            This includes the API token (Settings → JusttPrint Backend Access), so keep it private. The agent can search the library, manage tags, find
-            duplicates, scan folders, update metadata, log prints, and set thumbnails.
+            This includes the API token (Settings → Users &amp; Access → JusttPrint Backend Access), so keep it private. The agent can search the library,
+            manage tags, find duplicates, scan folders, update metadata, log prints, and set thumbnails.
           </p>
           {info && info.tools.length > 0 && (
             <p id="mcp-server-tools" className="setting-description">

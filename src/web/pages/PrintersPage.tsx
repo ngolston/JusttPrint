@@ -14,6 +14,7 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import { library, printers as printerApi, type MaintenanceLog, type PrintActivity, type Printer, type PrinterReminder } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/Badge';
 import { Button, cx } from '../components/Button';
 import { EmptyState, Panel, Skeleton } from '../components/Panel';
@@ -105,7 +106,7 @@ function PrinterCard({
           <span className="jp-printer-card__prints">
             {prints.toLocaleString()} {prints === 1 ? 'print' : 'prints'}
           </span>
-          {printer.last_printed_at && <span className="jp-printer-card__prints">Last {timeAgo(printer.last_printed_at)}</span>}
+          {printer.last_printed_at && <span className="jp-printer-card__prints">Last print: {timeAgo(printer.last_printed_at)}</span>}
         </span>
       </button>
     </li>
@@ -229,9 +230,11 @@ function PrinterDetail({ printer, onDeleted, loads, live }: { printer: Printer; 
           </Prop>
           <Prop label="Prints">
             {(Number(printer.total_prints) || 0).toLocaleString()}
-            {printer.last_printed_at ? `, last ${timeAgo(printer.last_printed_at)}` : ''}
+            {printer.last_printed_at ? ` (last print: ${timeAgo(printer.last_printed_at)})` : ''}
           </Prop>
-          {Number(printer.print_hours) > 0 && <Prop label="Print hours">{Number(printer.print_hours).toLocaleString()} h</Prop>}
+          {Number(printer.print_hours) > 0 && (
+            <Prop label="Print hours">{Number(printer.print_hours).toLocaleString(undefined, { maximumFractionDigits: 1 })} h</Prop>
+          )}
           {printer.connection_type && printer.connection_type !== 'manual' && (
             <Prop label="Connection">
               {CONNECTION_LABELS[printer.connection_type] || printer.connection_type}
@@ -336,7 +339,9 @@ function PrinterDetail({ printer, onDeleted, loads, live }: { printer: Printer; 
                       void showModelDetails(event.filePath);
                     }}
                   >
-                    <span className="jp-printer-detail__item-title">{cardTitle({ filePath: event.filePath, fileName: event.fileName })}</span>
+                    <span className="jp-printer-detail__item-title">
+                      {cardTitle({ filePath: event.filePath, fileName: event.fileName, title: event.title })}
+                    </span>
                     <span className="jp-printer-detail__item-meta">{day(event.at)}</span>
                   </button>
                   <StatusBadge tone={outcome.tone} icon={outcome.icon}>
@@ -388,35 +393,32 @@ export function PrintersPage({ section }: { section: string }) {
 
   return (
     <div className="jp-page__inner jp-printers">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-page-title">Printers</h1>
-          <p className="jp-meta">
-            {list
-              ? `${list.length} ${list.length === 1 ? 'printer' : 'printers'}${due ? ` • ${due} with maintenance due` : ''}`
-              : 'Your printers, their web pages and maintenance.'}
-          </p>
-        </div>
-        <div className="jp-printers__header-actions">
-          {isAdmin && (
-            <Button
-              onClick={() => void importBambu()}
-              id="jp-import-bambu"
-              title="The printers on the Bambu Lab account JusttPrint is signed in with (Settings → Integrations → MakerWorld)"
-            >
-              Import from Bambu Lab
-            </Button>
-          )}
-          <EditOnly>
-            <Button icon={Package} onClick={() => window.openPartsStock?.()}>
-              Parts
-            </Button>
-            <Button variant="primary" icon={Plus} onClick={add} id="jp-add-printer">
-              Add Printer
-            </Button>
-          </EditOnly>
-        </div>
-      </header>
+      <PageHeader
+        title="Printers"
+        count={list && `${list.length} ${list.length === 1 ? 'printer' : 'printers'}${due ? ` • ${due} with maintenance due` : ''}`}
+        description="What each printer is doing, the spools loaded in it, and its maintenance. Pick one to see its details."
+        actions={
+          <>
+            {isAdmin && (
+              <Button
+                onClick={() => void importBambu()}
+                id="jp-import-bambu"
+                title="The printers on the Bambu Lab account JusttPrint is signed in with (Settings → Integrations → MakerWorld)"
+              >
+                Import from Bambu Lab
+              </Button>
+            )}
+            <EditOnly>
+              <Button icon={Package} onClick={() => window.openPartsStock?.()}>
+                Parts
+              </Button>
+              <Button variant="primary" icon={Plus} onClick={add} id="jp-add-printer">
+                Add Printer
+              </Button>
+            </EditOnly>
+          </>
+        }
+      />
       {!list ? (
         <div className="jp-home__skeleton">
           <Skeleton height={88} />

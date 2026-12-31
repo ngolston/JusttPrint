@@ -20,6 +20,7 @@ import {
   Brush,
   ClipboardList,
   Copy,
+  CircleUserRound,
   Cpu,
   Database,
   Globe,
@@ -88,10 +89,8 @@ export interface NavItem {
   page?: PageId;
   /** Otherwise an action (most still open dialogs). */
   run?: () => void;
-  /** One line on what it is, under its name in a fly-out menu. */
+  /** One line on what it is (the sidebar's tooltip, a menu's second line). */
   description?: string;
-  /** The pages in its fly-out menu (Models: Collections, Categories, Tags, Duplicates). */
-  children?: NavItem[];
   /** Old menu bar labels this item replaces. */
   replaces?: string[];
   /** The least role that sees it (default viewer). */
@@ -106,20 +105,23 @@ export async function scanLibrary() {
   else await scanDirectory();
 }
 
-/**
- * The sidebar, a rail of five: each name opens its page, and Models, Printing and Settings have a
- * fly-out menu with the pages under them. Printing opens Printers.
- */
-export const NAV: NavItem[] = [
-  { id: 'home', label: 'Home', icon: Home, page: 'home' },
+/** A part of the sidebar: its heading (Home and Settings have none) and its pages. */
+export interface NavSection {
+  id: string;
+  label?: string;
+  items: NavItem[];
+}
+
+/** The sidebar: every page, one click away, under the same Library and Printing headings as Settings. */
+export const NAV: NavSection[] = [
+  { id: 'home', items: [{ id: 'home', label: 'Home', description: 'Your library and printers at a glance.', icon: Home, page: 'home' }] },
   {
-    id: 'models',
-    label: 'Models',
-    icon: Library,
-    page: 'models',
-    children: [
+    id: 'library',
+    label: 'Library',
+    items: [
+      { id: 'models', label: 'Models', description: 'Every model in your library.', icon: Library, page: 'models' },
       { id: 'collections', label: 'Collections', description: 'Your saved sets of models.', icon: FolderHeart, page: 'collections' },
-      { id: 'categories', label: 'Categories', description: 'A Category and Subcategory for every model.', icon: Shapes, page: 'categories' },
+      { id: 'categories', label: 'Categories', description: 'Browse models by what they are.', icon: Shapes, page: 'categories' },
       {
         id: 'tags',
         label: 'Tags',
@@ -132,21 +134,19 @@ export const NAV: NavItem[] = [
       {
         id: 'duplicates',
         label: 'Duplicates',
-        description: 'Find the same model twice.',
+        description: 'Find models you have twice.',
         icon: Copy,
         page: 'duplicates',
         replaces: ['De-Dup'],
         role: 'editor'
-      }
+      },
+      { id: 'history', label: 'History', description: 'What changed, and who changed it.', icon: History, page: 'history' }
     ]
   },
-  { id: 'filament', label: 'Filament', icon: CircleDot, page: 'filament' },
   {
     id: 'printing',
     label: 'Printing',
-    icon: Printer,
-    page: 'printers',
-    children: [
+    items: [
       { id: 'queue', label: 'Queue', description: 'What you print next.', icon: ListChecks, page: 'queue' },
       {
         id: 'printers',
@@ -156,29 +156,56 @@ export const NAV: NavItem[] = [
         page: 'printers',
         replaces: ['Printer Manager']
       },
+      { id: 'filament', label: 'Filament', description: 'Your spools and how much is left.', icon: CircleDot, page: 'filament' },
       { id: 'stats', label: 'Statistics', description: 'Prints, time and filament used.', icon: BarChart3, page: 'stats' }
     ]
   },
-  {
-    id: 'settings',
-    label: 'Settings',
-    icon: Settings,
-    page: 'settings',
-    children: [{ id: 'history', label: 'History', description: 'What changed, and who changed it.', icon: History, page: 'history' }]
-  }
+  { id: 'settings', items: [{ id: 'settings', label: 'Settings', description: 'Set up JusttPrint, and Help.', icon: Settings, page: 'settings' }] }
 ];
 
 /** The Models page's Tools menu: actions that run at once (or open their dialog). */
 export const MODEL_TOOLS: NavItem[] = [
   // Runs Organize at once (upload/inbox.ts), with its settings (Settings → Scanning → Organize).
-  { id: 'organize', label: 'Organize', icon: FolderTree, run: () => void runOrganize(), replaces: ['Organize Library'], role: 'editor' },
-  { id: 'scan', label: 'Scan Library', icon: ScanSearch, run: () => void scanLibrary(), role: 'editor' },
+  {
+    id: 'organize',
+    label: 'Organize',
+    description: 'File new uploads into their folders.',
+    icon: FolderTree,
+    run: () => void runOrganize(),
+    replaces: ['Organize Library'],
+    role: 'editor'
+  },
+  { id: 'scan', label: 'Scan Library', description: 'Look for new and changed files now.', icon: ScanSearch, run: () => void scanLibrary(), role: 'editor' },
   // Tags models now (tags/AiTagRunDialog.tsx); without an AI service, its settings open.
-  { id: 'ai', label: 'AI Tagging', icon: Sparkles, run: open('openAiTagging'), replaces: ['AI Config'], role: 'admin' }
+  {
+    id: 'ai',
+    label: 'AI Tagging',
+    description: 'Let the AI suggest tags for your models.',
+    icon: Sparkles,
+    run: open('openAiTagging'),
+    replaces: ['AI Config'],
+    role: 'admin'
+  },
+  {
+    id: 'roulette',
+    label: 'Print Roulette',
+    description: 'Not sure what to print? Pick one at random.',
+    icon: Shuffle,
+    run: inLibrary('Print Roulette'),
+    replaces: ['Print Roulette']
+  },
+  {
+    id: 'entire',
+    label: 'View Entire Library',
+    description: 'Clear every filter and show all models.',
+    icon: Library,
+    run: inLibrary('View Entire Library'),
+    replaces: ['View Entire Library']
+  }
 ];
 
-/** Every sidebar entry, the ones in fly-out menus too. */
-export const navItems = (items: NavItem[] = NAV): NavItem[] => items.flatMap((item) => [item, ...(item.children ?? [])]);
+/** Every sidebar entry, without the headings. */
+export const navItems = (sections: NavSection[] = NAV): NavItem[] => sections.flatMap((section) => section.items);
 
 export interface SettingsItem {
   id: string;
@@ -188,6 +215,8 @@ export interface SettingsItem {
   run: () => void;
   replaces?: string[];
   danger?: boolean;
+  /** Other words people may search for (Find a setting). */
+  keywords?: string;
   /** A settings form shown inside the Settings page: its dialog's id and the global that opens it. */
   embed?: { dialog: string; open: string };
   /** The least role that sees it (default admin: settings change the whole server). */
@@ -197,6 +226,10 @@ export interface SettingsItem {
 export interface SettingsGroup {
   id: string;
   label: string;
+  /** The heading the group is listed under: You, Library, Printing, Server. */
+  section: string;
+  /** One line on what the group is for, under its name. */
+  description: string;
   /** Shown beside the group in the Settings page's list. */
   icon: LucideIcon;
   items: SettingsItem[];
@@ -206,82 +239,118 @@ export const SETTINGS: SettingsGroup[] = [
   {
     id: 'appearance',
     label: 'Appearance',
+    section: 'You',
+    description: 'How JusttPrint looks.',
     icon: Brush,
     items: [
       {
         id: 'theme',
+        keywords: 'dark light color scheme background lighting thumbnail',
         label: 'Theme',
-        description: 'Your color scheme; for admins also the model color, lighting and background of thumbnails.',
+        description: 'Light or dark for you. Admins also set the color, lighting and background of model thumbnails.',
         icon: Brush,
         run: menu('Theme'),
         replaces: ['Theme'],
         embed: { dialog: 'settings-dialog', open: 'openThemeSettings' },
         role: 'viewer'
+      }
+    ]
+  },
+  {
+    id: 'account',
+    label: 'My Account',
+    section: 'You',
+    description: 'Your own sign-in, alerts and password. Nobody else is affected.',
+    icon: CircleUserRound,
+    items: [
+      {
+        id: 'sign-in-security',
+        keywords: '2fa two-factor totp api keys devices sessions',
+        label: 'Sign-in & security',
+        description: 'Two-factor sign-in, the devices you are signed in on, and your API keys.',
+        icon: ShieldCheck,
+        run: open('openSignInSecurity'),
+        embed: { dialog: 'sign-in-security-dialog', open: 'openSignInSecurity' },
+        role: 'viewer'
       },
       {
-        id: 'install',
-        label: 'Install App',
-        description: 'Add JusttPrint to your home screen or desktop.',
-        icon: Smartphone,
-        run: open('openInstallApp'),
+        id: 'my-alerts',
+        keywords: 'notifications email discord quiet hours digest bell',
+        label: 'My alerts',
+        description: 'Which alerts reach you, and where: the bell, email or Discord. Also quiet hours and a weekly digest.',
+        icon: BellRing,
+        run: open('openMyAlerts'),
+        embed: { dialog: 'my-alerts-dialog', open: 'openMyAlerts' },
         role: 'viewer'
-      }
+      },
+      {
+        id: 'password',
+        keywords: 'login',
+        label: 'Change Password',
+        description: 'Change the password you log in with.',
+        icon: KeyRound,
+        run: open('openChangePassword'),
+        role: 'viewer'
+      },
+      { id: 'logout', label: 'Log Out', description: 'Log out of this browser.', icon: LogOut, run: menu('Log Out'), replaces: ['Log Out'], role: 'viewer' }
     ]
   },
   {
     id: 'library',
     label: 'Library',
+    section: 'Library',
+    description: 'How full your library is, and tools to tidy it.',
     icon: Library,
     items: [
       {
-        id: 'metadata',
-        label: 'Metadata Manager',
-        description: 'Rename or remove designers, licenses and titles across the library.',
-        icon: FileCog,
-        run: menu('Metadata Manager'),
-        replaces: ['Metadata Manager'],
-        role: 'editor'
-      },
-      {
         id: 'stats',
         label: 'Library Stats',
-        description: 'Model counts, sizes and how complete the metadata is.',
+        description: 'How many models you have, their sizes, and which details are still missing.',
         icon: Database,
         run: menu('Library Stats'),
         replaces: ['Library Stats'],
         role: 'viewer'
       },
       {
-        id: 'entire',
-        label: 'View Entire Library',
-        description: 'Clear every filter and show all models.',
-        icon: Library,
-        run: inLibrary('View Entire Library'),
-        replaces: ['View Entire Library'],
-        role: 'viewer'
-      },
-      {
-        id: 'roulette',
-        label: 'Print Roulette',
-        description: 'Pick random models to print.',
-        icon: Shuffle,
-        run: inLibrary('Print Roulette'),
-        replaces: ['Print Roulette'],
-        role: 'viewer'
+        id: 'metadata',
+        label: 'Metadata Manager',
+        description: 'Rename or remove designers, licenses and titles across every model at once.',
+        icon: FileCog,
+        run: menu('Metadata Manager'),
+        replaces: ['Metadata Manager'],
+        role: 'editor'
       },
       {
         id: 'clear-new',
         label: 'Clear New Flag',
-        description: 'Mark every model as seen.',
+        description: 'Take the New badge off every model.',
         icon: RotateCcw,
         run: menu('Clear New Flag'),
         replaces: ['Clear New Flag'],
         role: 'editor'
       },
       {
+        id: 'missing',
+        label: 'Generate Missing Thumbnails',
+        description: 'Make pictures for the models that have none.',
+        icon: Image,
+        run: menu('Generate Missing Thumbnails'),
+        replaces: ['Generate Missing Thumbnails'],
+        role: 'editor'
+      },
+      {
+        id: 'regenerate',
+        label: 'Regenerate Thumbnails',
+        description: 'Make every picture again, for example after changing the thumbnail colors. Takes a while.',
+        icon: Image,
+        run: menu('Regenerate Thumbnails'),
+        replaces: ['Regenerate Thumbnails'],
+        role: 'editor'
+      },
+      {
         id: 'purge',
         label: 'Purge Models',
-        description: 'Remove models of chosen file types from the library.',
+        description: 'Remove models of chosen file types from the library. You choose the types before anything is removed.',
         icon: Trash2,
         run: menu('Purge Models'),
         replaces: ['Purge Models'],
@@ -290,30 +359,17 @@ export const SETTINGS: SettingsGroup[] = [
     ]
   },
   {
-    id: 'sharing',
-    label: 'Sharing',
-    icon: Link2,
-    items: [
-      {
-        id: 'links',
-        label: 'Share Links',
-        description: 'Every read-only link to a model or collection, and turning them off.',
-        icon: Link2,
-        run: open('openShareLinks'),
-        embed: { dialog: 'share-links-dialog', open: 'openShareLinks' },
-        role: 'editor'
-      }
-    ]
-  },
-  {
     id: 'scanning',
     label: 'Scanning',
+    section: 'Library',
+    description: 'Where your models are, and what gets added to the library.',
     icon: ScanSearch,
     items: [
       {
         id: 'stl-home',
+        keywords: 'folders directory watch schedule path',
         label: 'STL Home',
-        description: 'The folders that hold your models.',
+        description: 'The folders your models are in. Start here: JusttPrint scans them and keeps watching for new files.',
         icon: HardDrive,
         run: menu('STL Home'),
         replaces: ['STL Home'],
@@ -321,16 +377,18 @@ export const SETTINGS: SettingsGroup[] = [
       },
       {
         id: 'organize',
+        keywords: 'upload folder destination structure',
         label: 'Organize',
-        description: 'The scanned directory (Upload folder), the destination, the folder structure and what Organize does.',
+        description: 'Where uploads arrive, where Organize files them, and how the folders are named.',
         icon: FolderInput,
         run: open('openOrganizeSettings'),
         embed: { dialog: 'organize-settings-dialog', open: 'openOrganizeSettings' }
       },
       {
         id: 'file-types',
+        keywords: 'extensions stl 3mf obj step exclude skip',
         label: 'File Types',
-        description: 'Extra file types to scan, folders to skip, and what 3MF metadata fills in.',
+        description: 'Which file types a scan adds, which folders it skips, and what it reads from 3MF files.',
         icon: Box,
         run: menu('File Type'),
         replaces: ['File Type'],
@@ -338,8 +396,9 @@ export const SETTINGS: SettingsGroup[] = [
       },
       {
         id: 'performance',
+        keywords: 'max size limit mb performance',
         label: 'File Size',
-        description: 'The largest file a scan adds to the library.',
+        description: 'The largest file a scan adds. Raise it if big models do not show up.',
         icon: Gauge,
         run: menu('Performance'),
         replaces: ['Performance'],
@@ -348,7 +407,7 @@ export const SETTINGS: SettingsGroup[] = [
       {
         id: 'scan-folder',
         label: 'Scan a Folder',
-        description: 'Scan one folder once, outside STL Home.',
+        description: 'Add the models of one folder once, without watching it.',
         icon: Scan,
         run: menu('Scan Directory'),
         replaces: ['Scan Directory']
@@ -356,14 +415,53 @@ export const SETTINGS: SettingsGroup[] = [
     ]
   },
   {
+    id: 'ai',
+    label: 'AI Tagging',
+    section: 'Library',
+    description: 'The AI that tags and categorizes models. Optional.',
+    icon: Sparkles,
+    items: [
+      {
+        id: 'ai',
+        keywords: 'openai puter ollama lm studio key model prompt categories',
+        label: 'AI Tagging',
+        description: 'Choose the AI service that suggests tags and categories from pictures of your models.',
+        icon: Sparkles,
+        run: menu('AI Config'),
+        embed: { dialog: 'ai-config-dialog', open: 'openAiConfig' }
+      }
+    ]
+  },
+  {
+    id: 'sharing',
+    label: 'Sharing',
+    section: 'Library',
+    description: 'Links that show a model or collection to people without an account.',
+    icon: Link2,
+    items: [
+      {
+        id: 'links',
+        label: 'Share Links',
+        description: 'Every read-only link you have made to a model or collection. Turn one off to stop it working.',
+        icon: Link2,
+        run: open('openShareLinks'),
+        embed: { dialog: 'share-links-dialog', open: 'openShareLinks' },
+        role: 'editor'
+      }
+    ]
+  },
+  {
     id: 'slicer',
     label: 'Slicer',
+    section: 'Printing',
+    description: 'What Open in Slicer starts on your computer.',
     icon: Box,
     items: [
       {
         id: 'slicers',
+        keywords: 'orcaslicer bambu studio prusaslicer cura helper plugin',
         label: 'Slicers',
-        description: 'OrcaSlicer (no helper needed), or other slicers through the helper on each computer.',
+        description: 'What Open in Slicer starts. OrcaSlicer works right away; other slicers need the helper on each computer.',
         icon: Wrench,
         run: menu('Slicer'),
         replaces: ['Slicer'],
@@ -373,29 +471,16 @@ export const SETTINGS: SettingsGroup[] = [
   },
   {
     id: 'printers',
-    label: 'Printers',
+    label: 'Filament & Printers',
+    section: 'Printing',
+    description: 'Prices, units, low-stock alerts and the filament catalogue.',
     icon: Printer,
     items: [
       {
-        id: 'printers',
-        label: 'Printers',
-        description: 'Your printers, their web pages and maintenance reminders.',
-        icon: Printer,
-        run: () => navigate('printers'),
-        role: 'viewer'
-      },
-      {
-        id: 'filament',
-        label: 'Filament',
-        description: 'Your spools, how much is left, where they are, drying, and the Spoolman import.',
-        icon: CircleDot,
-        run: () => navigate('filament'),
-        role: 'viewer'
-      },
-      {
         id: 'filament-settings',
+        keywords: 'currency price electricity units grams ounces celsius fahrenheit date format',
         label: 'Filament settings',
-        description: 'The currency, units (weight, temperature, length) and date format for spools, prices and prints.',
+        description: 'Currency, electricity price, units and the date format for spools, prices and prints.',
         icon: Coins,
         run: open('openFilamentSettings'),
         embed: { dialog: 'filament-settings-dialog', open: 'openFilamentSettings' },
@@ -403,17 +488,44 @@ export const SETTINGS: SettingsGroup[] = [
       },
       {
         id: 'alerts',
+        keywords: 'low stock discord email smtp webhook notifications',
         label: 'Alerts & webhooks',
-        description: 'When spools run low (rules), Discord and email for the alerts, and webhooks.',
+        description: 'When a spool counts as running low, and where alerts go: Discord, email or a webhook.',
         icon: BellRing,
         run: open('openAlertsSettings'),
         embed: { dialog: 'alerts-settings-dialog', open: 'openAlertsSettings' },
         role: 'admin'
       },
       {
+        id: 'catalog-sources',
+        keywords: 'spoolmandb brands filaments',
+        label: 'Filament catalogue',
+        description: 'The list Add from catalogue searches. Download SpoolmanDB here for more brands.',
+        icon: BookOpen,
+        run: open('openCatalogSources'),
+        embed: { dialog: 'catalog-sources-dialog', open: 'openCatalogSources' },
+        role: 'admin'
+      },
+      {
+        id: 'printers',
+        label: 'Printers',
+        description: 'Add printers and see their status, loaded spools and maintenance.',
+        icon: Printer,
+        run: () => navigate('printers'),
+        role: 'viewer'
+      },
+      {
+        id: 'filament',
+        label: 'Filament',
+        description: 'Your spools: how much is left, where they are, and drying.',
+        icon: CircleDot,
+        run: () => navigate('filament'),
+        role: 'viewer'
+      },
+      {
         id: 'parts',
         label: 'Parts Manager',
-        description: 'Spare parts stock for your printers.',
+        description: 'Spare parts you keep for your printers, and how many are left.',
         icon: Package,
         run: menu('Parts Manager'),
         replaces: ['Parts Manager'],
@@ -424,86 +536,98 @@ export const SETTINGS: SettingsGroup[] = [
   {
     id: 'integrations',
     label: 'Integrations',
+    section: 'Server',
+    description: 'Connect model sites and other apps.',
     icon: Globe,
     items: [
       {
+        id: 'makerworld',
+        keywords: 'bambu lab account login translate translation',
+        label: 'MakerWorld',
+        description: 'Sign in to download MakerWorld models, and choose how their names are translated to English.',
+        icon: Globe,
+        run: open('openMakerWorldSettings'),
+        embed: { dialog: 'makerworld-settings-dialog', open: 'openMakerWorldSettings' }
+      },
+      {
         id: 'thingiverse',
+        keywords: 'token download',
         label: 'Thingiverse',
-        description: 'The API token Add Links downloads Thingiverse files with.',
+        description: 'Lets Add Links download files from Thingiverse. Needs a free API token.',
         icon: KeyRound,
         run: open('openThingiverseSettings'),
         embed: { dialog: 'thingiverse-settings-dialog', open: 'openThingiverseSettings' }
       },
       {
-        id: 'catalog-sources',
-        label: 'Filament catalogue',
-        description: 'What Add from catalogue searches: the bundled catalogue, and SpoolmanDB when downloaded.',
-        icon: BookOpen,
-        run: open('openCatalogSources'),
-        embed: { dialog: 'catalog-sources-dialog', open: 'openCatalogSources' },
-        role: 'admin'
-      },
-      {
         id: 'home-assistant',
         label: 'Home Assistant',
-        description: 'A sensor per spool in Home Assistant: grams left, material, color and when it runs out.',
+        description: 'Shows each spool as a sensor in Home Assistant, with the grams left.',
         icon: Home,
         run: open('openHomeAssistant'),
         embed: { dialog: 'home-assistant-dialog', open: 'openHomeAssistant' },
         role: 'admin'
       },
       {
-        id: 'filamenthub',
-        label: 'Import from FilamentHub',
-        description: 'Bring over FilamentHub’s spools, filaments, printers, prints and alerts from its database or a backup.',
-        icon: Upload,
-        run: open('openFilamentHubImport'),
-        embed: { dialog: 'filamenthub-import-dialog', open: 'openFilamentHubImport' },
-        role: 'admin'
-      },
-      {
-        id: 'makerworld',
-        label: 'MakerWorld',
-        description: 'The sign-in for downloads, and English names for MakerWorld files.',
-        icon: Globe,
-        run: open('openMakerWorldSettings'),
-        embed: { dialog: 'makerworld-settings-dialog', open: 'openMakerWorldSettings' }
-      },
-      {
         id: 'mcp',
+        keywords: 'claude cursor api token',
         label: 'MCP Server',
-        description: 'Connect an AI app (Claude, Cursor, VS Code) to your library.',
+        description: 'Let an AI app (Claude, Cursor, VS Code) search and update your library.',
         icon: Cpu,
         run: open('openMcpServerSettings'),
         replaces: ['Settings'],
         embed: { dialog: 'mcp-server-settings-dialog', open: 'openMcpServerSettings' }
+      },
+      {
+        id: 'filamenthub',
+        label: 'Import from FilamentHub',
+        description: 'Moving from FilamentHub? Bring over its spools, printers, prints and alerts.',
+        icon: Upload,
+        run: open('openFilamentHubImport'),
+        embed: { dialog: 'filamenthub-import-dialog', open: 'openFilamentHubImport' },
+        role: 'admin'
       }
     ]
   },
   {
-    id: 'ai',
-    label: 'AI',
-    icon: Sparkles,
+    id: 'authentication',
+    label: 'Users & Access',
+    section: 'Server',
+    description: 'The people and apps that may use this library.',
+    icon: UserCog,
     items: [
       {
-        id: 'ai',
-        label: 'AI Tagging',
-        description: 'AI service, model, and how tags are generated.',
-        icon: Sparkles,
-        run: menu('AI Config'),
-        embed: { dialog: 'ai-config-dialog', open: 'openAiConfig' }
+        id: 'users',
+        keywords: 'accounts roles guest viewer editor admin permissions',
+        label: 'Users',
+        description: 'Who can log in, and what each person may do.',
+        icon: UserCog,
+        run: open('openUsers'),
+        embed: { dialog: 'users-dialog', open: 'openUsers' }
+      },
+      {
+        id: 'access',
+        keywords: 'api token scripts',
+        label: 'JusttPrint Backend Access',
+        description: 'The API token that lets MCP clients and scripts in as an admin.',
+        icon: KeyRound,
+        run: menu('JusttPrint Backend Access'),
+        replaces: ['JusttPrint Backend Access'],
+        embed: { dialog: 'server-access-dialog', open: 'openServerAccess' }
       }
     ]
   },
   {
     id: 'server',
     label: 'JusttPrint Backend',
+    section: 'Server',
+    description: 'The part of JusttPrint that runs in your container: its address and restarting it.',
     icon: Cpu,
     items: [
       {
         id: 'https',
+        keywords: 'ssl tls certificate port lets encrypt',
         label: 'HTTPS / SSL',
-        description: 'Listen port and certificates.',
+        description: 'The port JusttPrint listens on, and a certificate for a secure https:// address.',
         icon: ShieldCheck,
         run: menu('HTTPS / SSL'),
         replaces: ['HTTPS / SSL'],
@@ -512,7 +636,7 @@ export const SETTINGS: SettingsGroup[] = [
       {
         id: 'restart',
         label: 'Restart JusttPrint Backend',
-        description: 'Disconnects everyone for a moment.',
+        description: 'Needed after some changes. Disconnects everyone for a moment.',
         icon: RefreshCw,
         run: menu('Restart JusttPrint Backend'),
         replaces: ['Restart JusttPrint Backend']
@@ -520,122 +644,28 @@ export const SETTINGS: SettingsGroup[] = [
     ]
   },
   {
-    id: 'authentication',
-    label: 'Authentication',
-    icon: ShieldCheck,
-    items: [
-      {
-        id: 'users',
-        label: 'Users',
-        description: 'Who can log in, and what each one may do.',
-        icon: UserCog,
-        run: open('openUsers'),
-        embed: { dialog: 'users-dialog', open: 'openUsers' }
-      },
-      {
-        id: 'sign-in-security',
-        label: 'Sign-in & security',
-        description: 'Two-factor sign-in, where you are signed in, and your API keys.',
-        icon: ShieldCheck,
-        run: open('openSignInSecurity'),
-        embed: { dialog: 'sign-in-security-dialog', open: 'openSignInSecurity' },
-        role: 'viewer'
-      },
-      {
-        id: 'my-alerts',
-        label: 'My alerts',
-        description: 'Which alerts reach you in the bell, by email and on Discord; quiet hours; a weekly digest.',
-        icon: BellRing,
-        run: open('openMyAlerts'),
-        embed: { dialog: 'my-alerts-dialog', open: 'openMyAlerts' },
-        role: 'viewer'
-      },
-      {
-        id: 'password',
-        label: 'Change Password',
-        description: 'Change the password you log in with.',
-        icon: KeyRound,
-        run: open('openChangePassword'),
-        role: 'viewer'
-      },
-      {
-        id: 'access',
-        label: 'JusttPrint Backend Access',
-        description: 'The API token for MCP clients and scripts.',
-        icon: KeyRound,
-        run: menu('JusttPrint Backend Access'),
-        replaces: ['JusttPrint Backend Access'],
-        embed: { dialog: 'server-access-dialog', open: 'openServerAccess' }
-      },
-      { id: 'logout', label: 'Log Out', description: 'Log out of this browser.', icon: LogOut, run: menu('Log Out'), replaces: ['Log Out'], role: 'viewer' }
-    ]
-  },
-  {
     id: 'backup',
     label: 'Backup',
+    section: 'Server',
+    description: 'Keep copies of your library’s details, and put one back.',
     icon: Archive,
     items: [
       {
         id: 'backup',
+        keywords: 'restore export import versions schedule database',
         label: 'Backup and Restore',
-        description: 'Back up the library database or restore one.',
+        description: 'Automatic backups of your library’s details, and restoring one.',
         icon: Archive,
         run: menu('Backup/Restore'),
         replaces: ['Backup/Restore'],
         embed: { dialog: 'backup-restore-dialog', open: 'openBackupRestore' }
       }
     ]
-  },
-  {
-    id: 'advanced',
-    label: 'Advanced',
-    icon: Wrench,
-    items: [
-      {
-        id: 'regenerate',
-        label: 'Regenerate Thumbnails',
-        description: 'Render every thumbnail again.',
-        icon: Image,
-        run: menu('Regenerate Thumbnails'),
-        replaces: ['Regenerate Thumbnails'],
-        role: 'editor'
-      },
-      {
-        id: 'missing',
-        label: 'Generate Missing Thumbnails',
-        description: 'Render thumbnails for models without one.',
-        icon: Image,
-        run: menu('Generate Missing Thumbnails'),
-        replaces: ['Generate Missing Thumbnails'],
-        role: 'editor'
-      },
-      {
-        id: 'report',
-        label: 'System Report',
-        description: 'JusttPrint backend, GPU and database details for troubleshooting.',
-        icon: ClipboardList,
-        run: menu('System Report'),
-        replaces: ['System Report']
-      }
-    ]
-  },
-  {
-    id: 'about',
-    label: 'About',
-    icon: Info,
-    items: [
-      {
-        id: 'about',
-        label: 'About JusttPrint',
-        description: 'Version, updates and license.',
-        icon: Info,
-        run: menu('About'),
-        replaces: ['About'],
-        role: 'viewer'
-      }
-    ]
   }
 ];
+
+/** Groups that were renamed, split or merged: their old addresses (#/settings/advanced) still open the right one. */
+export const SETTINGS_MOVED: Record<string, string> = { authentication: 'account', advanced: 'library', about: 'help' };
 
 export const HELP: SettingsItem[] = [
   { id: 'whats-new', label: "What's New", description: 'The changes in this version.', icon: Gift, run: open('openWhatsNew') },
@@ -671,13 +701,15 @@ export const HELP: SettingsItem[] = [
     description: 'Details to include when reporting a problem.',
     icon: ClipboardList,
     run: menu('System Report'),
+    replaces: ['System Report'],
     role: 'admin'
   },
-  { id: 'about', label: 'About JusttPrint', description: 'Version, updates and license.', icon: Info, run: menu('About') }
+  { id: 'about', label: 'About JusttPrint', description: 'Version, updates and license.', icon: Info, run: menu('About'), replaces: ['About'] }
 ];
 
 /** The account button in the top bar. */
 export const ACCOUNT: SettingsItem[] = [
+  { id: 'account', label: 'My Account', description: '', icon: CircleUserRound, run: () => navigate('settings', 'account'), role: 'viewer' },
   { id: 'password', label: 'Change Password', description: '', icon: KeyRound, run: open('openChangePassword'), role: 'viewer' },
   { id: 'users', label: 'Users', description: '', icon: UserCog, run: () => navigate('settings', 'authentication') },
   { id: 'access', label: 'JusttPrint Backend Access', description: '', icon: KeyRound, run: menu('JusttPrint Backend Access') },
@@ -686,9 +718,9 @@ export const ACCOUNT: SettingsItem[] = [
 
 const allowed = (role: string | null | undefined) => (item: NavItem) => roleAllows(role, item.role || 'viewer');
 
-/** Sidebar entries the user's role may use (none before anyone logs in). */
-export const navFor = (role: string | null | undefined): NavItem[] =>
-  role ? NAV.filter(allowed(role)).map((item) => (item.children ? { ...item, children: item.children.filter(allowed(role)) } : item)) : [];
+/** The sidebar's sections with the entries the user's role may use (none before anyone logs in). */
+export const navFor = (role: string | null | undefined): NavSection[] =>
+  role ? NAV.map((section) => ({ ...section, items: section.items.filter(allowed(role)) })).filter((section) => section.items.length > 0) : [];
 
 /** The Models page's tools the user's role may use. */
 export const toolsFor = (role: string | null | undefined): NavItem[] => (role ? MODEL_TOOLS.filter(allowed(role)) : []);

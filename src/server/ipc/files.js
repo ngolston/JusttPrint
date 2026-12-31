@@ -264,7 +264,7 @@ ipcMain.handle('get-file-stats', getFileStatsHandler);
 ipcMain.handle('delete-models', async (event, filePaths, mode) => {
   const user = event && event.user;
   if (mode === 'disk' && user && !require('../users').canDeleteFiles(user)) {
-    throw new Error('Deleting files from disk is for admins and the editors allowed to (Settings → Users)');
+    throw new Error('Deleting files from disk is for admins and the editors allowed to (Settings → Users & Access → Users)');
   }
   return require('../delete-models').deleteModels(filePaths, mode);
 });

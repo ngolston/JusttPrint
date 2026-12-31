@@ -92,7 +92,7 @@
 }
 .jp-tile-figure__value--lg {
   font-size: 44px;
-  line-height: 1;
+  line-height: 1.25;
 }
 .jp-tile-figure__label {
   font-size: var(--jp-text-meta);
@@ -145,7 +145,7 @@
 .jp-spool-ring--low {
   --jp-ring-fill: var(--jp-accent-tint);
 }
-.jp-spool-ring--empty {
+.jp-spool-ring--critical {
   --jp-ring-fill: var(--jp-accent);
 }
 .jp-spool-ring--on-ink {

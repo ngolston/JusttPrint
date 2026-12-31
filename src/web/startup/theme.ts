@@ -1,5 +1,5 @@
 /**
- * The UI's color scheme: light, dark or the system's, saved as uiColorScheme under Settings → Theme,
+ * The UI's color scheme: light, dark or the system's, saved as uiColorScheme under Settings → Appearance → Theme,
  * each person their own. The accent is coral in both (tokens.css); the accent themes of 9.x
  * (uiTheme) are gone.
  */

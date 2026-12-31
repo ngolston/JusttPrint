@@ -200,6 +200,7 @@
   font-size: 13px;
 }
 .jp-edit__chip button {
+  margin: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -238,6 +239,7 @@
 }
 .jp-edit__star,
 .jp-edit__star-clear {
+  margin: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;

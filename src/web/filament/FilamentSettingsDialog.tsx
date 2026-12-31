@@ -14,7 +14,7 @@ declare global {
 }
 
 /*
- * Settings → Printers → Filament settings (docs/merge-10.md, Phase 10): the currency spool prices
+ * Settings → Filament & Printers → Filament settings (docs/merge-10.md, Phase 10): the currency spool prices
  * are in, used for prices, the reorder list, what the spools are worth and the cost on
  * Statistics. Amounts are not converted. Admins only.
  */

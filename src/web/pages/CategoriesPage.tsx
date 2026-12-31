@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { ChevronRight, Library, Shapes, Sparkles, Square, Tags, WandSparkles } from 'lucide-react';
 import { categories as categoryApi, type Category, type CategoryScan } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { Button, IconButton } from '../components/Button';
 import { EmptyState, Panel, ProgressBar, Skeleton } from '../components/Panel';
 import { applyFilterChange } from '../filters/search';
@@ -310,21 +311,18 @@ export function CategoriesPage() {
 
   return (
     <div className="jp-page__inner jp-tags jp-categories">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-page-title">Categories</h1>
-          <p className="jp-meta">
-            {data && allGroups
-              ? `${allGroups.length} categories, ${data.categories.length - allGroups.length} subcategories • ${models(data.uncategorized)} without a Subcategory`
-              : 'Every model has a Category and a Subcategory.'}
-          </p>
-        </div>
-        {canEdit && (
-          <Button icon={Sparkles} onClick={() => window.openAiConfig?.()}>
-            AI Service
-          </Button>
-        )}
-      </header>
+      <PageHeader
+        title="Categories"
+        count={data && allGroups && `${allGroups.length} categories, ${data.categories.length - allGroups.length} subcategories`}
+        description="Browse models by what they are. Every model has one Category and Subcategory; click one to see its models."
+        actions={
+          canEdit && (
+            <Button icon={Sparkles} onClick={() => window.openAiConfig?.()}>
+              AI Service
+            </Button>
+          )
+        }
+      />
 
       {canEdit && data && <ScanPanel uncategorized={data.uncategorized} />}
 
@@ -354,7 +352,7 @@ export function CategoriesPage() {
               </EmptyState>
             </Panel>
           )}
-          <ul className="jp-card jp-tags__list" aria-label="Categories" id="jp-categories-list">
+          <ul className="jp-card jp-tags__list" aria-label="Categories" id="jp-categories-list" hidden={!groups.length}>
             {groups.map(({ category, subcategories }) => (
               <li key={category.id} className="jp-category-group">
                 <details>

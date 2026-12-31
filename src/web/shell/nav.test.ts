@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MENU, type MenuItem } from './menu';
-import { ACCOUNT, HELP, MODEL_TOOLS, NAV, SETTINGS, itemsFor, navFor, navItems, replacedMenuLabels, settingsFor, toolsFor } from './nav';
+import { ACCOUNT, HELP, MODEL_TOOLS, NAV, SETTINGS, SETTINGS_MOVED, itemsFor, navFor, navItems, replacedMenuLabels, settingsFor, toolsFor } from './nav';
 import { formatRoute, parseRoute } from './routes';
 
 const actionLabels = (items: MenuItem[]): string[] =>
@@ -13,34 +13,37 @@ describe('shell navigation', () => {
     expect(missing).toEqual([]);
   });
 
-  it('has five entries, three of them with a fly-out menu', () => {
-    const tree = NAV.map((item) => [item.label, (item.children ?? []).map((child) => child.label)]);
-    expect(tree).toEqual([
-      ['Home', []],
-      ['Models', ['Collections', 'Categories', 'Tags', 'Duplicates']],
-      ['Filament', []],
-      ['Printing', ['Queue', 'Printers', 'Statistics']],
-      ['Settings', ['History']]
+  it('lists every page under the headings Library and Printing', () => {
+    expect(NAV.map((section) => [section.label ?? '', section.items.map((item) => item.label)])).toEqual([
+      ['', ['Home']],
+      ['Library', ['Models', 'Collections', 'Categories', 'Tags', 'Duplicates', 'History']],
+      ['Printing', ['Queue', 'Printers', 'Filament', 'Statistics']],
+      ['', ['Settings']]
     ]);
-    // Printing opens Printers; every fly-out entry says what it is.
-    expect(NAV.find((item) => item.id === 'printing')?.page).toBe('printers');
-    for (const child of NAV.flatMap((item) => item.children ?? [])) expect(child.description).toBeTruthy();
-    expect(MODEL_TOOLS.map((item) => item.label)).toEqual(['Organize', 'Scan Library', 'AI Tagging']);
-    expect(SETTINGS.map((g) => g.label)).toEqual([
-      'Appearance',
-      'Library',
-      'Sharing',
-      'Scanning',
-      'Slicer',
-      'Printers',
-      'Integrations',
-      'AI',
-      'JusttPrint Backend',
-      'Authentication',
-      'Backup',
-      'Advanced',
-      'About'
+    // Every entry is a page and says what it is.
+    for (const item of navItems()) {
+      expect(item.page, item.id).toBeTruthy();
+      expect(item.description, item.id).toBeTruthy();
+    }
+    expect(MODEL_TOOLS.map((item) => item.label)).toEqual(['Organize', 'Scan Library', 'AI Tagging', 'Print Roulette', 'View Entire Library']);
+    expect(SETTINGS.map((g) => `${g.section}: ${g.label}`)).toEqual([
+      'You: Appearance',
+      'You: My Account',
+      'Library: Library',
+      'Library: Scanning',
+      'Library: AI Tagging',
+      'Library: Sharing',
+      'Printing: Slicer',
+      'Printing: Filament & Printers',
+      'Server: Integrations',
+      'Server: Users & Access',
+      'Server: JusttPrint Backend',
+      'Server: Backup'
     ]);
+    // Every group, setting and tool says what it is for.
+    for (const thing of [...SETTINGS, ...SETTINGS.flatMap((g) => g.items), ...HELP, ...MODEL_TOOLS]) expect(thing.description, thing.id).toBeTruthy();
+    // Renamed groups' old addresses lead somewhere.
+    for (const id of Object.values(SETTINGS_MOVED)) expect([...SETTINGS.map((g) => g.id), 'help']).toContain(id);
   });
 
   it('gives every entry an action or a page, and unique ids', () => {
@@ -60,49 +63,24 @@ describe('roles', () => {
   const tools = (role: string) => toolsFor(role).map((item) => item.label);
 
   it('shows viewers the pages that only look, editors the library tools, admins everything', () => {
-    expect(labels('viewer')).toEqual([
-      'Home',
-      'Models',
-      'Collections',
-      'Categories',
-      'Filament',
-      'Printing',
-      'Queue',
-      'Printers',
-      'Statistics',
-      'Settings',
-      'History'
-    ]);
-    expect(labels('editor')).toEqual([
-      'Home',
-      'Models',
-      'Collections',
-      'Categories',
-      'Tags',
-      'Duplicates',
-      'Filament',
-      'Printing',
-      'Queue',
-      'Printers',
-      'Statistics',
-      'Settings',
-      'History'
-    ]);
+    expect(labels('viewer')).toEqual(['Home', 'Models', 'Collections', 'Categories', 'History', 'Queue', 'Printers', 'Filament', 'Statistics', 'Settings']);
+    expect(labels('editor')).toEqual(navItems().map((item) => item.label));
     expect(labels('admin')).toEqual(navItems().map((item) => item.label));
     expect(navFor(null)).toEqual([]);
-    // Viewers run none of the Models page's tools; editors Organize and Scan Library (Organize's
+    // Viewers get the tools that only look; editors also Organize and Scan Library (Organize's
     // settings are an admin's, Settings → Scanning → Organize); admins AI Tagging too.
-    expect(tools('viewer')).toEqual([]);
-    expect(tools('editor')).toEqual(['Organize', 'Scan Library']);
-    expect(tools('admin')).toEqual(['Organize', 'Scan Library', 'AI Tagging']);
+    const looking = ['Print Roulette', 'View Entire Library'];
+    expect(tools('viewer')).toEqual(looking);
+    expect(tools('editor')).toEqual(['Organize', 'Scan Library', ...looking]);
+    expect(tools('admin')).toEqual(['Organize', 'Scan Library', 'AI Tagging', ...looking]);
   });
 
   it('keeps server settings, backups and accounts for admins', () => {
     const viewerSettings = settingsFor('viewer').flatMap((g) => g.items.map((i) => i.id));
     for (const id of ['users', 'access', 'backup', 'https', 'restart', 'ai', 'mcp', 'stl-home', 'purge']) expect(viewerSettings).not.toContain(id);
-    expect(viewerSettings).toEqual(expect.arrayContaining(['password', 'logout', 'about', 'stats']));
+    expect(viewerSettings).toEqual(expect.arrayContaining(['password', 'logout', 'my-alerts', 'stats']));
     expect(settingsFor('admin').flatMap((g) => g.items)).toHaveLength(SETTINGS.flatMap((g) => g.items).length);
-    expect(itemsFor(ACCOUNT, 'viewer').map((i) => i.id)).toEqual(['password', 'logout']);
+    expect(itemsFor(ACCOUNT, 'viewer').map((i) => i.id)).toEqual(['account', 'password', 'logout']);
     expect(itemsFor(HELP, 'viewer', 'viewer').map((i) => i.id)).not.toContain('report');
   });
 });

@@ -404,7 +404,7 @@ export function UploadDialog() {
           <span className="jp-meta jp-upload__limits">
             {info.extensions.join(' ')}
             {mode !== 'each' && info.mediaExtensions ? ', pictures, videos and documents' : ''} · up to {formatBytes(info.maxBytes)} each. More model types
-            under Settings → File Types.
+            under Settings → Scanning → File Types.
           </span>
         )}
       </div>

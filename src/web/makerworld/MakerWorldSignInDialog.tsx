@@ -25,7 +25,7 @@ interface Step {
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * MakerWorld sign-in (before the first download, or Settings → MakerWorld): the Bambu Lab
+ * MakerWorld sign-in (before the first download, or Settings → Integrations → MakerWorld): the Bambu Lab
  * account's email and password, then the code Bambu Lab emails, or the authenticator code.
  * The JusttPrint backend keeps the sign-in for the whole server; the password is not kept.
  */

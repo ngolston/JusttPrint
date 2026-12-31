@@ -2,7 +2,7 @@
 
 /**
  * Google Cloud Translation (the Basic, v2 API) as a translator for file names and notes, with an
- * API key from Settings → MakerWorld.
+ * API key from Settings → Integrations → MakerWorld.
  *
  * Google gives the first 500,000 characters each month free (its months are in Pacific time) and
  * charges for more. JusttPrint counts every character it sends, warns in the notifications at 80%
@@ -85,7 +85,7 @@ function usedThisMonth(now = new Date()) {
   return row ? row.chars : 0;
 }
 
-/** Settings → MakerWorld: { hasKey, keyHint, used, free, percent, month, daysLeft, resetsOn, atLimit, stopped }. */
+/** Settings → Integrations → MakerWorld: { hasKey, keyHint, used, free, percent, month, daysLeft, resetsOn, atLimit, stopped }. */
 function status(now = new Date()) {
   const key = apiKey();
   const used = usedThisMonth(now);
@@ -119,7 +119,7 @@ function warn(before, after, now = new Date()) {
     const choice =
       atLimit() === 'stop'
         ? 'When they are used up, JusttPrint stops using Google until then and uses the next translator.'
-        : 'After that Google charges for each character (Settings → MakerWorld can stop that).';
+        : 'After that Google charges for each character (Settings → Integrations → MakerWorld can stop that).';
     notifications.notify({
       level: share >= 1 ? 'warning' : 'info',
       title:
@@ -134,7 +134,7 @@ function warn(before, after, now = new Date()) {
               atLimit() === 'stop'
                 ? 'JusttPrint stopped using Google until the month resets and uses the next translator.'
                 : 'JusttPrint keeps using Google, which now charges about $20 per million characters.'
-            } ${reset} Change this under Settings → MakerWorld.`
+            } ${reset} Change this under Settings → Integrations → MakerWorld.`
           : `${after.toLocaleString('en-US')} of ${free.toLocaleString('en-US')} free characters used in ${month.label}. ${choice} ${reset}`,
       link: '#/settings/integrations',
       minRole: 'admin',
@@ -187,7 +187,7 @@ const decode = (text) =>
  */
 async function translateGoogle(texts, { fetchImpl = httpsFetch, key = null, now = new Date(), count = true } = {}) {
   const useKey = key || apiKey();
-  if (!useKey) throw Object.assign(new Error('Google Translate has no API key (Settings → MakerWorld)'), { code: 'GOOGLE_KEY' });
+  if (!useKey) throw Object.assign(new Error('Google Translate has no API key (Settings → Integrations → MakerWorld)'), { code: 'GOOGLE_KEY' });
   const out = [];
   for (const batch of requestsOf(texts.map(String))) {
     const chars = charCount(batch);

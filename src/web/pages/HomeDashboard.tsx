@@ -243,7 +243,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   }
   const outcome = OUTCOME[item.outcome] || OUTCOME.printed;
   const Icon = outcome.icon;
-  const name = cardTitle({ filePath: item.filePath, fileName: item.fileName });
+  const name = cardTitle({ filePath: item.filePath, fileName: item.fileName, title: item.title });
   const meta = [item.printer, timeAgo(item.at)].filter(Boolean).join(' • ');
   return (
     <li>
@@ -502,7 +502,7 @@ function LibraryTile({ counts }: { counts: LibraryCounts | null }) {
             label="In Queue"
             onClick={() => showTab('queue')}
           />
-          <StatCard icon={PrinterIcon} tone="violet" value={figure(counts?.printers)} label="Printers" onClick={() => navigate('printers')} />
+          <StatCard icon={PrinterIcon} tone="neutral" value={figure(counts?.printers)} label="Printers" onClick={() => navigate('printers')} />
         </div>
         <HeroPicture />
       </div>

@@ -296,7 +296,7 @@ export interface UserAccount {
   twoFactor?: boolean;
 }
 
-/** Settings → Users (admins). */
+/** Settings → Users & Access → Users (admins). */
 export const users = {
   list: () => callAction<{ users: UserAccount[]; minPasswordLength: number; requireTwoFactor?: boolean }>('list-users'),
   /** Admins: turn someone's two-factor sign-in off (a lost phone); they are signed out. */
@@ -806,6 +806,9 @@ export interface Printer {
 }
 
 /** A spool as an AMS slot or a printer's holder shows it (src/core/printer-ams.js). */
+/** Whether a spool is running low, by the low-stock rules (src/core/low-stock.js): the server's one answer. */
+export type SpoolStock = 'critical' | 'low' | null;
+
 export interface LoadedSpool {
   id: number;
   name: string;
@@ -814,6 +817,8 @@ export interface LoadedSpool {
   color_hex: string | null;
   initial_weight: number;
   remaining: number;
+  /** Running low, by the low-stock rules. */
+  stock: SpoolStock;
 }
 
 export interface PrinterLoads {
@@ -1050,6 +1055,8 @@ export interface Spool {
   spool_weight: number | null;
   used_weight: number;
   remaining: number;
+  /** Running low, by the low-stock rules. */
+  stock: SpoolStock;
   purchase_date: string | null;
   purchase_price: number | null;
   supplier: string | null;
@@ -1529,6 +1536,8 @@ export interface PrintActivity {
   quantity: number;
   filePath: string;
   fileName: string | null;
+  /** The model's Title, when it has one. */
+  title?: string | null;
   printer: string | null;
 }
 export type ActivityItem = PrintActivity | { kind: 'added'; at: string; day: string; count: number };

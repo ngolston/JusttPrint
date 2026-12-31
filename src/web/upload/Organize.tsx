@@ -321,7 +321,7 @@ export function OrganizeSettingsDialog() {
           'Tidy into model folders',
           "Each model's loose pictures, videos and documents go into its image, video and document folders."
         )}
-        {step('tags', 'organize-tags', 'Generate tags', 'The AI service (Settings → AI) suggests tags for every model it moved.')}
+        {step('tags', 'organize-tags', 'Generate tags', 'The AI service (Settings → AI Tagging) suggests tags for every model it moved.')}
         {step(
           'autoApply',
           'organize-auto-apply',

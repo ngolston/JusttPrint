@@ -93,7 +93,7 @@ export function ShoppingListDialog({ items, onClose }: { items: ReorderItem[]; o
         </>
       }
     >
-      <p className="jp-meta">Spools a low-stock rule finds low (Settings → Printers → Alerts & webhooks), most urgent first.</p>
+      <p className="jp-meta">Spools a low-stock rule finds low (Settings → Filament &amp; Printers → Alerts & webhooks), most urgent first.</p>
       <ul className="jp-shopping">
         {items.map((item) => (
           <li key={item.id} className={item.severity === 'critical' ? 'is-critical' : undefined}>

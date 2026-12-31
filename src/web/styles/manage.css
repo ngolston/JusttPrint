@@ -16,9 +16,6 @@
   vertical-align: -3px;
   color: var(--jp-text-2);
 }
-.jp-dup .dedup-intro {
-  max-width: 760px;
-}
 .jp-dup-options {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);

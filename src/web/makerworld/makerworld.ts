@@ -131,7 +131,7 @@ export interface AccountStatus {
   signedIn: boolean;
   account: string | null;
   name: string | null;
-  /** What the account was named in Settings → MakerWorld (Personal, Home…). */
+  /** What the account was named in Settings → Integrations → MakerWorld (Personal, Home…). */
   nickname: string | null;
   expires: string | null;
   /** Bambu Lab turned the sign-in down: sign in again. */

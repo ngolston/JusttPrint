@@ -14,8 +14,8 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Settings → Server Access (admins): show or regenerate the API token. Passwords are per user:
- * Change Password (ChangePasswordDialog.tsx) and Settings → Users (UsersDialog.tsx).
+ * Settings → Users & Access → JusttPrint Backend Access (admins): show or regenerate the API token. Passwords are per user:
+ * Change Password (ChangePasswordDialog.tsx) and Settings → Users & Access → Users (UsersDialog.tsx).
  * Registers window.openServerAccess, which the menu and the rest of the page call.
  */
 export function ServerAccessDialog() {
@@ -74,7 +74,8 @@ export function ServerAccessDialog() {
       }
     >
       <p className="setting-description">
-        People log in with their own user name and password (Settings → Users). MCP clients and scripts use the API token, which acts as an admin.
+        People log in with their own user name and password (Settings → Users &amp; Access → Users). MCP clients and scripts use the API token, which acts as an
+        admin.
       </p>
       <div className="settings-group">
         {info?.passwordFromEnv && (

@@ -13,6 +13,15 @@ interface OverlayProps {
   id?: string;
 }
 
+/** The first thing to fill in: a text field, a list or a text box. */
+const FIRST_FIELD = [
+  'input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"], [type="hidden"], :disabled)',
+  'textarea:not(:disabled)',
+  'select:not(:disabled)'
+]
+  .map((field) => `.jp-overlay__body ${field}`)
+  .join(', ');
+
 /**
  * A native <dialog> kept in step with `open`: focus moves in and is trapped by the browser,
  * Escape and the close button call onClose, and focus returns to where it was.
@@ -22,8 +31,14 @@ function useDialog(open: boolean, onClose: () => void) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      // A field that asked for the focus (autoFocus) keeps it; else the first field gets it, not the × (with a mouse:
+      // on touch screens it would bring up the keyboard).
+      const asked = dialog.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+      dialog.showModal();
+      const field = asked || (window.matchMedia('(hover: hover)').matches ? dialog.querySelector<HTMLElement>(FIRST_FIELD) : null);
+      field?.focus();
+    } else if (!open && dialog.open) dialog.close();
   }, [open]);
   useEffect(() => {
     const dialog = ref.current;

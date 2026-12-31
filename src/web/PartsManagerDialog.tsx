@@ -47,7 +47,7 @@ function toInput(part: Part, quantity = part.quantity): PartInput {
 }
 
 /**
- * Settings → Parts Manager: hardware stock (screws, bearings, inserts) that logged prints use up.
+ * Settings → Filament & Printers → Parts Manager: hardware stock (screws, bearings, inserts) that logged prints use up.
  * Registers window.openPartsStock.
  */
 export function PartsManagerDialog() {

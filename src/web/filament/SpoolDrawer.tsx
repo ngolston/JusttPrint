@@ -66,7 +66,14 @@ export function SpoolDrawer({ spoolId, onClose, onAction }: { spoolId: number; o
         <div className="jp-spool-detail" id="jp-spool-detail">
           <div className="jp-spool-detail__side">
             <div className="jp-spool-detail__head">
-              <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} size={84} name={spool.display_name} />
+              <SpoolRing
+                color={spool.color_hex || '#9aa4b4'}
+                remaining={spool.remaining}
+                capacity={spool.initial_weight}
+                stock={spool.stock}
+                size={84}
+                name={spool.display_name}
+              />
               <div>
                 <div className="jp-spool-detail__grams">{formatWeight(spool.remaining)}</div>
                 <div className="jp-meta">

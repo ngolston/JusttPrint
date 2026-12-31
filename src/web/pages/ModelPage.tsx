@@ -1,8 +1,23 @@
 import { PrintPanel } from '../model/PrintPanel';
 import { PrintPhotos } from '../print/PrintPhotos';
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
-import { ArrowLeft, Box, ClipboardPen, Copy, Download, ExternalLink, FileBox, FolderPlus, FolderUp, Heart, MoreHorizontal, Pencil, Upload } from 'lucide-react';
-import { callAction, dedup, downloadUrl, LIBRARY_CHANGED, models as modelApi, prints, type PrintEvent } from '../api';
+import {
+  ArrowLeft,
+  Box,
+  ClipboardPen,
+  Copy,
+  Download,
+  ExternalLink,
+  FileBox,
+  FolderPlus,
+  FolderUp,
+  Heart,
+  ListPlus,
+  MoreHorizontal,
+  Pencil,
+  Upload
+} from 'lucide-react';
+import { callAction, dedup, downloadUrl, LIBRARY_CHANGED, models as modelApi, printQueue, prints, type PrintEvent } from '../api';
 import { Button, IconButton, cx } from '../components/Button';
 import { Menu, type MenuItem } from '../components/Menu';
 import { EmptyState, Panel, Skeleton } from '../components/Panel';
@@ -727,15 +742,19 @@ export function ModelView({
         <ul className="jp-model-page__history">
           {events.map((entry) => (
             <li key={entry.id}>
-              <span>
-                {formatPrintDate(entry.printed_at)}
-                {entry.duration_seconds ? ` · ${formatDuration(entry.duration_seconds)}` : ''}
-              </span>
-              <span>
-                {OUTCOME_LABELS[entry.outcome] || entry.outcome}
-                {entry.quantity > 1 ? ` ×${entry.quantity}` : ''}
-              </span>
-              {entry.notes && <span className="jp-meta">{entry.notes}</span>}
+              <div className="jp-model-page__print">
+                <span className="jp-model-page__print-when">{formatPrintDate(entry.printed_at)}</span>
+                <span className="jp-meta">
+                  {[
+                    `${OUTCOME_LABELS[entry.outcome] || entry.outcome}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}`,
+                    entry.duration_seconds ? formatDuration(entry.duration_seconds) : '',
+                    entry.printer_nickname || entry.printer_name || ''
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {entry.notes && <span className="jp-meta">{entry.notes}</span>}
+              </div>
               <PrintPhotos eventId={entry.id} photos={entry.photos} canEdit={canEdit} />
               {canEdit && <DeletePrintButton id={entry.id} label={formatPrintDate(entry.printed_at)} onDeleted={() => void load()} />}
             </li>
@@ -752,28 +771,50 @@ export function ModelView({
   const showFolder = () => showInLibrary(() => filterActions.setDirectory(folderFilterFor(model.filePath)));
   const formatAndSize = [formatOf(model), model.size ? formatFileSize(Number(model.size)) : ''].filter(Boolean).join(' · ');
   const canUpload = canEdit && !online && !inZip;
+  const addToQueue = async () => {
+    try {
+      await printQueue.add(model.filePath);
+      await showMessage('Queue', `${title} is in the queue.`);
+    } catch (error) {
+      await showMessage('Queue', error instanceof Error ? error.message : String(error));
+    }
+  };
   const moreItems: MenuItem[] = [
+    ...(canEdit && !online
+      ? [{ id: 'queue', label: 'Add to Queue', description: 'Line it up to print next.', icon: ListPlus, onSelect: () => void addToQueue() }]
+      : []),
     ...(canUpload
       ? [
           {
             id: 'upload',
             label: 'Upload Files…',
+            description: 'Pictures, documents or more files for this model.',
             icon: FolderUp,
             onSelect: () => document.getElementById('jp-model-upload-file')?.click()
           },
           {
             id: 'version',
             label: 'Upload New Version…',
+            description: 'Replace the file; the old one is kept in History.',
             icon: Upload,
             onSelect: () => document.getElementById('jp-upload-version-file')?.click()
           }
         ]
       : []),
-    ...(!online ? [{ id: 'download', label: 'Download', icon: Download, onSelect: () => downloadFile(model.filePath) }] : []),
-    { id: 'collection', label: 'Add to Collection…', icon: FolderPlus, onSelect: () => window.openAddToCollection?.([model.filePath]) },
+    ...(!online
+      ? [{ id: 'download', label: 'Download', description: 'Save the file to this device.', icon: Download, onSelect: () => downloadFile(model.filePath) }]
+      : []),
+    {
+      id: 'collection',
+      label: 'Add to Collection…',
+      description: 'Put it in one of your sets.',
+      icon: FolderPlus,
+      onSelect: () => window.openAddToCollection?.([model.filePath])
+    },
     {
       id: 'all',
       label: 'All Actions…',
+      description: 'Everything else you can do with it.',
       icon: MoreHorizontal,
       onSelect: () => {
         const rect = document.getElementById('jp-model-more')?.getBoundingClientRect();
@@ -1035,10 +1076,10 @@ export function ModelView({
         <aside className="jp-model-page__side">
           {!online && !compact && <PrintPanel filePath={model.filePath} />}
           {pageDetails}
+          {notes}
           {!online && <KitChecklist target={model.filePath} />}
           {history}
           {!online && !inZip && <PrintedFiles filePath={model.filePath} />}
-          {notes}
         </aside>
       </div>
     </div>

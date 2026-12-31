@@ -95,7 +95,7 @@ function spoolLevels(db) {
         color: row.color_hex,
         remaining,
         initial: row.initial_weight,
-        pct: Math.round((remaining / row.initial_weight) * 1000) / 10,
+        pct: pctLeft(remaining, row.initial_weight),
         supplier: row.supplier,
         productUrl: row.product_url || row.profile_url || null,
         price: row.purchase_price,
@@ -112,6 +112,23 @@ function severityFor(rule, spool) {
   return null;
 }
 
+/** The share of a spool left, in percent with one decimal. */
+const pctLeft = (remaining, initial) => Math.round((remaining / initial) * 1000) / 10;
+
+/**
+ * Whether a spool is running low, by the rules: 'critical', 'low' or null. The one answer every
+ * screen uses (rings, Running low, Home, the reorder list, the OrcaSlicer plugin).
+ * @param {any[]} rules activeRules(db)
+ * @param {{ material: string | null, status?: string, initial_weight: number, remaining: number }} spool
+ * @returns {'low' | 'critical' | null}
+ */
+function stockOf(rules, spool) {
+  if (spool.status === 'archived' || !(spool.initial_weight > 0)) return null;
+  const level = { material: spool.material, pct: pctLeft(spool.remaining, spool.initial_weight) };
+  const found = rules.map((rule) => severityFor(rule, level));
+  return found.includes('critical') ? 'critical' : found.includes('low') ? 'low' : null;
+}
+
 /**
  * The reorder list: every spool a rule finds low or critical, most urgent first, with where to
  * buy it again (shop, product page, last price).
@@ -122,12 +139,7 @@ function reorderList(db) {
   const used = forecast.recentUse(db);
   const out = [];
   for (const spool of spoolLevels(db)) {
-    /** @type {'low' | 'critical' | null} */
-    let worst = null;
-    for (const rule of rules) {
-      const severity = severityFor(rule, spool);
-      if (severity === 'critical' || (severity === 'low' && !worst)) worst = severity;
-    }
+    const worst = stockOf(rules, { material: spool.material, initial_weight: spool.initial, remaining: spool.remaining });
     // When it runs out at its recent rate (null when not used lately).
     if (worst) out.push({ ...spool, severity: worst, forecast: forecast.forecastOf({ remaining: spool.remaining }, used.get(spool.id) || 0) });
   }
@@ -194,4 +206,4 @@ function saveDefaultFired(db, still) {
   }
 }
 
-module.exports = { DEFAULT_RULE, listRules, activeRules, saveRule, deleteRule, spoolLevels, severityFor, reorderList, evaluate };
+module.exports = { DEFAULT_RULE, listRules, activeRules, saveRule, deleteRule, spoolLevels, severityFor, stockOf, reorderList, evaluate };

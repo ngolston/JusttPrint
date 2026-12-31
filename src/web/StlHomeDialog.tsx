@@ -191,7 +191,7 @@ function DirList({
 }
 
 /**
- * Settings → STL Home: the library directories scanned on a timer, directories to skip, and
+ * Settings → Scanning → STL Home: the library directories scanned on a timer, directories to skip, and
  * reading Designer and Title from folder names. Registers window.openStlHome.
  */
 export function StlHomeDialog() {

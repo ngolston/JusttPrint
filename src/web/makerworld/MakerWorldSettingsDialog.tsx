@@ -32,7 +32,7 @@ interface GoogleStatus {
 }
 
 /**
- * Settings → MakerWorld: the MakerWorld sign-ins (sign in, sign out, switch to another account
+ * Settings → Integrations → MakerWorld: the MakerWorld sign-ins (sign in, sign out, switch to another account
  * signed in before, nicknames, signing in again when one has expired), and where the English names
  * of MakerWorld files come from. Registers window.openMakerWorldSettings.
  */

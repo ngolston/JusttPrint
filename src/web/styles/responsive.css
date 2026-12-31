@@ -246,9 +246,6 @@
   .jp-page-title {
     font-size: 24px;
   }
-  .jp-queue__header {
-    flex-wrap: wrap;
-  }
 
   /* Details fill the screen between the bars. */
   body.server-mode.jp-shell-on .sidebar {

@@ -50,7 +50,7 @@ interface Theme {
 const DEFAULT_THEME: Theme = { colorScheme: 'light', background: '#070147', modelColor: '#cccccc', lighting: true };
 
 /**
- * Settings → Theme: light or dark, thumbnail background, and the model color and lighting
+ * Settings → Appearance → Theme: light or dark, thumbnail background, and the model color and lighting
  * for thumbnails. Changing the color or lighting offers to regenerate every thumbnail.
  * Registers window.openThemeSettings.
  */

@@ -1,6 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatTemperature } from '../units';
-import { BookOpen, CircleDot, Download, Layers, LayoutDashboard, LayoutGrid, MapPin, Pin, Plus, Star, Table2, Tag, Upload, X } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  CircleDot,
+  Download,
+  Layers,
+  LayoutDashboard,
+  LayoutGrid,
+  MapPin,
+  Pin,
+  Plus,
+  Star,
+  Table2,
+  Tag,
+  Upload,
+  Wrench,
+  X
+} from 'lucide-react';
 import {
   alerts,
   filament,
@@ -17,6 +34,8 @@ import { LabelsDialog, ReorderTile, ShoppingListDialog } from '../filament/Reord
 import { LoadedStrip, loadedSpools } from '../printers/LoadedFilament';
 import { navigate } from '../shell/routes';
 import { LoadIntoPrinterDialog } from '../filament/LoadIntoPrinter';
+import { Menu } from '../components/Menu';
+import { PageHeader } from '../components/PageHeader';
 import { BentoGrid, Tile, TileFigure } from '../components/Bento';
 import { Button, IconButton, cx } from '../components/Button';
 import { EditOnly } from '../components/EditOnly';
@@ -29,7 +48,6 @@ import {
   formatMoney,
   formatTimeLeft,
   formatWeight,
-  LOW_GRAMS,
   matchesFilter,
   matchesSearch,
   DEFAULT_SORT,
@@ -194,6 +212,7 @@ function Dryer({ spools, onFinish }: { spools: Spool[]; onFinish: (spool: Spool)
             <SpoolRing
               color={spool.color_hex || '#9aa4b4'}
               remaining={progress.share * 1000}
+              stock={null}
               capacity={1000}
               size={64}
               name={`${spool.display_name}, drying`}
@@ -217,12 +236,12 @@ function Dryer({ spools, onFinish }: { spools: Spool[]; onFinish: (spool: Spool)
 }
 
 function SpoolCard({ spool, onOpen }: { spool: Spool; onOpen: () => void }) {
-  const empty = spool.remaining < 50 && spool.status !== 'archived';
+  const empty = spool.stock === 'critical';
   return (
     <li>
       <button type="button" className={cx('jp-spool-card', empty && 'is-empty', spool.status === 'archived' && 'is-archived')} onClick={onOpen}>
         <span className="jp-spool-card__top">
-          <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} size={64} />
+          <SpoolRing color={spool.color_hex || '#9aa4b4'} remaining={spool.remaining} capacity={spool.initial_weight} stock={spool.stock} size={64} />
           <span className="jp-spool-card__names">
             <span className="jp-spool-card__name">{spool.display_name}</span>
             <span className="jp-spool-card__brand">
@@ -251,6 +270,7 @@ function SpoolCard({ spool, onOpen }: { spool: Spool; onOpen: () => void }) {
  * loaded in printers, use this month) are left out until then.
  */
 export function FilamentPage({ section = '' }: { section?: string }) {
+  const canEdit = useCan('editor');
   const data = useLibraryData(loadPage);
   const [filter, setFilter] = useState<SpoolFilter>('all');
   const [search, setSearch] = useState('');
@@ -367,7 +387,7 @@ export function FilamentPage({ section = '' }: { section?: string }) {
   const materials = summary?.materials.map((m) => m.material) || [];
   const chips: [SpoolFilter, string][] = [
     ['all', 'All'],
-    ['low', `Running low (under ${formatWeight(LOW_GRAMS)})`],
+    ['low', 'Running low'],
     ...(drying.length ? [['drying', 'Drying'] as [SpoolFilter, string]] : []),
     // Every material on hand gets a chip, so a new one (the first PA-CF) shows up by itself.
     ...materials.map((m) => [`material:${m}`, m] as [SpoolFilter, string]),
@@ -445,36 +465,101 @@ export function FilamentPage({ section = '' }: { section?: string }) {
 
   return (
     <div className="jp-page__inner jp-filament">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-display">Filament</h1>
-          <p className="jp-meta jp-filament__headline">
-            {summary ? headline(summary, drying.length) : 'The filament you own, how much is left, and where it is.'}
-          </p>
-        </div>
-        <div className="jp-printers__header-actions">
-          <Button icon={Layers} onClick={() => setDialog({ kind: 'filaments' })} id="jp-filament-profiles">
-            Filaments
-          </Button>
-          <Button icon={Download} onClick={() => setDialog({ kind: 'export' })} id="jp-export-spools-open">
-            Export
-          </Button>
-          <Button icon={LayoutDashboard} onClick={() => setChoosingWidgets(true)} id="jp-filament-widgets">
-            Widgets
-          </Button>
-          <EditOnly>
-            <Button icon={MapPin} onClick={() => setDialog({ kind: 'places' })} id="jp-filament-places">
-              Places
-            </Button>
-            <Button icon={Tag} onClick={() => setDialog({ kind: 'labels' })} id="jp-filament-labels">
-              QR Labels
-            </Button>
-            <Button variant="primary" icon={Plus} onClick={() => setDialog({ kind: 'spool' })}>
-              Add spool
-            </Button>
-          </EditOnly>
-        </div>
-      </header>
+      <PageHeader
+        title="Filament"
+        count={summary && headline(summary, drying.length)}
+        description="The spools you own, how much is left on each, and where they are."
+        actions={
+          <>
+            <Menu
+              label="Filament tools"
+              items={[
+                {
+                  id: 'filaments',
+                  elementId: 'jp-filament-profiles',
+                  label: 'Filaments',
+                  description: 'The kinds you use: temperatures, density, drying.',
+                  icon: Layers,
+                  onSelect: () => setDialog({ kind: 'filaments' })
+                },
+                ...(canEdit
+                  ? [
+                      {
+                        id: 'places',
+                        elementId: 'jp-filament-places',
+                        label: 'Places',
+                        description: 'Shelves and dry boxes your spools are in.',
+                        icon: MapPin,
+                        onSelect: () => setDialog({ kind: 'places' })
+                      },
+                      {
+                        id: 'labels',
+                        elementId: 'jp-filament-labels',
+                        label: 'QR Labels',
+                        description: 'Print labels to stick on your spools.',
+                        icon: Tag,
+                        onSelect: () => setDialog({ kind: 'labels' })
+                      }
+                    ]
+                  : []),
+                {
+                  id: 'export',
+                  elementId: 'jp-export-spools-open',
+                  label: 'Export',
+                  description: 'Save your spools as a file.',
+                  icon: Download,
+                  onSelect: () => setDialog({ kind: 'export' })
+                },
+                {
+                  id: 'widgets',
+                  elementId: 'jp-filament-widgets',
+                  label: 'Widgets',
+                  description: 'Choose the tiles this page shows.',
+                  icon: LayoutDashboard,
+                  onSelect: () => setChoosingWidgets(true)
+                }
+              ]}
+              trigger={(props) => (
+                <button type="button" id="jp-filament-tools" className="jp-btn jp-btn--secondary jp-btn--md" {...props}>
+                  <Wrench size={16} aria-hidden="true" />
+                  <span>Tools</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+              )}
+            />
+            {canEdit && (
+              <Menu
+                label="Add spool"
+                items={[
+                  {
+                    id: 'catalog',
+                    label: 'From the catalogue',
+                    description: 'Quickest: find the brand and color.',
+                    icon: BookOpen,
+                    onSelect: () => setDialog({ kind: 'catalog' })
+                  },
+                  { id: 'hand', label: 'By hand', description: 'Type in what the spool says.', icon: Plus, onSelect: () => setDialog({ kind: 'spool' }) },
+                  {
+                    id: 'spoolman',
+                    label: 'Import from Spoolman',
+                    description: 'Bring over a whole inventory.',
+                    icon: Upload,
+                    onSelect: () => setDialog({ kind: 'spoolman' })
+                  },
+                  { id: 'csv', label: 'Import a CSV', description: 'From a spreadsheet.', icon: Upload, onSelect: () => setDialog({ kind: 'csv' }) }
+                ]}
+                trigger={(props) => (
+                  <button type="button" id="jp-filament-add" className="jp-btn jp-btn--primary jp-btn--md" {...props}>
+                    <Plus size={16} aria-hidden="true" />
+                    <span>Add spool</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                )}
+              />
+            )}
+          </>
+        }
+      />
 
       {!data || !summary || !spools ? (
         <div className="jp-home__skeleton">
@@ -649,7 +734,9 @@ export function FilamentPage({ section = '' }: { section?: string }) {
       )}
 
       {openId !== null && <SpoolDrawer spoolId={openId} onClose={() => setOpenId(null)} onAction={onAction} />}
-      {dialog?.kind === 'spool' && <SpoolFormDialog spool={dialog.spool} preset={dialog.preset} onClose={close} />}
+      {dialog?.kind === 'spool' && (
+        <SpoolFormDialog spool={dialog.spool} preset={dialog.preset} onClose={close} onCatalog={() => setDialog({ kind: 'catalog' })} />
+      )}
       {dialog?.kind === 'weigh' && <WeighDialog spool={dialog.spool} onClose={close} />}
       {dialog?.kind === 'dry' && <DryDialog spool={dialog.spool} onClose={close} />}
       {dialog?.kind === 'move' && <MoveDialog spool={dialog.spool} onClose={close} />}

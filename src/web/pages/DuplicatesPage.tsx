@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, CopyCheck, FolderOpen, Trash2, X } from 'lucide-react';
 import { dedup, settings, type DuplicateFile, type DuplicateGroup, type HashProgress } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { cx } from '../components/Button';
 import { pickFolder } from '../components/FolderPicker';
 import { fileIsUnderPreferredDirectory, pickDedupKeeperPath } from '../dedup-keeper.mjs';
@@ -791,10 +792,7 @@ const INTRO = 'Find copies of the same model and delete the ones you do not need
 export function DuplicatesPage() {
   return (
     <div className="jp-page__inner jp-dup" id="dedup-page">
-      <header className="jp-page__header">
-        <h1 className="jp-page-title">Duplicates</h1>
-        <p className="jp-meta dedup-intro">{INTRO}</p>
-      </header>
+      <PageHeader title="Duplicates" description={INTRO} />
       <Duplicates footer={(actions) => <div className="jp-dup-actions dedup-actions">{actions}</div>} />
     </div>
   );

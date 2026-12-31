@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type RefObject } from 'react';
+import { X } from 'lucide-react';
 
 interface ModalDialogProps {
   id: string;
@@ -26,6 +27,24 @@ interface ModalDialogProps {
   /** Extra classes on the <dialog>, for dialogs styled by class. */
   className?: string;
   onClose?: () => void;
+}
+
+/** The × in a dialog's corner. It closes as Escape does, so a dialog that asks first still asks. */
+export function DialogClose({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement | null> }) {
+  return (
+    <button
+      type="button"
+      className="jp-icon-btn jp-icon-btn--sm jp-modal-close"
+      aria-label="Close"
+      title="Close"
+      onClick={() => {
+        const dialog = dialogRef.current;
+        if (dialog?.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+      }}
+    >
+      <X size={16} aria-hidden="true" />
+    </button>
+  );
 }
 
 /**
@@ -130,6 +149,8 @@ export function ModalDialog({
           </button>
         )}
       </div>
+      {/* Last in the page so the form's first field gets the focus; drawn in the corner. */}
+      <DialogClose dialogRef={dialogRef} />
     </>
   );
 

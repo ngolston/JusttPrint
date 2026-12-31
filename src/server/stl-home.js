@@ -264,7 +264,7 @@ function settingChanged(key) {
   if (restartTimer.unref) restartTimer.unref();
 }
 
-/** What Settings → STL Home shows. */
+/** What Settings → Scanning → STL Home shows. */
 function watchStatus() {
   return {
     enabled: watchingEnabled(),

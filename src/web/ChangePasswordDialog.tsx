@@ -17,7 +17,7 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Change Password (account menu, Settings → Authentication): the logged-in user changes their own
+ * Change Password (account menu, Settings → My Account): the logged-in user changes their own
  * password. Every browser they are logged in on, this one too, then asks them to log in again.
  */
 export function ChangePasswordDialog() {

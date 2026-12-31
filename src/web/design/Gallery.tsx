@@ -204,12 +204,20 @@ function Gallery() {
         <BentoGrid label="Sample dashboard">
           <Tile variant="ink" title="Printing now" col={1} row={1} cols={2} rows={2} action={<span className="jp-meta jp-gallery__on-ink">Bambu P1S</span>}>
             <div className="jp-gallery__row">
-              <SpoolRing color="#e8604c" remaining={620} capacity={1000} size={84} onInk name="Progress" />
+              <SpoolRing color="#e8604c" remaining={620} stock={null} capacity={1000} size={84} onInk name="Progress" />
               <TileFigure value="Flangia_P1-X1" label="Zack Freedman" />
             </div>
             <div className="jp-gallery__row">
               {SPOOLS.map((s) => (
-                <SpoolRing key={s.name} color={s.color} remaining={s.grams} size={40} onInk name={s.name} />
+                <SpoolRing
+                  key={s.name}
+                  color={s.color}
+                  remaining={s.grams}
+                  stock={s.grams < 100 ? 'critical' : s.grams < 200 ? 'low' : null}
+                  size={40}
+                  onInk
+                  name={s.name}
+                />
               ))}
             </div>
           </Tile>
@@ -230,7 +238,7 @@ function Gallery() {
             <TileFigure value="18.6 kg" />
             {SPOOLS.map((s) => (
               <div key={s.name} className="jp-gallery__spool">
-                <SpoolRing color={s.color} remaining={s.grams} />
+                <SpoolRing color={s.color} remaining={s.grams} stock={s.grams < 100 ? 'critical' : s.grams < 200 ? 'low' : null} />
                 <span>{s.name}</span>
                 <strong>{s.grams} g</strong>
               </div>
@@ -262,10 +270,10 @@ function Gallery() {
         <h2 className="jp-label">Filament</h2>
         <div className="jp-gallery__row">
           {[28, 40, 64, 84].map((size) => (
-            <SpoolRing key={size} color="#2f6fdf" remaining={720} size={size} name="PLA Blue" />
+            <SpoolRing key={size} color="#2f6fdf" remaining={720} stock={null} size={size} name="PLA Blue" />
           ))}
-          <SpoolRing color="#f5f5f0" remaining={260} size={64} name="PLA White" />
-          <SpoolRing color="#111111" remaining={18} size={64} name="PLA Black" />
+          <SpoolRing color="#f5f5f0" remaining={160} stock="low" size={64} name="PLA White" />
+          <SpoolRing color="#111111" remaining={18} stock="critical" size={64} name="PLA Black" />
           <ColorDot color="#2f9e44" name="Green" />
           <ColorDot color="#111111" short name="Black" />
           <FitBadge missing={[]} />

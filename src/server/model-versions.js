@@ -281,25 +281,25 @@ function listAll({ before = null, limit = 100, search = null } = {}) {
   const changes = db
     .prepare(
       `SELECT c.id, c.field, c.old_value AS oldValue, c.new_value AS newValue, c.changed_at AS at, c.changed_by AS by,
-        m.id AS modelId, m.filePath, m.fileName
+        m.id AS modelId, m.filePath, m.fileName, m.title
       FROM model_changes c JOIN models m ON m.id = c.model_id
       WHERE c.changed_at < ? ${
         term
-          ? "AND (LOWER(m.fileName) LIKE ? OR LOWER(m.filePath) LIKE ? OR LOWER(c.field) LIKE ? OR LOWER(COALESCE(c.old_value, '')) LIKE ? OR LOWER(COALESCE(c.new_value, '')) LIKE ?)"
+          ? "AND (LOWER(m.fileName) LIKE ? OR LOWER(COALESCE(m.title, '')) LIKE ? OR LOWER(m.filePath) LIKE ? OR LOWER(c.field) LIKE ? OR LOWER(COALESCE(c.old_value, '')) LIKE ? OR LOWER(COALESCE(c.new_value, '')) LIKE ?)"
           : ''
       }
       ORDER BY c.changed_at DESC, c.id DESC LIMIT ?`
     )
-    .all(when, ...(term ? [term, term, term, term, term] : []), max + 1);
+    .all(when, ...(term ? [term, term, term, term, term, term] : []), max + 1);
   const versions = db
     .prepare(
       `SELECT v.id, v.file_name AS fileName, v.size, v.created_at AS at, v.created_by AS by, v.note,
-        m.id AS modelId, m.filePath, m.fileName AS modelFileName
+        m.id AS modelId, m.filePath, m.fileName AS modelFileName, m.title AS modelTitle
       FROM model_versions v JOIN models m ON m.id = v.model_id
-      WHERE v.created_at < ? ${term ? 'AND (LOWER(m.fileName) LIKE ? OR LOWER(m.filePath) LIKE ? OR LOWER(v.file_name) LIKE ?)' : ''}
+      WHERE v.created_at < ? ${term ? "AND (LOWER(m.fileName) LIKE ? OR LOWER(COALESCE(m.title, '')) LIKE ? OR LOWER(m.filePath) LIKE ? OR LOWER(v.file_name) LIKE ?)" : ''}
       ORDER BY v.created_at DESC, v.id DESC LIMIT ?`
     )
-    .all(when, ...(term ? [term, term, term] : []), max + 1);
+    .all(when, ...(term ? [term, term, term, term] : []), max + 1);
   const details = db
     .prepare(
       `SELECT id, scope, target, label, field, old_value AS oldValue, new_value AS newValue, changed_at AS at, changed_by AS by
@@ -333,7 +333,7 @@ function listAll({ before = null, limit = 100, search = null } = {}) {
       field: row.field,
       oldValue: row.oldValue,
       newValue: row.newValue,
-      model: { id: row.modelId, filePath: row.filePath, fileName: row.fileName }
+      model: { id: row.modelId, filePath: row.filePath, fileName: row.fileName, title: row.title || null }
     })),
     ...versions.map((row) => ({
       kind: 'version',
@@ -343,7 +343,7 @@ function listAll({ before = null, limit = 100, search = null } = {}) {
       fileName: row.fileName,
       size: row.size,
       note: row.note,
-      model: { id: row.modelId, filePath: row.filePath, fileName: row.modelFileName }
+      model: { id: row.modelId, filePath: row.filePath, fileName: row.modelFileName, title: row.modelTitle || null }
     }))
   ].sort((a, b) => String(b.at).localeCompare(String(a.at)) || b.id - a.id);
   return { entries: entries.slice(0, max), more: entries.length > max };

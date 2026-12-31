@@ -303,6 +303,7 @@ button.jp-tag__label:hover {
   background: var(--jp-surface-2);
 }
 .jp-stat__icon {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -523,7 +524,32 @@ button.jp-tag__label:hover {
   font: var(--jp-text-ui) var(--jp-font);
   cursor: pointer;
 }
+.jp-menu__item.has-description {
+  height: auto;
+  padding-block: var(--jp-space-2);
+  align-items: flex-start;
+}
+.jp-menu__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.jp-menu:has(.has-description) {
+  width: max-content;
+  max-width: min(340px, calc(100vw - 16px));
+}
+.jp-menu__item.has-description .jp-menu__label {
+  font-weight: 600;
+}
+.jp-menu__description {
+  color: var(--jp-text-3);
+  font-size: var(--jp-text-small);
+  line-height: 1.4;
+  white-space: normal;
+}
 .jp-menu__item svg {
+  flex: none;
   color: var(--jp-text-2);
 }
 .jp-menu__item:hover:not(:disabled),
@@ -569,6 +595,7 @@ button.jp-tag__label:hover {
   background: rgba(4, 9, 13, 0.6);
 }
 .jp-overlay__header {
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

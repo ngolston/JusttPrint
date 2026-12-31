@@ -576,29 +576,7 @@ export function EditModelDialog() {
                 Basics
               </h3>
               <div className="jp-edit__grid">
-                <Field
-                  label="Name"
-                  htmlFor="edit-model-name"
-                  changed={changed('name')}
-                  wide
-                  hint={
-                    name.locked || (model?.filePath.startsWith('url::') ? 'The name the library shows.' : 'Renames the file in its folder; it keeps its type.')
-                  }
-                >
-                  <div className="jp-edit__name">
-                    <input
-                      className="jp-input"
-                      id="edit-model-name"
-                      type="text"
-                      value={form.name}
-                      disabled={!!name.locked}
-                      onChange={set('name')}
-                      maxLength={200}
-                    />
-                    {name.extension && <span className="jp-edit__extension">{name.extension}</span>}
-                  </div>
-                </Field>
-                <Field label="Title" htmlFor="edit-model-title" changed={changed('title')} hint="Shown instead of the file name.">
+                <Field label="Title" htmlFor="edit-model-title" changed={changed('title')} wide hint="The name cards and pages show. Empty: the file’s name.">
                   <input className="jp-input" id="edit-model-title" type="text" list="edit-model-titles" value={form.title} onChange={set('title')} />
                 </Field>
                 <Field label="Designer" htmlFor="edit-model-designer" changed={changed('designer')}>
@@ -611,36 +589,9 @@ export function EditModelDialog() {
                     onChange={set('designer')}
                   />
                 </Field>
-                <Field label="Source" htmlFor="edit-model-source" changed={changed('source')} wide>
-                  <div className="jp-edit__with-button">
-                    <input className="jp-input" id="edit-model-source" type="url" value={form.source} onChange={set('source')} placeholder="https://" />
-                    {sourceIsLink && (
-                      <a
-                        className="jp-btn jp-btn--secondary jp-btn--md"
-                        href={form.source.trim()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Open the source in a new tab"
-                      >
-                        <ExternalLink size={16} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </Field>
-                <Field label="License" htmlFor="edit-model-license" changed={changed('license')}>
-                  <input className="jp-input" id="edit-model-license" type="text" list="edit-model-licenses" value={form.license} onChange={set('license')} />
-                </Field>
                 <Field label="Rating" changed={changed('rating')}>
                   <StarPicker value={Number(form.rating) || 0} onChange={(stars) => setForm((now) => (now ? { ...now, rating: String(stars) } : now))} />
                 </Field>
-              </div>
-            </section>
-
-            <section className="jp-edit__section" aria-labelledby="edit-model-organize">
-              <h3 className="jp-edit__heading" id="edit-model-organize">
-                Organize
-              </h3>
-              <div className="jp-edit__grid">
                 {allCategories.length > 0 && (
                   <Field
                     label="Category › Subcategory"
@@ -700,6 +651,63 @@ export function EditModelDialog() {
                   hint="Your own notes: settings that worked, what to fix next time."
                 >
                   <textarea className="jp-input" id="edit-model-notes" rows={4} value={form.notes} onChange={set('notes')} />
+                </Field>
+              </div>
+            </section>
+
+            <section className="jp-edit__section" aria-labelledby="edit-model-origin">
+              <h3 className="jp-edit__heading" id="edit-model-origin">
+                Where it is from
+              </h3>
+              <div className="jp-edit__grid">
+                <Field label="Source" htmlFor="edit-model-source" changed={changed('source')} wide>
+                  <div className="jp-edit__with-button">
+                    <input className="jp-input" id="edit-model-source" type="url" value={form.source} onChange={set('source')} placeholder="https://" />
+                    {sourceIsLink && (
+                      <a
+                        className="jp-btn jp-btn--secondary jp-btn--md"
+                        href={form.source.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Open the source in a new tab"
+                      >
+                        <ExternalLink size={16} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </Field>
+                <Field label="License" htmlFor="edit-model-license" changed={changed('license')}>
+                  <input className="jp-input" id="edit-model-license" type="text" list="edit-model-licenses" value={form.license} onChange={set('license')} />
+                </Field>
+              </div>
+            </section>
+
+            <section className="jp-edit__section" aria-labelledby="edit-model-file">
+              <h3 className="jp-edit__heading" id="edit-model-file">
+                File
+              </h3>
+              <div className="jp-edit__grid">
+                <Field
+                  label="File name"
+                  htmlFor="edit-model-name"
+                  changed={changed('name')}
+                  wide
+                  hint={
+                    name.locked || (model?.filePath.startsWith('url::') ? 'The name the library shows.' : 'Renames the file in its folder; it keeps its type.')
+                  }
+                >
+                  <div className="jp-edit__name">
+                    <input
+                      className="jp-input"
+                      id="edit-model-name"
+                      type="text"
+                      value={form.name}
+                      disabled={!!name.locked}
+                      onChange={set('name')}
+                      maxLength={200}
+                    />
+                    {name.extension && <span className="jp-edit__extension">{name.extension}</span>}
+                  </div>
                 </Field>
               </div>
             </section>

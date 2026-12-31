@@ -117,7 +117,7 @@ async function fetchDesign(link, fetchImpl, headers = {}) {
   return JSON.parse(text);
 }
 
-/** English names for the files (Settings → MakerWorld → File name translation). */
+/** English names for the files (Settings → Integrations → MakerWorld → File name translation). */
 async function addTranslations(details, deps) {
   const order = translate.currentOrder();
   const mode = translate.orderKey(order);

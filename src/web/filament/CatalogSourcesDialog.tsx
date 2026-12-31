@@ -13,7 +13,7 @@ declare global {
 }
 
 /*
- * Settings → Integrations → Filament catalogue (admins; src/core/filament-catalog.js): what "Add
+ * Settings → Filament & Printers → Filament catalogue (admins; src/core/filament-catalog.js): what "Add
  * from catalogue" searches. One list merged from 3dfilamentprofiles.com (bundled, updated with
  * JusttPrint's releases) and SpoolmanDB (checked for updates here), with the brands that may be the
  * same to merge, and every brand to rename or merge by hand.
@@ -250,7 +250,7 @@ export function CatalogSourcesDialog() {
 
       {suggestions.length > 0 && (
         <section className="jp-catalog-admin__section" aria-labelledby="catalog-suggestions-title">
-          <h3 className="jp-label" id="catalog-suggestions-title">
+          <h3 className="jp-panel-title" id="catalog-suggestions-title">
             Brands that may be the same
           </h3>
           <ul className="jp-catalog-admin__suggestions" id="catalog-suggestions">

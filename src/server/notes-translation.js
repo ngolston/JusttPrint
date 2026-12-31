@@ -2,7 +2,7 @@
 
 /**
  * English for a model's description (the notes of older versions) in another language (a MakerWorld designer's description in Chinese, say),
- * with the translators chosen under Settings → MakerWorld, tried in their order (Google Cloud
+ * with the translators chosen under Settings → Integrations → MakerWorld, tried in their order (Google Cloud
  * Translation, the free MyMemory service, the AI service; none: off):
  *
  * - shown: a model page and the details panel show an English translation under such notes;

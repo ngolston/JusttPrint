@@ -165,8 +165,14 @@ function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
           label="Add New Model"
           align="start"
           items={[
-            { id: 'upload', label: 'Upload', icon: Upload, onSelect: () => window.openUpload?.() },
-            { id: 'links', label: 'Add Links', icon: Link2, onSelect: () => window.openLinkImport?.() }
+            { id: 'upload', label: 'Upload', description: 'Add model files from this device.', icon: Upload, onSelect: () => window.openUpload?.() },
+            {
+              id: 'links',
+              label: 'Add Links',
+              description: 'Paste links from MakerWorld, Printables or Thingiverse.',
+              icon: Link2,
+              onSelect: () => window.openLinkImport?.()
+            }
           ]}
           trigger={(props) => (
             <button
@@ -333,7 +339,7 @@ const isThumbnailWorker = typeof window !== 'undefined' && new URLSearchParams(w
 const PAGE_TITLES: Record<PageId, string> = {
   home: 'Home',
   models: 'Models',
-  queue: 'Print Queue',
+  queue: 'Queue',
   filament: 'Filament',
   printers: 'Printers',
   stats: 'Statistics',

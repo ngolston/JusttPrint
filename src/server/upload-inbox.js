@@ -33,7 +33,7 @@ const DESTINATION_SETTING = 'organizeDestination';
 const UNCATEGORIZED = ['Uncategorized', 'Other'];
 
 /**
- * Organize's settings (Settings → Organize): the folder levels above each model's own folder
+ * Organize's settings (Settings → Scanning → Organize): the folder levels above each model's own folder
  * (that one is named after its Title), and its steps. Every step is on unless switched off ('0').
  */
 const LAYERS_SETTING = 'organizeLayers';
@@ -260,7 +260,7 @@ function mostCommon(models, column) {
 /** The model's Title, for its folder and file names (without an extension), or null. */
 const titleOf = (models) => withoutExtension(mostCommon(models, 'title')) || null;
 
-/** The folders above a model's own: one per level (Settings → Organize), a value missing named after the level. */
+/** The folders above a model's own: one per level (Settings → Scanning → Organize), a value missing named after the level. */
 function layerFolders(models, layers) {
   const [category, subcategory] = placeOf(models);
   const values = { category, subcategory, designer: mostCommon(models, 'designer'), license: mostCommon(models, 'license') };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, FileClock, Folder, Globe, History, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { callAction, downloadUrl, LIBRARY_CHANGED } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { Button, IconButton } from '../components/Button';
 import { EmptyState, Panel, Skeleton } from '../components/Panel';
 import { formatFileSize } from '../library/paths';
@@ -13,6 +14,7 @@ interface HistoryModel {
   id: number;
   filePath: string;
   fileName: string | null;
+  title?: string | null;
 }
 
 /** get-all-history (src/server/model-versions.js listAll). */
@@ -50,7 +52,8 @@ export function detailLabel(scope: string, field: string): string {
 
 const PAGE = 100;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
-const modelName = (model: HistoryModel) => (model.fileName || model.filePath.split(/[\\/]/).pop() || model.filePath).replace(/\.[a-z0-9]{2,6}$/i, '');
+const modelName = (model: HistoryModel) =>
+  model.title?.trim() || (model.fileName || model.filePath.split(/[\\/]/).pop() || model.filePath).replace(/\.[a-z0-9]{2,6}$/i, '');
 
 /** The day an entry is listed under: "Today", "Yesterday", else the date. */
 export function dayOf(iso: string, now = new Date()): string {
@@ -167,12 +170,10 @@ export function HistoryPage() {
   let lastDay = '';
   return (
     <div className="jp-page__inner jp-history-page" id="jp-history-page">
-      <header className="jp-page__header jp-queue__header">
-        <div>
-          <h1 className="jp-page-title">History</h1>
-          <p className="jp-meta">Every change to your models' details and every earlier file kept, newest first.</p>
-        </div>
-      </header>
+      <PageHeader
+        title="History"
+        description="Every change to your models' details and every earlier file kept, newest first. The button at the end of a line puts the old value back."
+      />
 
       <div className="jp-history-page__search">
         <Search size={16} aria-hidden="true" />

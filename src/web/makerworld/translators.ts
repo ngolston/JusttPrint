@@ -1,5 +1,5 @@
 /**
- * The translators for file names and notes (Settings → MakerWorld), in the order to try them
+ * The translators for file names and notes (Settings → Integrations → MakerWorld), in the order to try them
  * (src/server/translate.js): the list on screen has every translator, ticked or not, in order.
  */
 export type TranslatorId = 'google' | 'free' | 'ai';

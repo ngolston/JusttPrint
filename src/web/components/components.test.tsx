@@ -9,7 +9,7 @@ import { SearchBox, shortcutLabel } from './SearchBox';
 import { Tabs, nextTabIndex } from './Tabs';
 import { BentoGrid, Tile } from './Bento';
 import { BrowseCard, CategoryTabs, SortTabs, Toggle, avatarTone, initials, printedLabel } from './Browse';
-import { ColorDot, FilamentCheck, FitBadge, IsoThumb, SpoolRing, checkNeed, fitLabel, isoShades, spoolLevel, spoolShare } from './Filament';
+import { ColorDot, FilamentCheck, FitBadge, IsoThumb, SpoolRing, checkNeed, fitLabel, isoShades, spoolShare } from './Filament';
 import { PictureGallery, ProfilePicker } from './ModelParts';
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
@@ -161,11 +161,7 @@ describe('Bento tiles', () => {
 });
 
 describe('filament pieces', () => {
-  it('reads a spool as empty under 50 g, low under 300 g', () => {
-    expect(spoolLevel(18)).toBe('empty');
-    expect(spoolLevel(50)).toBe('low');
-    expect(spoolLevel(299)).toBe('low');
-    expect(spoolLevel(300)).toBe('ok');
+  it('knows the share of a spool left', () => {
     expect(spoolShare(250, 1000)).toBe(0.25);
     expect(spoolShare(1200, 1000)).toBe(1);
     expect(spoolShare(-5, 1000)).toBe(0);
@@ -173,12 +169,15 @@ describe('filament pieces', () => {
   });
 
   it('draws a spool ring filled to its share, named when it has a name', () => {
-    const out = html(<SpoolRing color="#2f6fdf" remaining={720} name="PLA Blue" />);
+    const out = html(<SpoolRing color="#2f6fdf" remaining={720} stock={null} name="PLA Blue" />);
     expect(out).toContain('jp-spool-ring--ok');
     expect(out).toContain('--jp-ring-share:259deg');
     expect(out).toContain('role="img"');
     expect(out).toContain('aria-label="PLA Blue, 720 g left of 1,000 g"');
-    expect(html(<SpoolRing color="#111" remaining={18} />)).toContain('aria-hidden="true"');
+    // The ring's color is the low-stock rules' answer, not the grams.
+    const low = html(<SpoolRing color="#111" remaining={18} stock="critical" />);
+    expect(low).toContain('jp-spool-ring--critical');
+    expect(low).toContain('aria-hidden="true"');
   });
 
   it('rings a short color dot and says so', () => {

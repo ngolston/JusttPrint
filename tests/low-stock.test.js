@@ -53,6 +53,28 @@ test('rules: low above critical, a material by its base, the default when there 
   assert.strictEqual(lowStock.severityFor(petg, { material: 'PETG', pct: 31 }), null);
 });
 
+test('one answer everywhere: a spool, its printer slot, the figures and the reorder list follow the rules', () => {
+  const db = fresh();
+  // 260 g of 1 kg is fine by the default rule (20 % low, 10 % critical); 150 g is low; 60 g of 250 g is fine.
+  const fine = spools.saveSpool(db, { material: 'PLA', initial_weight: 1000, remaining: 260 });
+  const lowOne = spools.saveSpool(db, { material: 'PLA', initial_weight: 1000, remaining: 150 });
+  const small = spools.saveSpool(db, { material: 'PETG', initial_weight: 250, remaining: 60 });
+  const critical = spools.saveSpool(db, { material: 'PETG', initial_weight: 1000, remaining: 40 });
+  spools.archiveSpool(db, spools.saveSpool(db, { material: 'PLA', initial_weight: 1000, remaining: 10 }).id);
+  const stock = () => Object.fromEntries(spools.listSpools(db, { includeArchived: false }).map((s) => [s.id, s.stock]));
+  assert.deepStrictEqual(stock(), { [fine.id]: null, [lowOne.id]: 'low', [small.id]: null, [critical.id]: 'critical' });
+  assert.strictEqual(spools.getSpool(db, lowOne.id).stock, 'low');
+  assert.strictEqual(spools.filamentSummary(db).lowCount, lowStock.reorderList(db).length);
+  assert.ok(
+    spools.listSpools(db).every((s) => s.status !== 'archived' || s.stock === null),
+    'an archived spool is never low'
+  );
+  // Your own rule changes the answer everywhere.
+  lowStock.saveRule(db, { name: 'PLA early', low_threshold_pct: 30, critical_threshold_pct: 5, material_filter: 'PLA' });
+  assert.deepStrictEqual(stock(), { [fine.id]: 'low', [lowOne.id]: 'low', [small.id]: null, [critical.id]: null });
+  assert.strictEqual(spools.filamentSummary(db).lowCount, lowStock.reorderList(db).length);
+});
+
 test('alerts are told once per breach, again when worse, and again after a refill', () => {
   const db = fresh();
   const rule = lowStock.saveRule(db, { name: 'All', low_threshold_pct: 20, critical_threshold_pct: 10 });
