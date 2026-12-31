@@ -1585,6 +1585,30 @@ body.jp-shell-on .file-grid .file-item-list .thumbnail-container {
   font-size: var(--jp-text-badge);
   line-height: 18px;
 }
+.file-grid .jp-model-card > .jp-model-card__body {
+  container-type: inline-size;
+}
+/* Two or three cards across a phone: the file type and the whole check fit; what does not fit after them is
+   left out (it would be cut in half). */
+@container (max-width: 170px) {
+  .file-grid .jp-model-card .jp-model-card__badges {
+    flex-wrap: wrap;
+    gap: 4px;
+    height: 24px;
+    box-sizing: border-box;
+  }
+  .file-grid .jp-model-card .jp-model-card__badges .jp-model-card__fit {
+    max-width: calc(100% - 46px);
+    padding: 0 7px;
+  }
+  .file-grid .jp-model-card .jp-model-card__fit svg {
+    display: none;
+  }
+  .file-grid .jp-model-card .jp-model-card__fit span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 
 /* ---- Browse layout (Phase 7 of docs/merge-10.md; library/BrowseHeader.tsx) ---- */
 .jp-library-browse__categories {

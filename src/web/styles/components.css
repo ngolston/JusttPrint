@@ -578,8 +578,17 @@ button.jp-tag__label:hover {
   box-shadow: var(--jp-shadow-pop);
 }
 .jp-modal {
-  width: min(560px, calc(100vw - 32px - 2 * max(var(--jp-safe-left), var(--jp-safe-right))));
+  width: min(560px, calc(100vw - 32px));
   border-radius: var(--jp-radius-xl);
+}
+/* Between the phone's own controls (an iPhone Duo's clock is a column on the right), centred in what is left. */
+dialog.jp-modal,
+dialog.modal:not(.modal-fullscreen, .is-embedded) {
+  inset: var(--jp-safe-top) var(--jp-safe-right) var(--jp-safe-bottom) var(--jp-safe-left);
+  max-width: calc(100vw - 32px - var(--jp-safe-left) - var(--jp-safe-right));
+}
+dialog.jp-modal {
+  max-height: calc(100dvh - 32px - var(--jp-safe-top) - var(--jp-safe-bottom));
 }
 /* Closed, it takes no room (some dialogs set a display of their own). */
 dialog.jp-modal:not([open]),
@@ -592,7 +601,9 @@ dialog.jp-drawer:not([open]) {
   margin: 0;
   height: 100dvh;
   max-height: none;
-  width: min(var(--jp-details-width), 100vw);
+  width: min(calc(var(--jp-details-width) + var(--jp-safe-right)), 100vw);
+  padding: var(--jp-safe-top) var(--jp-safe-right) var(--jp-safe-bottom) 0;
+  box-sizing: border-box;
   border-radius: var(--jp-radius-xl) 0 0 var(--jp-radius-xl);
 }
 .jp-modal::backdrop,

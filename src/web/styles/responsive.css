@@ -285,16 +285,26 @@
   }
   /* One row: the title and count, then the actions as icons (their names in the tooltips). */
   .jp-library-header__heading {
-    flex-wrap: nowrap;
+    gap: var(--jp-space-2);
     margin-bottom: var(--jp-space-3);
   }
+  /* The count is under the title: beside it, the buttons covered it. */
   .jp-library-header__heading .jp-library-header__title {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     margin-bottom: 0;
-    min-width: 0;
+  }
+  .jp-library-header__heading .jp-library-header__count {
+    margin: 0;
+    padding: 0;
+    background: none;
   }
   .jp-library-header__actions {
     flex-wrap: nowrap;
     gap: var(--jp-space-1);
+    margin-left: auto;
   }
   .jp-library-header__actions .jp-btn {
     padding: 0 10px;
@@ -423,14 +433,35 @@
   }
 
   /* Dialogs fill the screen. */
-  dialog.modal:not(.is-embedded) {
-    width: 100vw;
+  dialog.modal:not(.modal-fullscreen, .is-embedded),
+  dialog.modal.modal-fullscreen:not(.is-embedded) {
+    inset: 0;
+    /* Over the widths some dialogs set themselves. */
+    width: 100vw !important;
     max-width: 100vw;
     max-height: 100dvh;
     margin: 0;
     padding: calc(var(--jp-space-4) + var(--jp-safe-top)) calc(var(--jp-space-4) + var(--jp-safe-right)) calc(var(--jp-space-4) + var(--jp-safe-bottom))
       calc(var(--jp-space-4) + var(--jp-safe-left));
     border-radius: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Already the whole screen. */
+  dialog.modal [id$='-fullscreen-toggle'] {
+    display: none !important;
+  }
+  /* Notifications: across the screen under the top bar (from the bell it ran off the left edge). */
+  .jp-notify__panel {
+    position: fixed;
+    top: calc(var(--jp-topbar-height) + var(--jp-space-1));
+    right: calc(var(--jp-space-3) + var(--jp-safe-right));
+    left: calc(var(--jp-space-3) + var(--jp-safe-left));
+    width: auto;
+    max-width: 420px;
+    margin-left: auto;
+    max-height: calc(100dvh - var(--jp-topbar-height) - var(--jp-bottom-nav-height) - var(--jp-space-4));
   }
 }
 

@@ -11,6 +11,12 @@ html:has(body.jp-shell-on) {
 /* The library scrolls with the page (grid/LibraryGrid.tsx); a page over it scrolls in its own box, so the window keeps the library's place and shows no second scrollbar. */
 html:has(body.jp-shell-on.jp-overlay-page) {
   overflow: hidden;
+  /* An iPhone still bounces a window that cannot scroll, and the whole page with it. */
+  overscroll-behavior: none;
+}
+/* Not drawn under the page: it showed through where a phone moves the page. It keeps its height, so its place stays. */
+body.jp-shell-on.jp-overlay-page :is(.grid-view-selector, .file-grid, .folder-rail) {
+  visibility: hidden;
 }
 
 /* clip, not hidden: hidden would make the body a scroll box of its own, and the library header's
