@@ -342,7 +342,7 @@ export const CARD = { minWidth: 200, gap: 16, padding: 24, paddingTop: 4, footer
 /** Narrow grids (phones): smaller cards and spacing, so two fit side by side (spec §36). */
 export const CARD_COMPACT = { width: 640, minWidth: 150, gap: 12, padding: 12 };
 /** Between a phone and a tablet (an unfolded phone, 560 to 719 px): three cards of the compact spacing. */
-export const CARD_MIDDLE = { from: 560, width: 720, minWidth: 180, gap: 12, padding: 12 };
+export const CARD_MIDDLE = { from: 560, width: 720, minWidth: 170, gap: 12, padding: 12 };
 
 /** Preview height of a card of the given width. */
 export const cardPreviewHeight = (cellWidth: number) => Math.round(cellWidth * CARD.previewRatio);

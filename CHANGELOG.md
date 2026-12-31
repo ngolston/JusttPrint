@@ -2,6 +2,22 @@
 
 All notable changes contributed via pull request are documented in this file.
 
+## [10.23.1] - 2026-12-31
+
+JusttPrint added to the home screen of an iPhone Duo now fits: nothing sits under the clock, and no text is cut off.
+
+**Fixes:**
+- **Pop-ups stay clear of the phone's clock**, so the × can be tapped.
+- **Home uses two columns on medium screens** (an unfolded phone, a small tablet) instead of four narrow ones. The big empty areas and cut-off names are gone.
+- **The spool window has its buttons in one row at the bottom**, always in view. On phones they are right under the weight.
+- On phones, model cards show **Ready to print** in full, and the number of models is under the title instead of behind the buttons.
+- An unfolded iPhone Duo shows three model cards per row in the installed app too.
+- Tidy up's lines on Home start at the left, like everything else.
+- Notifications no longer run off the left edge of a phone's screen, and Log a print fills it.
+- The library no longer shows through under a model's page.
+
+**Upgrading:** nothing to do.
+
 ## [10.23.0] - 2026-12-30
 
 A tidier JusttPrint: every page is in the sidebar, Settings is sorted and searchable, and the forms ask for the important things first.

@@ -2,7 +2,7 @@
 
 <img src="docs/images/logo-wordmark.png" alt="JusttPrint: your 3D printing library" width="560">
 
-**Version 10.23.0**
+**Version 10.23.1**
 
 JusttPrint is a self-hosted web app for your 3D printing model collection. It runs in Docker on a NAS, home server or PC, and you use it from any browser on your network, including phones and tablets.
 
@@ -18,7 +18,7 @@ JusttPrint is a self-hosted web app for your 3D printing model collection. It ru
 - **What runs in the background**: at the bottom of the sidebar, a progress bar for each job while it runs (library scans, AI Tagging, Categorize Library, thumbnails, duplicate checks, site downloads, uploads, backups, Organize and Tidy), with how far it is and how long it should still take; nothing when nothing runs
 - **Notifications**: a bell for what finished or went wrong in the background (new models from scans, thumbnail and AI tagging jobs, maintenance coming due, failed backups) and for your filament (running low or out soon, used up, drying done, a print failed), each person seeing what their role may; under **My alerts** each person also gets the ones they choose by email or on Discord, with quiet hours and a weekly digest; **Clear** empties your list
 - **Light or dark**: the Bento look (slate and coral) in light or dark for each person, or following their computer's setting
-- **Works on phones and tablets**: a bottom bar and full-screen details on phones, an icon rail on tablets, finger-sized controls on touch screens, and **Install App** for the home screen (Android and desktop need HTTPS)
+- **Works on phones and tablets**: a bottom bar and full-screen details on phones, an icon rail on tablets, finger-sized controls on touch screens, and **Install App** for the home screen, clear of the phone's own clock and controls (Android and desktop need HTTPS)
 - **Automatic scanning** of STL, 3MF and other model files, and of ZIP, RAR and 7Z files (each archive is one model, never opened), with thumbnails rendered by the JusttPrint backend; large pictures show as small copies in the grid, and the originals are kept; files moved to another folder or share outside JusttPrint keep their tags, notes and print history
 - **Upload from the browser**: drop model files on the page (or use **Upload** on the Models page) to save them into a library folder; large files (many GB) go in pieces that resume after a lost connection
 - **Upload folder and Organize**: uploads wait in the Upload folder (`Uploads` inside your first library folder, or one you choose), marked **Not organized**; one click on **Organize** gives each its Category and Subcategory (the site's, the AI's or from its names), moves it to `Category/Subcategory/Title/`, names its files after its Title, puts pictures and documents in place and AI-tags it, all set up under **Settings → Scanning → Organize**

@@ -210,7 +210,8 @@
   text-overflow: ellipsis;
 }
 
-/* Spool window: the ring, photo and buttons on the left, the details and history on the right. */
+/* Spool window: the ring and photo on the left, the details and history on the right, the buttons in one row under
+   them. On a phone the buttons come right after the ring, in even columns. */
 .jp-modal.jp-spool-drawer {
   width: min(820px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
@@ -225,12 +226,28 @@
 }
 .jp-spool-detail {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template:
+    'head main' auto
+    'photo main' 1fr
+    'actions actions' auto / minmax(0, 300px) minmax(0, 1fr);
   align-items: start;
-  gap: var(--jp-space-6);
+  gap: var(--jp-space-4) var(--jp-space-6);
 }
-.jp-spool-detail__side,
+.jp-spool-detail__photo {
+  grid-area: photo;
+  min-width: 0;
+}
+.jp-spool-detail__photo .jp-photo-block {
+  margin: 0;
+}
+.jp-spool-detail__photo .jp-photo-block__actions {
+  gap: var(--jp-space-1);
+}
+.jp-spool-detail__photo .jp-photo-block__actions .jp-btn {
+  padding-inline: 10px;
+}
 .jp-spool-detail__main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
   gap: var(--jp-space-5);
@@ -238,10 +255,32 @@
 }
 @media (max-width: 720px) {
   .jp-spool-detail {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'head' auto 'actions' auto 'photo' auto 'main' auto / minmax(0, 1fr);
+  }
+  .jp-spool-detail .jp-spool-detail__actions {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .jp-spool-detail__actions .jp-btn {
+    padding-inline: var(--jp-space-2);
+  }
+  /* "Load into Printer": two columns wide. */
+  .jp-spool-detail__actions .jp-spool-detail__load {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 520px) {
+  .jp-spool-detail .jp-spool-detail__actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .jp-spool-detail__head {
+  grid-area: head;
   display: flex;
   align-items: center;
   gap: var(--jp-space-4);
@@ -252,9 +291,18 @@
   line-height: 1.1;
 }
 .jp-spool-detail__actions {
+  grid-area: actions;
+  /* Always in view under a long history. */
+  position: sticky;
+  bottom: calc(-1 * var(--jp-space-5));
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--jp-space-2);
+  margin: 0 calc(-1 * var(--jp-space-5)) calc(-1 * var(--jp-space-5));
+  padding: var(--jp-space-3) var(--jp-space-5);
+  border-top: 1px solid var(--jp-border);
+  background: var(--jp-surface-1);
 }
 .jp-spool-detail__props {
   display: flex;

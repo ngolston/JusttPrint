@@ -53,6 +53,9 @@ interface MenuProps {
  * A dropdown menu (the More button, Open in Slicer's dropdown, the account menu). Keyboard:
  * arrows, Home/End, Enter, Escape returns focus to the button. Clicking outside closes it.
  */
+/** What the phone's own controls take on the right (styles/tokens.css). */
+const safeRight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--jp-safe-right')) || 0;
+
 export function Menu({ items, trigger, align = 'end', label }: MenuProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -65,7 +68,7 @@ export function Menu({ items, trigger, align = 'end', label }: MenuProps) {
   // Flip to the side with room before the menu is painted.
   useLayoutEffect(() => {
     if (!open || !button.current || !list.current) return;
-    setSide(menuSide(align, button.current.getBoundingClientRect(), list.current.offsetWidth, window.innerWidth));
+    setSide(menuSide(align, button.current.getBoundingClientRect(), list.current.offsetWidth, window.innerWidth - safeRight()));
   }, [open, align]);
 
   useEffect(() => {

@@ -361,6 +361,7 @@ body.jp-shell-on.jp-nav-collapsed {
   bottom: 0;
   z-index: 998;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 var(--jp-safe-right) var(--jp-safe-bottom) 0;
   box-sizing: border-box;
   background: var(--jp-bg);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Camera,
@@ -404,8 +404,9 @@ export function AppShell() {
     return () => document.body.classList.remove('jp-shell-on');
   }, []);
 
-  // Body classes for the drawers (responsive.css).
-  useEffect(() => {
+  // Body classes for the drawers (responsive.css). Before the screen is drawn: the library under a page is hidden, and
+  // would be missing for a moment when the page closes.
+  useLayoutEffect(() => {
     document.body.classList.toggle('jp-details-open', detailsOpen);
     document.body.classList.toggle('jp-nav-open', menuOpen);
     document.body.classList.toggle('jp-overlay-page', isOverlayPage(page));

@@ -64,69 +64,74 @@ export function SpoolDrawer({ spoolId, onClose, onAction }: { spoolId: number; o
         <Skeleton height={160} />
       ) : (
         <div className="jp-spool-detail" id="jp-spool-detail">
-          <div className="jp-spool-detail__side">
-            <div className="jp-spool-detail__head">
-              <SpoolRing
-                color={spool.color_hex || '#9aa4b4'}
-                remaining={spool.remaining}
-                capacity={spool.initial_weight}
-                stock={spool.stock}
-                size={84}
-                name={spool.display_name}
-              />
-              <div>
-                <div className="jp-spool-detail__grams">{formatWeight(spool.remaining)}</div>
-                <div className="jp-meta">
-                  of {formatWeight(spool.initial_weight)} · {spoolWhere(spool)}
+          <div className="jp-spool-detail__head">
+            <SpoolRing
+              color={spool.color_hex || '#9aa4b4'}
+              remaining={spool.remaining}
+              capacity={spool.initial_weight}
+              stock={spool.stock}
+              size={84}
+              name={spool.display_name}
+            />
+            <div>
+              <div className="jp-spool-detail__grams">{formatWeight(spool.remaining)}</div>
+              <div className="jp-meta">
+                of {formatWeight(spool.initial_weight)} · {spoolWhere(spool)}
+              </div>
+              {spool.forecast && (
+                <div className="jp-meta jp-spool-detail__forecast" id="jp-spool-forecast">
+                  {runsOutText(spool.forecast)}
                 </div>
-                {spool.forecast && (
-                  <div className="jp-meta jp-spool-detail__forecast" id="jp-spool-forecast">
-                    {runsOutText(spool.forecast)}
-                  </div>
-                )}
-                {progress && spool.drying && (
-                  <div className="jp-meta">
-                    Drying at {formatTemperature(spool.drying.drying_temp)} · {formatTimeLeft(progress.leftMs)}
-                  </div>
-                )}
-              </div>
+              )}
+              {progress && spool.drying && (
+                <div className="jp-meta">
+                  Drying at {formatTemperature(spool.drying.drying_temp)} · {formatTimeLeft(progress.leftMs)}
+                </div>
+              )}
             </div>
+          </div>
+          <EditOnly>
+            <div className="jp-spool-detail__actions">
+              {!archived && (
+                <>
+                  <Button variant="primary" icon={Scale} onClick={() => onAction('weigh', spool)}>
+                    Weigh
+                  </Button>
+                  {spool.drying ? (
+                    <Button icon={Droplets} onClick={() => onAction('finish-drying', spool)}>
+                      Finish drying
+                    </Button>
+                  ) : (
+                    <Button icon={Droplets} onClick={() => onAction('dry', spool)}>
+                      Dry
+                    </Button>
+                  )}
+                  <Button
+                    icon={PrinterIcon}
+                    id="jp-spool-load"
+                    className={spool.loaded.length ? undefined : 'jp-spool-detail__load'}
+                    onClick={() => onAction('load', spool)}
+                  >
+                    {spool.loaded.length ? 'Printer…' : 'Load into Printer'}
+                  </Button>
+                  <Button icon={MapPin} onClick={() => onAction('move', spool)}>
+                    Move
+                  </Button>
+                </>
+              )}
+              <Button icon={Pencil} onClick={() => onAction('edit', spool)}>
+                Edit
+              </Button>
+              <Button icon={archived ? ArchiveRestore : Archive} onClick={() => void archive()}>
+                {archived ? 'Bring back' : 'Archive'}
+              </Button>
+              <Button variant="danger" icon={Trash2} onClick={() => void remove()}>
+                Delete
+              </Button>
+            </div>
+          </EditOnly>
+          <div className="jp-spool-detail__photo">
             <PhotoBlock photo={spool.photo} label={spool.display_name} onSave={(photo) => filament.setSpoolPhoto(spool.id, photo)} idPrefix="jp-spool" />
-            <EditOnly>
-              <div className="jp-spool-detail__actions">
-                {!archived && (
-                  <>
-                    <Button variant="primary" icon={Scale} onClick={() => onAction('weigh', spool)}>
-                      Weigh
-                    </Button>
-                    {spool.drying ? (
-                      <Button icon={Droplets} onClick={() => onAction('finish-drying', spool)}>
-                        Finish drying
-                      </Button>
-                    ) : (
-                      <Button icon={Droplets} onClick={() => onAction('dry', spool)}>
-                        Dry
-                      </Button>
-                    )}
-                    <Button icon={PrinterIcon} id="jp-spool-load" onClick={() => onAction('load', spool)}>
-                      {spool.loaded.length ? 'Printer…' : 'Load into Printer'}
-                    </Button>
-                    <Button icon={MapPin} onClick={() => onAction('move', spool)}>
-                      Move
-                    </Button>
-                  </>
-                )}
-                <Button icon={Pencil} onClick={() => onAction('edit', spool)}>
-                  Edit
-                </Button>
-                <Button icon={archived ? ArchiveRestore : Archive} onClick={() => void archive()}>
-                  {archived ? 'Bring back' : 'Archive'}
-                </Button>
-                <Button variant="danger" icon={Trash2} onClick={() => void remove()}>
-                  Delete
-                </Button>
-              </div>
-            </EditOnly>
           </div>
           <div className="jp-spool-detail__main">
             <div className="jp-spool-detail__props">

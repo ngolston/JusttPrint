@@ -485,6 +485,7 @@ input[type='file']::file-selector-button {
 }
 /* No keyboard, no shortcut. */
 @media (hover: none) and (pointer: coarse) {
+  .jp-topbar .jp-search__kbd,
   .jp-edit .jp-edit__shortcut {
     display: none;
   }

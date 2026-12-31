@@ -81,7 +81,11 @@ async function modelTool(page, label) {
 }
 /** The Tools menu's entries on the Models page ([] without the button). */
 async function toolLabels(page) {
-  if (await page.isVisible('.jp-page')) await goTo(page, 'Models');
+  if (await page.isVisible('.jp-page')) {
+    await goTo(page, 'Models');
+    // The library is hidden until the page over it has closed.
+    await page.waitForSelector('.jp-page', { state: 'detached', timeout: 10000 });
+  }
   if (!(await page.isVisible('#jp-tools-button').catch(() => false))) return [];
   await page.click('#jp-tools-button');
   const labels = await page.$$eval('.jp-menu [role="menuitem"] .jp-menu__label', (list) => list.map((el) => el.textContent.trim()));
@@ -3911,7 +3915,11 @@ async function browserChecks(base, wsUrl, session) {
         .then(
           () => true,
           () => false
-        )) && (await page.isVisible('.jp-library-header .jp-tab[aria-selected="true"]:has-text("Queue")'))
+        )) &&
+        (await page.waitForSelector('.jp-library-header .jp-tab[aria-selected="true"]:has-text("Queue")', { timeout: 5000 }).then(
+          () => true,
+          () => false
+        ))
     );
     await page.evaluate(() => window.clearAllLibraryFilters());
     await goTo(page, 'Settings');
@@ -6060,6 +6068,72 @@ async function browserChecks(base, wsUrl, session) {
       if (!found || wide.length) duo[pose] = { found, wide };
     }
     check('the iPhone Duo screens show models without scrolling, and nothing is too wide', Object.keys(duo).length === 0, JSON.stringify(duo));
+    // Added to the home screen, the Duo's clock is an 84 px column on the right: nothing goes under it, the title's count
+    // is clear of the buttons, a card's badges are whole or left out, and a page hides the library under it.
+    const cdp = await phone.context().newCDPSession(phone);
+    const room = (right, bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right, bottom, left: 0 } });
+    const installed = {};
+    for (const [pose, width, height, cards] of [
+      ['front', 466, 678, 2],
+      ['inner', 669, 951, 3],
+      ['inner on its side', 951, 669, 3]
+    ]) {
+      await phone.setViewportSize({ width, height });
+      await room(84, 34);
+      await phone.evaluate(() => {
+        window.location.hash = '#/models';
+        window.scrollTo(0, 0);
+      });
+      await phone.waitForSelector('.file-grid .jp-model-card[data-filepath] .jp-model-card__badges', { timeout: 10000 });
+      await phone.waitForTimeout(400);
+      const problems = await phone.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const out = [];
+        const count = box(document.getElementById('jp-library-count'));
+        const buttons = [...document.querySelectorAll('.jp-library-header__actions .jp-btn')].map(box).filter((r) => r.width);
+        if (buttons.some((r) => r.left < count.right && r.top < count.bottom && r.bottom > count.top)) out.push('count under the buttons');
+        for (const row of document.querySelectorAll('.file-grid .jp-model-card__badges')) {
+          const edge = box(row);
+          if ([...row.children].map(box).some((r) => r.top < edge.bottom - 1 && r.right > edge.right + 1)) out.push('badge cut off');
+        }
+        return out;
+      });
+      const row = await phone.evaluate(() => {
+        const tops = [...document.querySelectorAll('.file-grid .jp-model-card[data-filepath]')].map((el) => el.getBoundingClientRect().top);
+        return tops.filter((top) => Math.abs(top - Math.min(...tops)) < 4).length;
+      });
+      if (row !== cards) problems.push(`${row} cards a row`);
+      await phone.evaluate(() => window.openLinkImport());
+      await phone.waitForSelector('dialog.jp-modal[open]', { timeout: 10000 });
+      const right = await phone.evaluate(() => document.querySelector('dialog.jp-modal[open]').getBoundingClientRect().right);
+      if (right > width - 84) problems.push(`window under the clock (${right})`);
+      await phone.click('dialog.jp-modal[open] .jp-overlay__header button');
+      await phone.evaluate(() => {
+        window.location.hash = '#/home';
+      });
+      await phone.waitForSelector('.jp-home-widgets .jp-widget', { timeout: 10000 });
+      problems.push(
+        ...(await phone.evaluate(() => {
+          const out = [];
+          if (getComputedStyle(document.querySelector('.file-grid')).visibility !== 'hidden') out.push('library drawn under the page');
+          const narrow = [...document.querySelectorAll('.jp-home-widgets > .jp-widget')].map((el) => el.offsetWidth).filter((w) => w && w < 300);
+          if (narrow.length) out.push(`widgets too narrow (${narrow})`);
+          return out;
+        }))
+      );
+      if (problems.length) installed[pose] = [...new Set(problems)];
+    }
+    await room(0, 0);
+    await cdp.detach();
+    check(
+      'on the iPhone Duo as an app, everything is clear of the clock and nothing is cut off',
+      Object.keys(installed).length === 0,
+      JSON.stringify(installed)
+    );
+    await phone.evaluate(() => {
+      window.location.hash = '#/models';
+    });
+    await phone.waitForTimeout(400);
     // Select on a phone: the panel stays away while choosing; the bar counts, opens it and ends it.
     await phone.setViewportSize({ width: 382, height: 580 });
     await phone.tap('#jp-edit-button');
