@@ -102,7 +102,7 @@ test('scan applies folder tags only to paths inserted by that scan', () => {
   // The option lives in Settings → Scanning → File Types (React).
   const screen = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'FileTypeSettingsDialog.tsx'), 'utf8');
   assert.ok(screen.includes('id="auto-tag-from-folder-on-scan"'));
-  assert.ok(screen.includes('This does not call AI.'));
+  assert.ok(screen.includes('No AI needed.'));
   assert.ok(screen.includes("settings.save('autoTagFromFolderOnScan'"));
   assert.ok(screen.includes("get('autoTagFromFolderOnScan')"));
 });

@@ -580,7 +580,7 @@ export const SETTINGS: SettingsGroup[] = [
       {
         id: 'filamenthub',
         label: 'Import from FilamentHub',
-        description: 'Moving from FilamentHub? Bring over its spools, printers, prints and alerts.',
+        description: 'FilamentHub is being retired. Bring its spools, printers, prints and alerts over here.',
         icon: Upload,
         run: open('openFilamentHubImport'),
         embed: { dialog: 'filamenthub-import-dialog', open: 'openFilamentHubImport' },

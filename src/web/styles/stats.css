@@ -792,3 +792,9 @@
 }
 
 /* The period and Export, beside the title. */
+
+/* A tile keeps to its column (its padding made it wider, so tiles touched on an unfolded phone). */
+.jp-stats__tiles .jp-stat {
+  min-width: 0;
+  box-sizing: border-box;
+}

@@ -121,8 +121,7 @@ export function MyAlertsDialog() {
       {prefs && (
         <>
           <p className="setting-description">
-            Which alerts reach you, and where. Email goes through the library&apos;s email server (an admin sets it up under Settings → Filament &amp; Printers
-            → Alerts &amp; webhooks).
+            For you alone. Email works once an admin has set up the email server (Settings → Filament &amp; Printers → Alerts &amp; webhooks).
           </p>
           <div className="form-group">
             <label htmlFor="my-alerts-email">Your email address</label>

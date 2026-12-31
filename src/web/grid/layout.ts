@@ -341,6 +341,8 @@ export interface ViewMetrics {
 export const CARD = { minWidth: 200, gap: 16, padding: 24, paddingTop: 4, footer: 96, previewRatio: 0.75 };
 /** Narrow grids (phones): smaller cards and spacing, so two fit side by side (spec §36). */
 export const CARD_COMPACT = { width: 640, minWidth: 150, gap: 12, padding: 12 };
+/** Between a phone and a tablet (an unfolded phone, 560 to 719 px): three cards of the compact spacing. */
+export const CARD_MIDDLE = { from: 560, width: 720, minWidth: 180, gap: 12, padding: 12 };
 
 /** Preview height of a card of the given width. */
 export const cardPreviewHeight = (cellWidth: number) => Math.round(cellWidth * CARD.previewRatio);
@@ -382,8 +384,8 @@ export function viewMetrics({ view, width, previewSize }: ViewOptions): ViewMetr
       headerOffset: 0
     };
   }
-  const compact = width > 0 && width < CARD_COMPACT.width;
-  const { minWidth, gap, padding } = compact ? CARD_COMPACT : CARD;
+  const middle = width >= CARD_MIDDLE.from && width < CARD_MIDDLE.width;
+  const { minWidth, gap, padding } = middle ? CARD_MIDDLE : width > 0 && width < CARD_COMPACT.width ? CARD_COMPACT : CARD;
   const available = Math.max(0, width - padding * 2);
   const columns = Math.max(1, Math.floor((available + gap) / (minWidth + gap)));
   const cellWidth = Math.max(1, Math.floor((available - gap * (columns - 1)) / columns));

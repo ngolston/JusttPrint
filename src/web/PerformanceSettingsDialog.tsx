@@ -79,10 +79,7 @@ export function PerformanceSettingsDialog() {
               if (event.key === 'Enter') save();
             }}
           />
-          <p className="setting-description">
-            Scans skip larger files: they stay in their folder but are not added to the library. Very large files take longer to scan and to render thumbnails
-            for.
-          </p>
+          <p className="setting-description">Larger files stay in their folder but are not added.</p>
         </div>
       </div>
     </ModalDialog>

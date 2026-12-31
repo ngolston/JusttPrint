@@ -116,9 +116,8 @@ export function HomeAssistantDialog() {
       }
     >
       <p className="setting-description">
-        JusttPrint keeps one sensor per spool in Home Assistant: <code>sensor.justtprint_spool_&lt;id&gt;</code>, its state the grams left, with the material,
-        color, percent, place and when it runs out as attributes. It sends them after spools change and every hour, and removes the sensors of spools you
-        archive or delete.
+        One sensor per spool (<code>sensor.justtprint_spool_&lt;number&gt;</code>) with the grams left, its material, color, place and when it runs out. Updated
+        when a spool changes, and every hour.
       </p>
       <div className="form-group">
         <label htmlFor="home-assistant-url">Home Assistant&apos;s address</label>

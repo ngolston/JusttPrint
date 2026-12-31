@@ -94,9 +94,15 @@
   --jp-space-10: 40px;
 
   /* Layout */
-  --jp-sidebar-width: 248px;
+  /* The room a phone's own controls take at each edge (index.html draws edge to edge): the clock and camera, the
+     home bar, and on a folded iPhone Duo the controls at one side. 0 on computers. */
+  --jp-safe-top: env(safe-area-inset-top, 0px);
+  --jp-safe-right: env(safe-area-inset-right, 0px);
+  --jp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --jp-safe-left: env(safe-area-inset-left, 0px);
+  --jp-sidebar-width: calc(248px + var(--jp-safe-left));
   --jp-details-width: 360px;
-  --jp-topbar-height: 64px;
+  --jp-topbar-height: calc(64px + var(--jp-safe-top));
   --jp-control-height: 36px;
   --jp-control-height-lg: 44px;
 

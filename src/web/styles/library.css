@@ -491,6 +491,10 @@
 }
 
 /* New / Archive at the top-left. */
+/* While choosing, a tap anywhere on the card chooses it: the stars, status and names do nothing of their own. */
+body.jp-editing .file-grid .jp-model-card :is(.jp-model-card__rating, .print-status, .jp-model-card__designer) {
+  pointer-events: none;
+}
 /* The choose checkbox (top left): on hover, and on every card while choosing (body.jp-editing). */
 .file-grid .jp-model-card .jp-model-card__check {
   position: absolute;
@@ -536,7 +540,7 @@ body.jp-editing .file-grid .jp-model-card .jp-model-card__check {
 }
 /* Touch screens have no hover: the checkbox shows only while choosing (Select). */
 @media (hover: none) {
-  .file-grid .jp-model-card:hover:not(.selected) .jp-model-card__check {
+  body:not(.jp-editing) .file-grid .jp-model-card:hover:not(.selected) .jp-model-card__check {
     opacity: 0;
   }
   body.jp-editing .file-grid .jp-model-card .jp-model-card__check {

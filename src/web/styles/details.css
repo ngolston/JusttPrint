@@ -887,3 +887,23 @@ body.jp-shell-on #model-details .details-name-field {
 .jp-multi__note {
   margin: var(--jp-space-2) 0 0;
 }
+
+#multi-edit-panel .jp-multi .jp-advanced {
+  margin: 0;
+}
+#multi-edit-panel .jp-multi .jp-advanced__summary {
+  padding: var(--jp-space-4) 0 0;
+}
+#multi-edit-panel .jp-multi .jp-advanced__body {
+  padding: var(--jp-space-3) 0 0;
+}
+
+/* One under the other: side by side their names were cut to "Delete from …". */
+#multi-edit-panel .jp-multi .jp-multi__delete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jp-space-2);
+}
+#multi-edit-panel .jp-multi .jp-multi__delete .jp-btn {
+  width: 100%;
+}

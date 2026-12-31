@@ -578,8 +578,13 @@ button.jp-tag__label:hover {
   box-shadow: var(--jp-shadow-pop);
 }
 .jp-modal {
-  width: min(560px, calc(100vw - 32px));
+  width: min(560px, calc(100vw - 32px - 2 * max(var(--jp-safe-left), var(--jp-safe-right))));
   border-radius: var(--jp-radius-xl);
+}
+/* Closed, it takes no room (some dialogs set a display of their own). */
+dialog.jp-modal:not([open]),
+dialog.jp-drawer:not([open]) {
+  display: none !important;
 }
 .jp-drawer {
   position: fixed;

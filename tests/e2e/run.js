@@ -2538,6 +2538,7 @@ async function browserChecks(base, wsUrl, session) {
           await page.evaluate(() => ({ selected: window.selection.size, highlighted: document.querySelectorAll('.file-grid .file-item.selected').length }))
         )
       );
+      await page.click('#multi-more summary');
       await page.click('#multi-designer-add');
       const multiPrompt = await page.waitForSelector('dialog.browser-input-dialog[open] input', { timeout: 10000 }).catch(() => null);
       if (multiPrompt) {
@@ -6021,6 +6022,73 @@ async function browserChecks(base, wsUrl, session) {
           )
       );
     }
+    // The iPhone Duo (WebKit's sizes for Safari 27.1): its front screen upright and on its side, its inner screen both
+    // ways, and beside another app. No sideways scrolling, a model in view on Models, and three cards a row unfolded.
+    const duo = {};
+    for (const [pose, width, height, cards] of [
+      ['front', 382, 580, 2],
+      ['front on its side', 594, 368, 3],
+      ['inner', 669, 867, 3],
+      ['inner on its side', 951, 585, 3],
+      ['beside another app', 385, 571, 2]
+    ]) {
+      await phone.setViewportSize({ width, height });
+      const wide = [];
+      for (const hash of ['home', 'filament', 'queue', 'settings', 'models']) {
+        await phone.evaluate((h) => {
+          window.location.hash = `#/${h}`;
+        }, hash);
+        await phone.waitForTimeout(400);
+        if (await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) wide.push(hash);
+      }
+      await phone.evaluate(() => window.scrollTo(0, 0));
+      const found = await phone
+        .waitForFunction(
+          (want) => {
+            const tops = [...document.querySelectorAll('.file-grid .jp-model-card[data-filepath]')].map((el) => el.getBoundingClientRect());
+            const first = tops.length ? Math.min(...tops.map((r) => r.top)) : Infinity;
+            const row = tops.filter((r) => Math.abs(r.top - first) < 4).length;
+            return first < window.innerHeight - 20 && row === want ? { first: Math.round(first), row } : null;
+          },
+          cards,
+          { timeout: 10000 }
+        )
+        .then(
+          (h) => h.jsonValue(),
+          () => null
+        );
+      if (!found || wide.length) duo[pose] = { found, wide };
+    }
+    check('the iPhone Duo screens show models without scrolling, and nothing is too wide', Object.keys(duo).length === 0, JSON.stringify(duo));
+    // Select on a phone: the panel stays away while choosing; the bar counts, opens it and ends it.
+    await phone.setViewportSize({ width: 382, height: 580 });
+    await phone.tap('#jp-edit-button');
+    const cardNames = phone.locator('.file-grid .jp-model-card[data-filepath] .file-name');
+    await cardNames.nth(0).tap();
+    await cardNames.nth(1).tap();
+    const phoneChosen = await phone
+      .waitForFunction(() => /^2 chosen$/.test(document.querySelector('.jp-selection-bar__count')?.textContent?.trim() || ''), null, { timeout: 5000 })
+      .then(
+        () => true,
+        () => false
+      );
+    const panelAway = !(await phone.isVisible('#multi-edit-panel'));
+    await phone.tap('#jp-selection-edit');
+    const panelOpen = await phone.waitForSelector('#multi-edit-panel .selected-count:has-text("2 models selected")', { timeout: 5000 }).then(
+      () => true,
+      () => false
+    );
+    await phone.tap('#jp-details-close');
+    const barBack = await phone.waitForSelector('#jp-selection-bar', { timeout: 5000 }).then(
+      () => true,
+      () => false
+    );
+    await phone.tap('#jp-selection-done');
+    check(
+      'on a phone Select chooses several models, and Edit opens the panel for them',
+      phoneChosen && panelAway && panelOpen && barBack && !(await phone.isVisible('#jp-selection-bar')),
+      JSON.stringify({ phoneChosen, panelAway, panelOpen, barBack })
+    );
     await phone.close();
 
     // Tablet: the sidebar is an icon rail; laptop: the details are a drawer.
@@ -6626,7 +6694,7 @@ async function browserChecks(base, wsUrl, session) {
     await page.selectOption('#tls-mode', 'selfsigned');
     check('Self-signed mode shows the hostname', (await page.isVisible('#tls-selfsigned-host')) && !(await page.isVisible('#tls-cert-path')));
     await page.fill('#tls-listen-port', '5443');
-    check('redirect label follows the listen port', /:5443$/.test((await page.textContent('#tls-redirect-http-label')).trim()));
+    check('redirect label follows the listen port', /port 5443\)$/.test((await page.textContent('#tls-redirect-http-label')).trim()));
     await page.click('#cancel-https-settings');
     check('HTTPS settings closes', !(await page.isVisible('#https-settings-dialog')));
 
@@ -7023,7 +7091,10 @@ async function browserChecks(base, wsUrl, session) {
     );
     await page.check('#stl-home-path-metadata-enabled');
     await page.selectOption('#stl-home-path-direction', 'fromRoot');
-    check('From Root explains its levels', /From Root: level 0/.test(await page.textContent('#stl-home-dialog .stl-home-path-direction-desc')));
+    check(
+      'From Root explains its levels',
+      /^Level 0 is the library folder/.test((await page.textContent('#stl-home-dialog .stl-home-path-direction-desc')).trim())
+    );
     await page.click('#save-stl-home-button');
     await page.waitForSelector('#stl-home-dialog', { state: 'hidden', timeout: 10000 }).catch(() => {});
     const stlHomeAfter = {};

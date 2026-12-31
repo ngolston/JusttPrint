@@ -127,9 +127,8 @@ export function FilamentHubImportDialog() {
       {!result && (
         <>
           <p className="setting-description">
-            Choose <code>filamenthub.db</code> from FilamentHub&apos;s data volume, or one of its backup ZIPs (Settings → Backup in FilamentHub). Spools,
-            filaments, places, weighings, drying, printers with their AMS, logged prints, low-stock rules, webhooks and the email and Discord settings come in.
-            Importing again only adds what is new.
+            FilamentHub is being retired; JusttPrint does what it did. Choose its <code>filamenthub.db</code> or one of its backup ZIPs, and see what comes in
+            before anything is added. Importing again only adds what is new.
           </p>
           <div className="form-group">
             <label htmlFor="fh-import-file">FilamentHub database or backup</label>
@@ -175,7 +174,7 @@ export function FilamentHubImportDialog() {
           )}
           <ul className="jp-fh-import__list jp-meta">
             {plan.printsWithoutModel > 0 && <li>{plan.printsWithoutModel} logged prints are of files not in the library: they are left out.</li>}
-            {plan.leftOut.projects > 0 && <li>{plan.leftOut.projects} projects are left out (JusttPrint has no projects yet).</li>}
+            {plan.leftOut.projects > 0 && <li>{plan.leftOut.projects} projects are left out (JusttPrint has no projects).</li>}
             {plan.leftOut.printPhotos > 0 && <li>{plan.leftOut.printPhotos} print photos are left out.</li>}
             {plan.leftOut.apiKeys > 0 && <li>{plan.leftOut.apiKeys} API keys are left out (JusttPrint has one API token, under JusttPrint Backend Access).</li>}
             {(plan.email || plan.discord) && <li>The email server and Discord webhook come in only where JusttPrint has none set.</li>}

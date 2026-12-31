@@ -202,14 +202,14 @@ export function BackupRestoreDialog() {
             <h4>Database</h4>
             <div className="form-group">
               <label>Database Backup</label>
-              <p className="setting-description">Download a backup of your database: model information, tags and settings.</p>
+              <p className="setting-description">Download a copy now.</p>
               <button type="button" id="backup-button" className="full-width-button" disabled={!!busy} onClick={createBackup}>
                 {label('backup', 'Create Backup', 'Creating backup...')}
               </button>
             </div>
             <div className="form-group">
               <label>Database Restore</label>
-              <p className="setting-description">Restore your database from a backup file. This replaces all current data.</p>
+              <p className="setting-description">Replaces everything in JusttPrint now with what is in the backup.</p>
               <button type="button" id="restore-button" className="full-width-button" disabled={!!busy} onClick={chooseRestoreFile}>
                 {label('restore', 'Restore from Backup', 'Restoring...')}
               </button>
@@ -220,14 +220,14 @@ export function BackupRestoreDialog() {
             <h4>Library</h4>
             <div className="form-group">
               <label>Library Export</label>
-              <p className="setting-description">Download your library (models and tags) as a JSON file for backup or sharing.</p>
+              <p className="setting-description">Your models' details and tags as a JSON file, to share or use elsewhere.</p>
               <button type="button" id="export-library-button" className="full-width-button" disabled={!!busy} onClick={exportLibrary}>
                 {label('export', 'Export Library', 'Exporting...')}
               </button>
             </div>
             <div className="form-group">
               <label>Library Import</label>
-              <p className="setting-description">Merge models and tags from a library JSON file into your current library.</p>
+              <p className="setting-description">Add the details and tags from such a file to this library.</p>
               <button type="button" id="import-library-button" className="full-width-button" disabled={!!busy} onClick={chooseImportFile}>
                 {label('import', 'Import Library', 'Importing...')}
               </button>

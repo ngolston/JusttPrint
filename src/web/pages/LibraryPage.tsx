@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useChosenCount } from '../library/SelectionBar';
 import { createPortal } from 'react-dom';
 import {
   CheckSquare,
@@ -72,14 +73,6 @@ function useFilters() {
 
 function useSearchStatus() {
   return useSyncExternalStore(subscribeSearchStatus, getSearchStatus);
-}
-
-/** How many models are chosen. */
-function useChosenCount(): number {
-  return useSyncExternalStore(
-    (listener) => selection.subscribe(listener),
-    () => selection.size
-  );
 }
 
 /**
@@ -299,7 +292,12 @@ export function LibraryHeader() {
               </span>
             )}
             {canUpload && editing && (
-              <Button id="jp-select-all-button" onClick={() => void window.shortcutHost?.selectAll()} title="Choose every model shown (Ctrl/⌘ A)">
+              <Button
+                id="jp-select-all-button"
+                className="jp-library-header__select-all"
+                onClick={() => void window.shortcutHost?.selectAll()}
+                title="Choose every model shown (Ctrl/⌘ A)"
+              >
                 Select all
               </Button>
             )}
@@ -326,8 +324,10 @@ export function LibraryHeader() {
         <p className="jp-meta jp-library-header__description">
           Everything in your library. Click a model for its details; narrow the list with the tabs and filters.
         </p>
-        <CategoryRow state={state} />
-        {tab === 'all' && !state.directory && !state.dateAdded && <Banners state={state} />}
+        <div className="jp-library-browse__top">
+          <CategoryRow state={state} />
+          {tab === 'all' && !state.directory && !state.dateAdded && <Banners state={state} />}
+        </div>
         <div className="jp-library-header__bar">
           <Tabs<LibraryTab | 'none'>
             label="Show"
@@ -402,7 +402,7 @@ export function LibraryHeader() {
         <OrganizeNotice directory={state.directory} />
         {editing && (
           <p className="jp-library-header__editing" id="jp-edit-hint" role="status">
-            Click models to choose them. One shows its details; more open Multi-edit, to change, merge or delete them all at once.
+            Choose models, then change, merge or delete them all at once.
           </p>
         )}
         {/* Below the chips, so it never covers them (Clear All, AND / OR / NOT). */}

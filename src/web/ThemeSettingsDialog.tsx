@@ -161,9 +161,7 @@ export function ThemeSettingsDialog() {
           <label htmlFor="render-lighting" className="theme-lighting-label">
             Advanced lighting
           </label>
-          <div className="setting-description theme-lighting-help">
-            Adds ambient and directional lighting for better depth. Disabling may improve performance on lower-end devices.
-          </div>
+          <div className="setting-description theme-lighting-help">Gives models more depth. Turn it off if thumbnails are slow to make.</div>
         </div>
       </div>
     </ModalDialog>

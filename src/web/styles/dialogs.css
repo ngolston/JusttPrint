@@ -475,3 +475,17 @@ input[type='file']::file-selector-button {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Dialogs that fill a phone's screen: the × clear of the phone's own controls. */
+@media (max-width: 700px) {
+  dialog.modal:not(.is-embedded) .jp-modal-close {
+    top: calc(12px + var(--jp-safe-top));
+    right: calc(12px + var(--jp-safe-right));
+  }
+}
+/* No keyboard, no shortcut. */
+@media (hover: none) and (pointer: coarse) {
+  .jp-edit .jp-edit__shortcut {
+    display: none;
+  }
+}

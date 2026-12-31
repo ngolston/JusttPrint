@@ -75,9 +75,7 @@ export function ShareLinksDialog() {
         </button>
       }
     >
-      <p className="setting-description">
-        Links open a read-only page without logging in. Make one from a model&apos;s menu (Share…) or a collection&apos;s Share button.
-      </p>
+      <p className="setting-description">Make one with Share… in a model&apos;s menu, or Share on a collection.</p>
       {links === null ? (
         <p className="setting-description">Loading…</p>
       ) : links.length === 0 ? (

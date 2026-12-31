@@ -2,7 +2,7 @@
 
 All notable changes contributed via pull request are documented in this file.
 
-## [Unreleased]
+## [10.23.0] - 2026-12-30
 
 A tidier JusttPrint: every page is in the sidebar, Settings is sorted and searchable, and the forms ask for the important things first.
 
@@ -14,6 +14,10 @@ A tidier JusttPrint: every page is in the sidebar, Settings is sorted and search
   - **Edit Model** starts with the title, rating, category and tags. The file's name is at the end.
 - **A tidier model page.** Your notes are above the print history, each print shows its printer, an empty description takes no room, and **Add to Queue** is in **More** for every model.
 - **The Filament page's Filaments, Places, QR Labels, Export and Widgets** are together under **Tools**.
+- **Settings say it shorter.** The long technical texts in the settings forms are a sentence or two now, in plain words.
+- **Changing several models at once is simpler.** Tags, Category and collection come first; designer, title, license and source are under **More details**; merge and delete are at the end.
+- **More models on smaller screens.** On laptops, tablets and phones the Models page's categories and highlights take one or two slim rows, so the models show without scrolling.
+- **Made for the iPhone Duo.** JusttPrint fits its front and inner screens, upright, on their side and side by side with another app: three cards in a row on the inner screen, a lower top bar on the front one on its side, and room kept for the phone's own controls when it is added to the home screen.
 - **Pop-ups all work the same way:** a × in the corner, the main button last, and the first field ready to type in.
 - **Settings is easier to find your way in.** The groups are under four headings: You, Library, Printing and Server. **Find a setting** above them takes you straight to one: type *discord*, *currency* or *backup*. Every group and every setting now says in a line what it is for.
 - **Some settings moved to where you would look for them:**
@@ -35,7 +39,11 @@ A tidier JusttPrint: every page is in the sidebar, Settings is sorted and search
 - A settings form that is slow to load says "Loading…" instead of showing an empty box.
 - History, the queue's Completed list, a printer's recent prints and failed-print notifications show a model's title instead of its file name. Searching History finds titles too.
 - The Quick Start Guide has new pictures and describes the app as it is now.
+- **Select works on phones and tablets.** The panel used to cover the models after the first one, so you could not choose a second. A bar at the bottom now counts what you choose; **Edit** opens the panel. Tapping a card's stars while choosing no longer changes its rating.
+- On phones, the last models no longer hide behind the bottom bar.
 - Smaller things: "Last last month" on printers, print hours with three decimals, squashed icons on Home and Statistics, an empty box on Categories.
+
+**FilamentHub is being retired.** JusttPrint does what it did. If you still use it, bring your spools over with Settings → Integrations → Import from FilamentHub.
 
 **Upgrading:** nothing to do. Old links and bookmarks into Settings still open the right place.
 
