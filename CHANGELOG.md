@@ -2,7 +2,7 @@
 
 All notable changes contributed via pull request are documented in this file.
 
-## [Unreleased]
+## [10.23.2] - 2026-12-31
 
 Big imports no longer use up the server's memory. Found and fixed by a JusttPrint user, Lupolima (pull request #20). Thank you!
 
