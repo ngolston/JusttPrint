@@ -125,6 +125,11 @@ async function start(options) {
       }, RESTART_DELAY_MS);
     });
     const page = await launched.newPage();
+    // A renderer that crashed (out of memory) leaves a page that never answers: start Chromium again.
+    page.on('error', (error) => {
+      console.error('[Thumbnail worker] The worker page crashed; restarting Chromium:', error instanceof Error ? error.message : String(error));
+      restart();
+    });
     page.on('pageerror', (error) => console.error('[Thumbnail worker] page error:', error instanceof Error ? error.message : String(error)));
     page.on('console', (message) => {
       if (message.type() === 'error') console.error('[Thumbnail worker]', message.text().slice(0, 300));
@@ -174,6 +179,19 @@ function stop() {
   }
 }
 
+/** Kill Chromium so it starts again ('disconnected' above): its page stopped answering. */
+function restart() {
+  socket = null;
+  const current = browser;
+  if (!current) return;
+  try {
+    const child = current.process();
+    if (child) child.kill('SIGKILL');
+  } catch (_) {
+    /* already gone */
+  }
+}
+
 /**
  * What the Chromium that renders thumbnails reports for WebGL: { vendor, renderer, version,
  * shadingLanguage, maxTextureSize, webgl2 }, or null when it is not running. This is the GPU the
@@ -202,33 +220,11 @@ async function webglInfo() {
 /**
  * A smaller copy of an image (a data URL): at most `maxDimension` px on its longest side, as WebP
  * (it keeps transparency). Answers { width, height, dataUrl } with the original's size, or null
- * when Chromium is not running. Throws when the image cannot be decoded.
+ * when Chromium is not running (or did not answer in time). Throws when the image cannot be decoded.
+ * Made in a page of its own (resize-page.js), not the worker page.
  */
-async function resizeImage(dataUrl, maxDimension, quality) {
-  const page = workerPage;
-  if (!page || page.isClosed()) return null;
-  return page.evaluate(
-    async (src, max, q) => {
-      const image = new Image();
-      image.src = src;
-      await image.decode();
-      const width = image.naturalWidth;
-      const height = image.naturalHeight;
-      const scale = Math.min(1, max / Math.max(width, height));
-      const w = Math.max(1, Math.round(width * scale));
-      const h = Math.max(1, Math.round(height * scale));
-      const bitmap = await createImageBitmap(image, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')).drawImage(bitmap, 0, 0);
-      bitmap.close();
-      return { width, height, dataUrl: canvas.toDataURL('image/webp', q) };
-    },
-    dataUrl,
-    maxDimension,
-    quality
-  );
+function resizeImage(dataUrl, maxDimension, quality) {
+  return require('./resize-page').shrink(browser, dataUrl, maxDimension, quality);
 }
 
 module.exports = { COOKIE, isWorkerRequest, attach, detach, ready, send, start, stop, webglInfo, resizeImage };
