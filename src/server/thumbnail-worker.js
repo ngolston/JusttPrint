@@ -12,6 +12,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 const { parseCookies, SESSION_COOKIE } = require('./server-auth');
 const { jsonStringifyForWs } = require('./ws-json');
+const { processTreeMb } = require('./chromium-memory');
 
 const COOKIE = 'pv_worker';
 const OPEN = 1; // WebSocket.OPEN
@@ -20,6 +21,8 @@ const secret = crypto.randomBytes(24).toString('hex');
 
 /** @type {import('ws').WebSocket | null} */
 let socket = null;
+/** Called each time the worker connects (ipc/thumbnails.js). @type {() => void} */
+let onConnect = () => {};
 /** @type {import('puppeteer').Browser | null} */
 let browser = null;
 /** The worker page, for questions about the Chromium that renders (its WebGL). */
@@ -38,9 +41,14 @@ function isWorkerRequest(req) {
 /** The WebSocket server calls these when the worker connects and when any socket closes. */
 function attach(ws) {
   socket = ws;
+  onConnect();
 }
 function detach(ws) {
   if (socket === ws) socket = null;
+}
+
+function whenConnected(callback) {
+  onConnect = callback;
 }
 
 function ready() {
@@ -179,7 +187,7 @@ function stop() {
   }
 }
 
-/** Kill Chromium so it starts again ('disconnected' above): its page stopped answering. */
+/** Kill Chromium so it starts again ('disconnected' above): its page stopped answering, or it holds too much memory. */
 function restart() {
   socket = null;
   const current = browser;
@@ -190,6 +198,12 @@ function restart() {
   } catch (_) {
     /* already gone */
   }
+}
+
+/** Memory (MB) held by Chromium and all its processes, or null when it is not running or unknown. */
+function memoryMb() {
+  const child = browser && browser.process();
+  return child && child.pid ? processTreeMb(child.pid) : null;
 }
 
 /**
@@ -227,4 +241,4 @@ function resizeImage(dataUrl, maxDimension, quality) {
   return require('./resize-page').shrink(browser, dataUrl, maxDimension, quality);
 }
 
-module.exports = { COOKIE, isWorkerRequest, attach, detach, ready, send, start, stop, webglInfo, resizeImage };
+module.exports = { COOKIE, isWorkerRequest, attach, detach, whenConnected, ready, send, start, stop, restart, memoryMb, webglInfo, resizeImage };
