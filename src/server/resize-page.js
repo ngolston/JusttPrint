@@ -1,5 +1,7 @@
 'use strict';
 
+const crypto = require('crypto');
+
 /**
  * Pictures made smaller (thumbnail-worker.js resizeImage) in a page of their own in the thumbnail
  * worker's Chromium, not in the worker page that draws thumbnails.
@@ -16,13 +18,18 @@
  * - each reduction has TIMEOUT_MS; a page that does not answer in time, crashes or closes is
  *   dropped, and the reduction answers null, as when Chromium is not running (callers try again
  *   later instead of taking the picture for one that cannot be decoded);
- * - a picture that cannot be decoded still throws.
+ * - a picture that cannot be decoded still throws, and so does one that crashed or hung its page
+ *   MAX_LOST times: the callers stop at a null and start with the same picture the next time, so
+ *   that one picture would hold up every picture after it.
  * Closing this page never touches a thumbnail job running in the worker page.
  */
 
 const TIMEOUT_MS = 60 * 1000;
 const USES_PER_PAGE = 10;
 const IDLE_MS = 60 * 1000;
+const MAX_LOST = 3;
+/** Pictures remembered for it (only their hashes). */
+const LOST_KEPT = 200;
 /** Puppeteer's errors for a page that went away (not a picture that cannot be decoded). */
 const GONE = /TargetCloseError|Target closed|Session closed|Execution context was destroyed|Protocol error/i;
 
@@ -34,6 +41,18 @@ let idleTimer = null;
 /** The reductions in order: each one starts when the one before it ended. */
 let queue = Promise.resolve();
 const options = { timeoutMs: TIMEOUT_MS, usesPerPage: USES_PER_PAGE, idleMs: IDLE_MS };
+
+/** How often a picture crashed or hung its page, by its hash. @type {Map<string, number>} */
+const lostCounts = new Map();
+const hashOf = (dataUrl) => crypto.createHash('sha1').update(dataUrl).digest('hex');
+
+function countLost(dataUrl) {
+  const key = hashOf(dataUrl);
+  const count = (lostCounts.get(key) || 0) + 1;
+  lostCounts.delete(key);
+  lostCounts.set(key, count);
+  if (lostCounts.size > LOST_KEPT) lostCounts.delete(lostCounts.keys().next().value);
+}
 
 /* global Image, document -- shrinkInPage runs in the page (page.evaluate), not in Node. */
 
@@ -111,6 +130,8 @@ async function pageFor(browser) {
 async function shrinkNow(browser, dataUrl, maxDimension, quality) {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = null;
+  // (No hashing while nothing was ever lost: these are strings of megabytes.)
+  if (lostCounts.size && (lostCounts.get(hashOf(dataUrl)) || 0) >= MAX_LOST) throw new Error(`the page stopped ${MAX_LOST} times on this picture`);
   let entry;
   try {
     entry = await pageFor(browser);
@@ -125,11 +146,13 @@ async function shrinkNow(browser, dataUrl, maxDimension, quality) {
   const lost = new Promise((resolve) => {
     entry.lost = (reason) => {
       entry.lost = null;
+      if (reason === 'crashed') countLost(dataUrl);
       console.warn(`[Thumbnail worker] The page making a picture smaller ${reason}; it opens again for the next one`);
       resolve(null);
     };
     timer = later(() => {
       entry.lost = null;
+      countLost(dataUrl);
       console.warn(`[Thumbnail worker] A picture was not made smaller in ${Math.round(options.timeoutMs / 1000)} s; the page opens again for the next one`);
       drop(entry);
       resolve(null);
@@ -175,4 +198,4 @@ function configure(next) {
   Object.assign(options, next);
 }
 
-module.exports = { shrink, configure, TIMEOUT_MS, USES_PER_PAGE, IDLE_MS };
+module.exports = { shrink, configure, TIMEOUT_MS, USES_PER_PAGE, IDLE_MS, MAX_LOST };

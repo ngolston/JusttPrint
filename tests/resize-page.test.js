@@ -146,6 +146,29 @@ async function main() {
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.ok(late && late.closed, 'the late page is closed');
 
+  // A picture that crashes its page every time: null (try again later) three times, then it throws like one that cannot be
+  // decoded, so the callers leave it and go on. Other pictures are not affected.
+  const poison = fakeBrowser((page, src) => {
+    if (src !== 'poison') return small(src);
+    setTimeout(() => page.emit('error', new Error('Page crashed!')), 5);
+    return new Promise(() => {});
+  });
+  for (let n = 0; n < resizePage.MAX_LOST; n++) assert.strictEqual(await resizePage.shrink(poison, 'poison', 1024, 0.85), null);
+  const opened = poison.pages.length;
+  await assert.rejects(resizePage.shrink(poison, 'poison', 1024, 0.85), /stopped 3 times/);
+  assert.strictEqual(poison.pages.length, opened, 'it is not tried again');
+  assert.strictEqual((await resizePage.shrink(poison, 'fine', 1024, 0.85)).dataUrl, 'small:fine');
+
+  // Chromium stopping as a whole does not count against the picture.
+  for (let n = 0; n <= resizePage.MAX_LOST; n++) {
+    const stopping = fakeBrowser((page) => {
+      setTimeout(() => page.close(), 5);
+      return new Promise(() => {});
+    });
+    assert.strictEqual(await resizePage.shrink(stopping, 'innocent', 1024, 0.85), null);
+  }
+  assert.strictEqual((await resizePage.shrink(poison, 'innocent', 1024, 0.85)).dataUrl, 'small:innocent');
+
   // Another browser (Chromium restarted): the old page is left, a page of the new one is used.
   const first = fakeBrowser((page, src) => small(src));
   const second = fakeBrowser((page, src) => small(src));

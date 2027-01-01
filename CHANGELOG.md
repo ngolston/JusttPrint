@@ -2,6 +2,16 @@
 
 All notable changes contributed via pull request are documented in this file.
 
+## [Unreleased]
+
+Big imports no longer use up the server's memory. Found and fixed by a JusttPrint user, Lupolima (pull request #20). Thank you!
+
+**Fixes:**
+- **Making large pictures smaller no longer uses more and more memory.** On a small server (a Raspberry Pi, a NAS) a big import could use it all up and freeze the whole machine.
+- **JusttPrint no longer waits for ever for a picture** when its hidden browser runs out of memory. It starts again by itself. A picture that stops it three times is left as it is, and the others go on.
+
+**Upgrading:** nothing to do.
+
 ## [10.23.1] - 2026-12-31
 
 JusttPrint added to the home screen of an iPhone Duo now fits: nothing sits under the clock, and no text is cut off.
