@@ -51,7 +51,10 @@ function countLost(dataUrl) {
   const count = (lostCounts.get(key) || 0) + 1;
   lostCounts.delete(key);
   lostCounts.set(key, count);
-  if (lostCounts.size > LOST_KEPT) lostCounts.delete(lostCounts.keys().next().value);
+  if (lostCounts.size > LOST_KEPT) {
+    const [oldest] = lostCounts.keys();
+    lostCounts.delete(oldest);
+  }
 }
 
 /* global Image, document -- shrinkInPage runs in the page (page.evaluate), not in Node. */
