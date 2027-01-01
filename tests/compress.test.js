@@ -39,7 +39,8 @@ function get(server, url, headers = {}) {
 }
 
 (async () => {
-  const server = app.listen(0);
+  // 127.0.0.1, where the requests go: on every address, another program can have the same port there (macOS).
+  const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   let failed = false;
   const test = async (name, fn) => {

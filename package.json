@@ -1,6 +1,6 @@
 {
   "name": "justtprint",
-  "version": "10.23.1",
+  "version": "10.23.2",
   "description": "JusttPrint",
   "main": "src/server/index.js",
   "scripts": {
