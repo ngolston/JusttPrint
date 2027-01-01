@@ -9,6 +9,7 @@ const { loadThumbnailForModel, parseThumbnails, readThumbnailColumn } = require(
 const { getModelByFilePath } = require('../../core/models');
 const { addMultipleThumbnails, addThumbnailToModel, saveThumbnail, setDefaultThumbnailIndex } = require('../../core/thumbnail-store');
 const gridThumbnails = require('../grid-thumbnails');
+const { LIMIT_MB, CHECK_MS } = require('../chromium-memory');
 
 ipcMain.handle('save-thumbnail', async (event, filePath, thumbnail) => {
   try {
@@ -34,7 +35,13 @@ ipcMain.handle('purge-thumbnails', async () => {
 // Server/Docker: bulk thumbnail jobs run in the hidden Electron window (WebGL),
 // so browser-tab focus throttling cannot stall Generate Missing / Regenerate.
 // ---------------------------------------------------------------------------
-/** @type {{ status: string, mode: string | null, cancelRequested: boolean }} */
+/**
+ * For Chromium's memory (stopForMemory below): `missingBefore` is the models without a thumbnail
+ * when the worker began, `checkedAt` when memory was last looked at, `restart` where the restart
+ * is, and `total` the models of the whole job once it was stopped.
+ * @typedef {{ missingBefore: { filePath: string }[], checkedAt: number, restart: null | 'stopping' | 'starting', total?: number }} JobMemory
+ */
+/** @type {{ status: string, mode: string | null, cancelRequested: boolean, memory?: JobMemory }} */
 let serverThumbnailJob = {
   status: 'idle', // idle | running
   mode: null,
@@ -69,6 +76,7 @@ async function startServerThumbnailJobInternal(mode) {
     if (jobMode === 'all') {
       database.db.prepare('UPDATE models SET thumbnail = NULL').run();
     }
+    serverThumbnailJob.memory = { missingBefore: modelsWithoutThumbnails(), checkedAt: 0, restart: null };
     thumbnailWorker.send('run-server-thumbnail-job', { mode: jobMode });
     broadcastThumbnailJobEvent('thumbnail-job-progress', {
       phase: jobMode === 'all' ? 'Starting regeneration on the JusttPrint backend...' : 'Starting generation on the JusttPrint backend...',
@@ -97,6 +105,11 @@ ipcMain.handle('cancel-server-thumbnail-job', async () => {
     return { success: false, error: 'No thumbnail job running' };
   }
   serverThumbnailJob.cancelRequested = true;
+  // Between two Chromiums there is no worker to report the end.
+  if (serverThumbnailJob.memory?.restart === 'starting') {
+    finishJob({ cancelled: true, mode: serverThumbnailJob.mode, count: serverThumbnailJob.memory.total });
+    return { success: true };
+  }
   try {
     thumbnailWorker.send('cancel-server-thumbnail-job');
   } catch (error) {
@@ -105,7 +118,54 @@ ipcMain.handle('cancel-server-thumbnail-job', async () => {
   return { success: true };
 });
 
+function chromiumOverLimit() {
+  const mb = thumbnailWorker.memoryMb();
+  return mb !== null && mb > LIMIT_MB;
+}
+
+/**
+ * Past the memory limit, the worker is asked to stop after the model it is drawing; when it reports
+ * that (continueInNewChromium), Chromium starts again and draws the models still without a
+ * thumbnail. For the open pages it stays one job.
+ * Only after this Chromium drew something: a model that fails stays without a thumbnail and comes
+ * first again the next time, so one that fails and takes all the memory would restart it for ever.
+ */
+function stopForMemory() {
+  const { memory } = serverThumbnailJob;
+  if (!memory || memory.restart || Date.now() - memory.checkedAt < CHECK_MS) return;
+  memory.checkedAt = Date.now();
+  if (!chromiumOverLimit() || !drewSomeOf(memory.missingBefore)) return;
+  console.log(`[Server thumbnails] Chromium holds more than ${LIMIT_MB} MB: the job goes on in a new one`);
+  thumbnailWorker.send('cancel-server-thumbnail-job');
+  memory.restart = 'stopping';
+}
+
+/** The worker stopped: true when that was for memory and the job goes on. */
+function continueInNewChromium(info) {
+  const { memory, cancelRequested } = serverThumbnailJob;
+  if (!memory || memory.restart !== 'stopping' || !info.cancelled || cancelRequested) return false;
+  memory.restart = 'starting';
+  memory.total = memory.total ?? (Number(info.count) || 0);
+  thumbnailWorker.restart();
+  return true;
+}
+
+/** The new Chromium's worker is connected: it draws the rest. */
+function continueJob() {
+  const { memory } = serverThumbnailJob;
+  if (!memory || memory.restart !== 'starting' || !thumbnailWorker.ready()) return;
+  Object.assign(memory, { missingBefore: modelsWithoutThumbnails(), checkedAt: 0, restart: null });
+  // What is left of a Regenerate All is also the models without a thumbnail: it emptied them all.
+  thumbnailWorker.send('run-server-thumbnail-job', { mode: 'missing' });
+}
+thumbnailWorker.whenConnected(() => setImmediate(continueJob));
+
 ipcMain.handle('report-server-thumbnail-progress', async (_event, progress) => {
+  try {
+    stopForMemory();
+  } catch (error) {
+    console.warn(`[Server thumbnails] Could not look at Chromium's memory: ${error.message}`);
+  }
   broadcastThumbnailJobEvent('thumbnail-job-progress', progress || {});
   return true;
 });
@@ -115,6 +175,17 @@ let startedByPerson = false;
 
 ipcMain.handle('report-server-thumbnail-complete', async (_event, result) => {
   const info = result || {};
+  if (continueInNewChromium(info)) return true;
+  finishJob({ ...info, count: serverThumbnailJob.memory?.total ?? info.count });
+  // Small jobs after each import add up too. No job is running now, so nothing is interrupted.
+  if (chromiumOverLimit()) {
+    console.log(`[Server thumbnails] Chromium holds more than ${LIMIT_MB} MB: starting a new one`);
+    thumbnailWorker.restart();
+  }
+  return true;
+});
+
+function finishJob(info) {
   console.log(`[Server thumbnails] Job ${info.cancelled ? 'cancelled' : 'finished'}: ${Number(info.count) || 0} rendered`);
   if (startedByPerson && !info.cancelled) {
     const notifications = require('../notifications');
@@ -133,10 +204,9 @@ ipcMain.handle('report-server-thumbnail-complete', async (_event, result) => {
   } catch (error) {
     console.warn(`[Server thumbnails] Could not put the covers back: ${error.message}`);
   }
-  broadcastThumbnailJobEvent('thumbnail-job-complete', result || {});
+  broadcastThumbnailJobEvent('thumbnail-job-complete', info);
   events.broadcast('refresh-grid');
-  return true;
-});
+}
 
 ipcMain.handle('report-server-thumbnail-error', async (_event, errorInfo) => {
   console.error('[Server thumbnails] Job failed:', (errorInfo && errorInfo.message) || 'unknown error');
@@ -346,18 +416,27 @@ ipcMain.handle('delete-thumbnail', async (event, filePath, index) => {
   }
 });
 
+/** Also files whose only picture is their model folder's cover: they get a 3D render of their own. */
+function modelsWithoutThumbnails() {
+  return database.db
+    .prepare(
+      `
+      SELECT filePath FROM models WHERE has_thumb = 0 ${require('../model-folders').onlyCoverSql()}
+    `
+    )
+    .all();
+}
+
+/** True when a model of `before` (modelsWithoutThumbnails at an earlier time) has its thumbnail now. Models added since do not count. */
+function drewSomeOf(before) {
+  const now = new Set(modelsWithoutThumbnails().map((m) => m.filePath));
+  return before.some((m) => !now.has(m.filePath));
+}
+
 // Add or update this function to get models without thumbnails
 ipcMain.handle('get-models-without-thumbnails', async () => {
   try {
-    // Also files whose only picture is their model folder's cover: they get a 3D render of their own.
-    const modelsWithoutThumbnails = database.db
-      .prepare(
-        `
-      SELECT filePath FROM models WHERE has_thumb = 0 ${require('../model-folders').onlyCoverSql()}
-    `
-      )
-      .all();
-    return modelsWithoutThumbnails;
+    return modelsWithoutThumbnails();
   } catch (error) {
     console.error('Error fetching models without thumbnails:', error);
     return [];
