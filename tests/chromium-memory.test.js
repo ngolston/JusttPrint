@@ -43,7 +43,8 @@ async function jobs() {
   const events = require('../src/server/events');
   const notifications = require('../src/server/notifications');
   const modelFolders = require('../src/server/model-folders');
-  let missing = 0; // models without a thumbnail
+  let missing = 0; // models without a thumbnail: the last ones of the library
+  let added = 0; // models added during the job, without one either
   let memory = 400;
   let restarts = 0;
   let connected = true;
@@ -53,7 +54,9 @@ async function jobs() {
   const notices = [];
   let onConnect = () => {};
   Date.now = () => now;
-  database.db = /** @type {any} */ ({ prepare: () => ({ all: () => Array(missing).fill({}), run: () => {} }) });
+  database.db = /** @type {any} */ ({
+    prepare: () => ({ all: () => Array.from({ length: missing + added }, (_, i) => ({ filePath: `/m${100 - missing + i}.stl` })), run: () => {} })
+  });
   modelFolders.onlyCoverSql = () => '';
   modelFolders.reapplyAllCovers = () => 0;
   notifications.notify = (notice) => notices.push(notice.body);
@@ -88,6 +91,7 @@ async function jobs() {
     restarts = 0;
     memory = 400;
     missing = count;
+    added = 0;
     assert.strictEqual((await call('start-server-thumbnail-job', { mode })).success, true);
   };
   const stopAsked = () => sent.includes('cancel-server-thumbnail-job');
@@ -98,6 +102,7 @@ async function jobs() {
   await progress();
   assert.ok(!stopAsked(), 'under the limit: the job goes on');
   missing = 7;
+  added = 20; // a scan found more: they do not hide the two drawn
   memory = LIMIT_MB + 1;
   await progress();
   await progress();
@@ -109,7 +114,7 @@ async function jobs() {
   assert.deepStrictEqual(completed, [], 'open pages are not told that it ended');
   await chromiumIsBack();
   assert.deepStrictEqual(sent.slice(2), ['missing'], 'the new Chromium draws the rest');
-  missing = 0;
+  missing = added = 0;
   await complete({ cancelled: false, mode: 'missing', count: 7 });
   assert.strictEqual(await status(), 'idle');
   assert.deepStrictEqual([completed.length, completed[0].cancelled, completed[0].count], [1, false, 9], 'one end, with every model');

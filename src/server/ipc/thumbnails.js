@@ -36,10 +36,10 @@ ipcMain.handle('purge-thumbnails', async () => {
 // so browser-tab focus throttling cannot stall Generate Missing / Regenerate.
 // ---------------------------------------------------------------------------
 /**
- * For Chromium's memory (stopForMemory below): `missingBefore` is how many models had no thumbnail
+ * For Chromium's memory (stopForMemory below): `missingBefore` is the models without a thumbnail
  * when the worker began, `checkedAt` when memory was last looked at, `restart` where the restart
  * is, and `total` the models of the whole job once it was stopped.
- * @typedef {{ missingBefore: number, checkedAt: number, restart: null | 'stopping' | 'starting', total?: number }} JobMemory
+ * @typedef {{ missingBefore: { filePath: string }[], checkedAt: number, restart: null | 'stopping' | 'starting', total?: number }} JobMemory
  */
 /** @type {{ status: string, mode: string | null, cancelRequested: boolean, memory?: JobMemory }} */
 let serverThumbnailJob = {
@@ -76,7 +76,7 @@ async function startServerThumbnailJobInternal(mode) {
     if (jobMode === 'all') {
       database.db.prepare('UPDATE models SET thumbnail = NULL').run();
     }
-    serverThumbnailJob.memory = { missingBefore: modelsWithoutThumbnails().length, checkedAt: 0, restart: null };
+    serverThumbnailJob.memory = { missingBefore: modelsWithoutThumbnails(), checkedAt: 0, restart: null };
     thumbnailWorker.send('run-server-thumbnail-job', { mode: jobMode });
     broadcastThumbnailJobEvent('thumbnail-job-progress', {
       phase: jobMode === 'all' ? 'Starting regeneration on the JusttPrint backend...' : 'Starting generation on the JusttPrint backend...',
@@ -134,7 +134,7 @@ function stopForMemory() {
   const { memory } = serverThumbnailJob;
   if (!memory || memory.restart || Date.now() - memory.checkedAt < CHECK_MS) return;
   memory.checkedAt = Date.now();
-  if (!chromiumOverLimit() || modelsWithoutThumbnails().length >= memory.missingBefore) return;
+  if (!chromiumOverLimit() || !drewSomeOf(memory.missingBefore)) return;
   console.log(`[Server thumbnails] Chromium holds more than ${LIMIT_MB} MB: the job goes on in a new one`);
   thumbnailWorker.send('cancel-server-thumbnail-job');
   memory.restart = 'stopping';
@@ -154,7 +154,7 @@ function continueInNewChromium(info) {
 function continueJob() {
   const { memory } = serverThumbnailJob;
   if (!memory || memory.restart !== 'starting' || !thumbnailWorker.ready()) return;
-  Object.assign(memory, { missingBefore: modelsWithoutThumbnails().length, checkedAt: 0, restart: null });
+  Object.assign(memory, { missingBefore: modelsWithoutThumbnails(), checkedAt: 0, restart: null });
   // What is left of a Regenerate All is also the models without a thumbnail: it emptied them all.
   thumbnailWorker.send('run-server-thumbnail-job', { mode: 'missing' });
 }
@@ -425,6 +425,12 @@ function modelsWithoutThumbnails() {
     `
     )
     .all();
+}
+
+/** True when a model of `before` (modelsWithoutThumbnails at an earlier time) has its thumbnail now. Models added since do not count. */
+function drewSomeOf(before) {
+  const now = new Set(modelsWithoutThumbnails().map((m) => m.filePath));
+  return before.some((m) => !now.has(m.filePath));
 }
 
 // Add or update this function to get models without thumbnails
